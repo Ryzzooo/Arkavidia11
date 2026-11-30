@@ -35,10 +35,15 @@ namespace YokaiBlast.GridPuzzle
             remainingRerolls = maxRerolls;
         }
 
-        public void InitializeRound()
+        public void InitializeRound(bool seedInitialBoard = false)
         {
             isInputAllowed = true;
             remainingRerolls = maxRerolls;
+            if (seedInitialBoard)
+            {
+                generator.SeedInitialBoard(grid);
+            }
+
             FillAllSlots(isGacha: false);
 
             OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);

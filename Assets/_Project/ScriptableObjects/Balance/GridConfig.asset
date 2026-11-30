@@ -16,6 +16,8 @@ MonoBehaviour:
   height: 8
   queueSize: 3
   maxRerolls: 3
+  initialBoardFillRatio: 0.25
+  initialMysteryShardCount: 2
   normalLineClearChance: 0.8
   gachaLineClearChance: 0.95
   guaranteeMysteryShardPerBlock: 1

@@ -23,7 +23,7 @@ namespace YokaiBlast.Combat.Tests
                 new WaveDefinition(CreateKodama(creepHp), creepCount, 0.5f, 0f)
             };
 
-            return new StageData(StageId.Forest, "Forest", waves, CreateTengu(bossHp), 100, 80);
+            return new StageData(StageId.Chapter3, "Chapter 3: Tengu Shrine", waves, CreateTengu(bossHp), 100, 80);
         }
 
         [Test]
@@ -212,6 +212,33 @@ namespace YokaiBlast.Combat.Tests
             Assert.AreEqual(true, victory);
             Assert.AreEqual(10 + 50 + 100, totalGold);
             Assert.AreEqual(8 + 40 + 80, totalExp);
+        }
+
+        [Test]
+        public void NonBossChapter_ResolvesVictoryAfterFinalWaveWithoutBoss()
+        {
+            List<WaveDefinition> waves = new List<WaveDefinition>
+            {
+                new WaveDefinition(CreateKodama(30f), 1, 0.5f, 0f),
+                new WaveDefinition(CreateKodama(30f), 1, 0.5f, 0f)
+            };
+
+            StageData chap1 = new StageData(StageId.Chapter1, "Chapter 1", waves, bossStats: null, 35, 24);
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 30f, 24f);
+            CombatSession session = new CombatSession(chap1, tanuki, SkillSettings.Default, SkillLevels.Default);
+
+            bool bossSpawned = false;
+            session.OnBossSpawned += _ => bossSpawned = true;
+
+            session.Tick(0.1f); // Wave 1 creep
+            session.HandleLineClear(1, 8, 0);
+            Assert.AreEqual(CombatState.Active, session.State);
+
+            session.Tick(0.1f); // Wave 2 creep
+            session.HandleLineClear(1, 8, 0);
+
+            Assert.IsFalse(bossSpawned);
+            Assert.AreEqual(CombatState.Victory, session.State);
         }
     }
 }

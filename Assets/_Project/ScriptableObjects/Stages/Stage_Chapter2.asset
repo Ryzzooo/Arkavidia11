@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27946e07213e57d44b6013465e293e71, type: 3}
+  m_Name: Stage_Chapter2
+  m_EditorClassIdentifier: YokaiBlast.Combat::YokaiBlast.Combat.StageConfigSO
+  stageId: 1
+  stageName: 'Chap 2: Deep Forest'
+  waves:
+  - enemyConfig: {fileID: 11400000, guid: 3b69878e8f397974880a4a1eb0779c8d, type: 2}
+    count: 3
+    spawnInterval: 2.1
+    delayBeforeWave: 0.5
+  - enemyConfig: {fileID: 11400000, guid: 3b69878e8f397974880a4a1eb0779c8d, type: 2}
+    count: 3
+    spawnInterval: 1.95
+    delayBeforeWave: 2.5
+  - enemyConfig: {fileID: 11400000, guid: 3b69878e8f397974880a4a1eb0779c8d, type: 2}
+    count: 4
+    spawnInterval: 1.85
+    delayBeforeWave: 2.5
+  - enemyConfig: {fileID: 11400000, guid: 3b69878e8f397974880a4a1eb0779c8d, type: 2}
+    count: 4
+    spawnInterval: 1.75
+    delayBeforeWave: 2.8
+  bossConfig: {fileID: 0}
+  clearGoldReward: 46
+  clearExpReward: 34

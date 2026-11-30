@@ -61,6 +61,14 @@ namespace YokaiBlast.GridPuzzle
             return true;
         }
 
+        public bool TrySetMysteryShard(int x, int y)
+        {
+            if (!IsInBounds(x, y) || !cells[x, y].isOccupied || cells[x, y].hasMysteryShard) return false;
+
+            cells[x, y] = new GridCell(true, true);
+            return true;
+        }
+
         public void ClearAll()
         {
             Array.Clear(cells, 0, cells.Length);

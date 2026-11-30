@@ -17,10 +17,10 @@ MonoBehaviour:
   isBoss: 1
   attackType: 1
   attackTag: TentacleSlam
-  maxHp: 240
-  attackDamage: 22
+  maxHp: 320
+  attackDamage: 17
   moveSpeed: 0.9
   attackRange: 5.8
   attackCooldown: 2.5
-  goldReward: 100
-  expReward: 85
+  goldReward: 80
+  expReward: 50

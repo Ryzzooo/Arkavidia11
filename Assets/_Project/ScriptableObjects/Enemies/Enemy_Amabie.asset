@@ -18,9 +18,9 @@ MonoBehaviour:
   attackType: 1
   attackTag: WaterSplash
   maxHp: 48
-  attackDamage: 11
+  attackDamage: 8
   moveSpeed: 1.25
   attackRange: 4.5
-  attackCooldown: 1.9
-  goldReward: 15
-  expReward: 12
+  attackCooldown: 2.2
+  goldReward: 9
+  expReward: 6

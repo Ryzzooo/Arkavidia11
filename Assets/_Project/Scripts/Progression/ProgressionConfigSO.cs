@@ -23,7 +23,7 @@ namespace YokaiBlast.Progression
         public readonly int maxUpgradeLevel;
 
         public static ProgressionSettings Default => new ProgressionSettings(
-            100f, 20f, 15f, 4f, 24f,
+            100f, 25f, 15f, 3f, 24f,
             50, 30, 3, 1, 50,
             50, 35,
             80, 50,
@@ -77,9 +77,9 @@ namespace YokaiBlast.Progression
     {
         [Header("Tanuki Base Stats")]
         [SerializeField, Min(10f)] private float baseMaxHp = 100f;
-        [SerializeField, Min(1f)] private float hpPerLevel = 20f;
+        [SerializeField, Min(1f)] private float hpPerLevel = 25f;
         [SerializeField, Min(1f)] private float baseAttackPower = 15f;
-        [SerializeField, Min(0.5f)] private float attackPerLevel = 4f;
+        [SerializeField, Min(0.5f)] private float attackPerLevel = 3f;
         [SerializeField, Min(4f)] private float maxUltiEnergy = 24f;
 
         [Header("Player Leveling & Stat Points")]

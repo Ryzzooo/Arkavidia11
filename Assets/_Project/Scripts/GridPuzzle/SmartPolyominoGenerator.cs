@@ -32,6 +32,54 @@ namespace YokaiBlast.GridPuzzle
             this.random = random ?? new System.Random();
         }
 
+        public int SeedInitialBoard(PuzzleGrid grid)
+        {
+            if (grid == null || settings.initialBoardFillRatio <= 0f) return 0;
+
+            grid.ClearAll();
+            int targetCells = UnityEngine.Mathf.RoundToInt(grid.Width * grid.Height * settings.initialBoardFillRatio);
+            if (targetCells <= 0) return 0;
+
+            List<UnityEngine.Vector2Int> placedCoords = new List<UnityEngine.Vector2Int>(targetCells + 4);
+            const int maxAttempts = 96;
+
+            for (int attempt = 0; attempt < maxAttempts && placedCoords.Count < targetCells; attempt++)
+            {
+                PolyominoShape shape = shapePool[random.Next(0, shapePool.Count)];
+                if (shape.Width > grid.Width || shape.Height > grid.Height) continue;
+
+                int originX = random.Next(0, grid.Width - shape.Width + 1);
+                int originY = random.Next(0, grid.Height - shape.Height + 1);
+                UnityEngine.Vector2Int origin = new UnityEngine.Vector2Int(originX, originY);
+
+                // Never pre-complete any row or column; keep at least 1 empty gap per line for Turn 1 clears.
+                LineClearPreview preview = grid.PreviewPlacement(new QueuedBlock(shape), origin);
+                if (!preview.isValid || preview.ClearedLineCount > 0) continue;
+
+                IReadOnlyList<UnityEngine.Vector2Int> cells = shape.Cells;
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    int x = origin.x + cells[i].x;
+                    int y = origin.y + cells[i].y;
+                    if (grid.TrySetCell(x, y, hasMysteryShard: false))
+                    {
+                        placedCoords.Add(new UnityEngine.Vector2Int(x, y));
+                    }
+                }
+            }
+
+            int shardsToPlace = Math.Min(settings.initialMysteryShardCount, placedCoords.Count);
+            for (int i = 0; i < shardsToPlace; i++)
+            {
+                int pick = random.Next(i, placedCoords.Count);
+                UnityEngine.Vector2Int coord = placedCoords[pick];
+                placedCoords[pick] = placedCoords[i];
+                grid.TrySetMysteryShard(coord.x, coord.y);
+            }
+
+            return placedCoords.Count;
+        }
+
         public QueuedBlock GenerateBlock(PuzzleGrid grid, bool isGacha = false, ICollection<string> avoidShapeIds = null)
         {
             PolyominoShape chosenShape = PickShape(grid, isGacha, avoidShapeIds);

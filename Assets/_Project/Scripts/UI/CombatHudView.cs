@@ -20,6 +20,7 @@ namespace YokaiBlast.UI
 
         [Header("Combat Arena (Top)")]
         [SerializeField] private RectTransform arenaRect;
+        [SerializeField] private TMP_Text waveStatusLabel;
         [SerializeField] private RectTransform tanukiRect;
         [SerializeField] private UnityEngine.UI.Image tanukiImage;
         [SerializeField] private RectTransform shadowRect;
@@ -49,6 +50,8 @@ namespace YokaiBlast.UI
         private JuiceConfigSO juiceConfig;
         private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
         private float spawnX = 10f;
+        private int lastDisplayedWave = -1;
+        private bool lastDisplayedBossState;
 
         public event Action OnSoulReversalRequested;
         public event Action OnRetryRequested;
@@ -130,6 +133,9 @@ namespace YokaiBlast.UI
             session.OnSoulReversalEnded += HandleSoulReversalEnded;
 
             RefreshTanukiBars();
+            lastDisplayedWave = -1;
+            lastDisplayedBossState = false;
+            RefreshWaveLabel();
             HandleUltiChanged(session.Tanuki.UltiEnergy, session.Tanuki.MaxUltiEnergy, session.Tanuki.IsUltiReady);
         }
 
@@ -198,6 +204,8 @@ namespace YokaiBlast.UI
                 }
             }
 
+            RefreshWaveLabel();
+
             if (session.ActiveBoss != null && bossHpFill != null)
             {
                 bossHpFill.fillAmount = Mathf.Clamp01(session.ActiveBoss.CurrentHp / session.ActiveBoss.MaxHp);
@@ -211,6 +219,22 @@ namespace YokaiBlast.UI
         private void OnDestroy()
         {
             Unbind();
+        }
+
+        private void RefreshWaveLabel()
+        {
+            if (waveStatusLabel == null || session == null) return;
+
+            int currentWave = session.DisplayWaveNumber;
+            bool isBossActive = session.IsBossSpawned;
+            if (currentWave == lastDisplayedWave && isBossActive == lastDisplayedBossState) return;
+
+            lastDisplayedWave = currentWave;
+            lastDisplayedBossState = isBossActive;
+
+            waveStatusLabel.text = isBossActive && session.ActiveBoss != null
+                ? $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}"
+                : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
         }
 
         private void RefreshTanukiBars()

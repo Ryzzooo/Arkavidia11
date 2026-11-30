@@ -35,6 +35,7 @@ namespace YokaiBlast.Combat
         public StageId StageId { get; }
         public string StageName { get; }
         public IReadOnlyList<WaveDefinition> Waves { get; }
+        public bool HasBoss { get; }
         public EnemyStats BossStats { get; }
         public int ClearGoldReward { get; }
         public int ClearExpReward { get; }
@@ -43,14 +44,15 @@ namespace YokaiBlast.Combat
             StageId stageId,
             string stageName,
             IReadOnlyList<WaveDefinition> waves,
-            EnemyStats bossStats,
+            EnemyStats? bossStats,
             int clearGoldReward,
             int clearExpReward)
         {
             StageId = stageId;
             StageName = string.IsNullOrWhiteSpace(stageName) ? stageId.ToString() : stageName;
             Waves = waves ?? Array.Empty<WaveDefinition>();
-            BossStats = bossStats;
+            HasBoss = bossStats.HasValue;
+            BossStats = bossStats ?? default;
             ClearGoldReward = Mathf.Max(0, clearGoldReward);
             ClearExpReward = Mathf.Max(0, clearExpReward);
         }
@@ -59,15 +61,16 @@ namespace YokaiBlast.Combat
     [CreateAssetMenu(fileName = "StageConfig", menuName = "YokaiBlast/Combat/Stage Config")]
     public sealed class StageConfigSO : ScriptableObject
     {
-        [SerializeField] private StageId stageId = StageId.Forest;
-        [SerializeField] private string stageName = "Forest";
+        [SerializeField] private StageId stageId = StageId.Chapter1;
+        [SerializeField] private string stageName = "Chapter 1: Forest Outskirts";
         [SerializeField] private WaveConfigEntry[] waves;
         [SerializeField] private EnemyConfigSO bossConfig;
-        [SerializeField, Min(0)] private int clearGoldReward = 100;
-        [SerializeField, Min(0)] private int clearExpReward = 80;
+        [SerializeField, Min(0)] private int clearGoldReward = 35;
+        [SerializeField, Min(0)] private int clearExpReward = 24;
 
         public StageId StageId => stageId;
         public string StageName => string.IsNullOrWhiteSpace(stageName) ? name : stageName;
+        public bool HasBoss => bossConfig != null;
 
         public StageData ToStageData()
         {
@@ -85,10 +88,7 @@ namespace YokaiBlast.Combat
                 }
             }
 
-            EnemyStats boss = bossConfig != null
-                ? bossConfig.ToStats()
-                : new EnemyStats("DefaultBoss", "Boss", true, AttackType.Ranged, "BossStrike", 180f, 18f, 1f, 5f, 2f, 60, 50);
-
+            EnemyStats? boss = bossConfig != null ? (EnemyStats?)bossConfig.ToStats() : null;
             return new StageData(stageId, StageName, waveList, boss, clearGoldReward, clearExpReward);
         }
     }

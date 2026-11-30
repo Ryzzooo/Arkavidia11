@@ -62,7 +62,7 @@ namespace YokaiBlast.Progression
                 gooeyBoomLevel = 1,
                 healLevel = 1,
                 soulReversalLevel = 1,
-                highestUnlockedStageIndex = (int)StageId.Forest
+                highestUnlockedStageIndex = (int)StageId.Chapter1
             };
         }
     }

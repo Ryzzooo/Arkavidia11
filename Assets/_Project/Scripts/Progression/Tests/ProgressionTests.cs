@@ -112,25 +112,28 @@ namespace YokaiBlast.Progression.Tests
         }
 
         [Test]
-        public void StageUnlock_UnlocksSeaAfterForestAndClampsAtFinalStage()
+        public void StageUnlock_UnlocksChaptersContinuouslyAndClampsAtChapter6()
         {
             string savedJson = string.Empty;
             ProgressionService service = new ProgressionService(ProgressionSettings.Default, () => savedJson, json => savedJson = json);
 
-            Assert.IsTrue(service.IsStageUnlocked(StageId.Forest));
-            Assert.IsFalse(service.IsStageUnlocked(StageId.Sea));
-            Assert.AreEqual(StageId.Forest, service.GetQuickPlayStage());
+            Assert.IsTrue(service.IsStageUnlocked(StageId.Chapter1));
+            Assert.IsFalse(service.IsStageUnlocked(StageId.Chapter2));
+            Assert.AreEqual(StageId.Chapter1, service.GetQuickPlayStage());
 
             StageId? unlockedEventStage = null;
             service.OnStageUnlocked += stage => unlockedEventStage = stage;
 
-            Assert.IsTrue(service.MarkStageCleared(StageId.Forest));
-            Assert.AreEqual(StageId.Sea, unlockedEventStage);
-            Assert.IsTrue(service.IsStageUnlocked(StageId.Sea));
-            Assert.AreEqual(StageId.Sea, service.GetQuickPlayStage());
+            Assert.IsTrue(service.MarkStageCleared(StageId.Chapter1));
+            Assert.AreEqual(StageId.Chapter2, unlockedEventStage);
+            Assert.IsTrue(service.MarkStageCleared(StageId.Chapter2));
+            Assert.IsTrue(service.MarkStageCleared(StageId.Chapter3));
+            Assert.IsTrue(service.MarkStageCleared(StageId.Chapter4));
+            Assert.IsTrue(service.MarkStageCleared(StageId.Chapter5));
+            Assert.AreEqual(StageId.Chapter6, service.GetQuickPlayStage());
 
-            Assert.IsFalse(service.MarkStageCleared(StageId.Sea));
-            Assert.AreEqual(StageId.Sea, service.HighestUnlockedStage);
+            Assert.IsFalse(service.MarkStageCleared(StageId.Chapter6));
+            Assert.AreEqual(StageId.Chapter6, service.HighestUnlockedStage);
         }
 
         [Test]
@@ -140,7 +143,7 @@ namespace YokaiBlast.Progression.Tests
             ProgressionService writer = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
             writer.AddRewards(goldAmount: 150, expAmount: 70); // Lv.2, 20 leftover EXP, 3 stat points
             writer.TryUpgradeStat(StatUpgradeType.Hp);         // 2 stat points left
-            writer.MarkStageCleared(StageId.Forest);
+            writer.MarkStageCleared(StageId.Chapter1);
 
             ProgressionService reader = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
             Assert.AreEqual(150, reader.Gold);
@@ -148,7 +151,7 @@ namespace YokaiBlast.Progression.Tests
             Assert.AreEqual(20, reader.Exp);
             Assert.AreEqual(2, reader.StatPoints);
             Assert.AreEqual(2, reader.HpLevel);
-            Assert.AreEqual(StageId.Sea, reader.HighestUnlockedStage);
+            Assert.AreEqual(StageId.Chapter2, reader.HighestUnlockedStage);
 
             storage = "{not-valid-json";
             ProgressionService recovered = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
@@ -156,7 +159,7 @@ namespace YokaiBlast.Progression.Tests
             Assert.AreEqual(1, recovered.PlayerLevel);
             Assert.AreEqual(0, recovered.StatPoints);
             Assert.AreEqual(1, recovered.HpLevel);
-            Assert.AreEqual(StageId.Forest, recovered.HighestUnlockedStage);
+            Assert.AreEqual(StageId.Chapter1, recovered.HighestUnlockedStage);
         }
     }
 }

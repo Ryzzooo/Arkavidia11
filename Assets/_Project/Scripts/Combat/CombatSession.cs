@@ -63,6 +63,8 @@ namespace YokaiBlast.Combat
         public AlliedShadow ActiveShadow => activeShadow;
         public CombatState State => state;
         public int CurrentWaveIndex => currentWaveIndex;
+        public int TotalWaves => stage.Waves.Count;
+        public int DisplayWaveNumber => stage.Waves.Count > 0 ? Mathf.Min(currentWaveIndex + 1, stage.Waves.Count) : 0;
         public bool IsBossSpawned => bossSpawned;
 
         public event Action<EnemyUnit> OnEnemySpawned;
@@ -312,7 +314,7 @@ namespace YokaiBlast.Combat
                 return;
             }
 
-            if (!bossSpawned && activeEnemies.Count == 0)
+            if (stage.HasBoss && !bossSpawned && activeEnemies.Count == 0)
             {
                 bossSpawned = true;
                 activeBoss = SpawnEnemy(stage.BossStats);
@@ -373,7 +375,9 @@ namespace YokaiBlast.Combat
                 return;
             }
 
-            if (bossSpawned && activeEnemies.Count == 0 && (activeBoss == null || !activeBoss.IsAlive))
+            bool allWavesDone = currentWaveIndex >= stage.Waves.Count;
+            bool bossDone = !stage.HasBoss || (bossSpawned && (activeBoss == null || !activeBoss.IsAlive));
+            if (allWavesDone && activeEnemies.Count == 0 && bossDone)
             {
                 state = CombatState.Victory;
                 OnCombatEnded?.Invoke(true, stage.ClearGoldReward, stage.ClearExpReward);

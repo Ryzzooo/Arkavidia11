@@ -6,7 +6,7 @@ namespace YokaiBlast.Progression
 {
     public sealed class ProgressionService
     {
-        private const string SavePrefKey = "YokaiBlast.PlayerProgress.v1";
+        private const string SavePrefKey = "YokaiBlast.PlayerProgress.v2";
 
         private static readonly int MaxStageIndex = Enum.GetValues(typeof(StageId)).Length - 1;
 

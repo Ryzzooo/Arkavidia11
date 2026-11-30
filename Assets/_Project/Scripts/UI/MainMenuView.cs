@@ -24,6 +24,16 @@ namespace YokaiBlast.UI
             new Vector2Int(1920, 1080)
         };
 
+        private static readonly string[] ChapterTitles =
+        {
+            "CHAP 1\nForest I\n(4 Waves)",
+            "CHAP 2\nForest II\n(4 Waves)",
+            "CHAP 3 [BOSS]\nTengu Shrine\n(4 Waves + Boss)",
+            "CHAP 4\nSea I\n(4 Waves)",
+            "CHAP 5\nSea II\n(4 Waves)",
+            "CHAP 6 [BOSS]\nUmibozu Depths\n(4 Waves + Boss)"
+        };
+
         [Header("Header Summary")]
         [SerializeField] private TMP_Text currencySummaryLabel;
         [SerializeField] private TMP_Text tanukiSummaryLabel;
@@ -40,12 +50,11 @@ namespace YokaiBlast.UI
         [SerializeField] private UnityEngine.UI.Button upgradeTabButton;
         [SerializeField] private UnityEngine.UI.Button settingsTabButton;
 
-        [Header("Home & Map Actions")]
+        [Header("Home & Continuous Chapter Map")]
         [SerializeField] private UnityEngine.UI.Button quickPlayButton;
         [SerializeField] private TMP_Text quickPlayLabel;
-        [SerializeField] private UnityEngine.UI.Button forestStageButton;
-        [SerializeField] private UnityEngine.UI.Button seaStageButton;
-        [SerializeField] private TMP_Text seaStageLabel;
+        [SerializeField] private UnityEngine.UI.Button[] chapterButtons;
+        [SerializeField] private TMP_Text[] chapterLabels;
 
         [Header("Upgrade Actions")]
         [SerializeField] private TMP_Text statPointsHeadingLabel;
@@ -78,72 +87,10 @@ namespace YokaiBlast.UI
         public event Action<bool> OnMuteChanged;
         public event Action OnButtonClicked;
 
-        public void ConfigureReferences(
-            TMP_Text currencyText,
-            TMP_Text tanukiText,
-            GameObject home,
-            GameObject map,
-            GameObject upgrade,
-            GameObject settings,
-            UnityEngine.UI.Button homeTab,
-            UnityEngine.UI.Button mapTab,
-            UnityEngine.UI.Button upgradeTab,
-            UnityEngine.UI.Button settingsTab,
-            UnityEngine.UI.Button quickPlayBtn,
-            TMP_Text quickPlayTxt,
-            UnityEngine.UI.Button forestBtn,
-            UnityEngine.UI.Button seaBtn,
-            TMP_Text seaTxt,
-            UnityEngine.UI.Button hpBtn,
-            TMP_Text hpTxt,
-            UnityEngine.UI.Button atkBtn,
-            TMP_Text atkTxt,
-            UnityEngine.UI.Button fireBtn,
-            TMP_Text fireTxt,
-            UnityEngine.UI.Button gooeyBtn,
-            TMP_Text gooeyTxt,
-            UnityEngine.UI.Button healBtn,
-            TMP_Text healTxt,
-            UnityEngine.UI.Button ultiBtn,
-            TMP_Text ultiTxt,
-            TMP_Dropdown resDropdown,
-            UnityEngine.UI.Toggle fullscreenTgl,
-            UnityEngine.UI.Slider bgmSld,
-            UnityEngine.UI.Slider sfxSld,
-            UnityEngine.UI.Toggle muteTgl)
+        public void ConfigureChapterMap(UnityEngine.UI.Button[] buttons, TMP_Text[] labels)
         {
-            currencySummaryLabel = currencyText;
-            tanukiSummaryLabel = tanukiText;
-            homePanel = home;
-            mapPanel = map;
-            upgradePanel = upgrade;
-            settingsPanel = settings;
-            homeTabButton = homeTab;
-            mapTabButton = mapTab;
-            upgradeTabButton = upgradeTab;
-            settingsTabButton = settingsTab;
-            quickPlayButton = quickPlayBtn;
-            quickPlayLabel = quickPlayTxt;
-            forestStageButton = forestBtn;
-            seaStageButton = seaBtn;
-            seaStageLabel = seaTxt;
-            upgradeHpButton = hpBtn;
-            upgradeHpLabel = hpTxt;
-            upgradeAtkButton = atkBtn;
-            upgradeAtkLabel = atkTxt;
-            upgradeFireClawButton = fireBtn;
-            upgradeFireClawLabel = fireTxt;
-            upgradeGooeyBoomButton = gooeyBtn;
-            upgradeGooeyBoomLabel = gooeyTxt;
-            upgradeHealButton = healBtn;
-            upgradeHealLabel = healTxt;
-            upgradeUltiButton = ultiBtn;
-            upgradeUltiLabel = ultiTxt;
-            resolutionDropdown = resDropdown;
-            fullscreenToggle = fullscreenTgl;
-            bgmSlider = bgmSld;
-            sfxSlider = sfxSld;
-            muteToggle = muteTgl;
+            chapterButtons = buttons;
+            chapterLabels = labels;
         }
 
         public void Bind(ProgressionService progressionService, float currentBgmVolume, float currentSfxVolume, bool isMuted)
@@ -160,8 +107,16 @@ namespace YokaiBlast.UI
             {
                 if (progression != null) OnPlayStageRequested?.Invoke(progression.GetQuickPlayStage());
             });
-            WireButton(forestStageButton, () => OnPlayStageRequested?.Invoke(StageId.Forest));
-            WireButton(seaStageButton, () => OnPlayStageRequested?.Invoke(StageId.Sea));
+
+            if (chapterButtons != null)
+            {
+                int stageCount = Enum.GetValues(typeof(StageId)).Length;
+                for (int i = 0; i < chapterButtons.Length && i < stageCount; i++)
+                {
+                    StageId capturedStage = (StageId)i;
+                    WireButton(chapterButtons[i], () => OnPlayStageRequested?.Invoke(capturedStage));
+                }
+            }
 
             WireButton(upgradeHpButton, () => progression?.TryUpgradeStat(StatUpgradeType.Hp));
             WireButton(upgradeAtkButton, () => progression?.TryUpgradeStat(StatUpgradeType.Attack));
@@ -203,14 +158,6 @@ namespace YokaiBlast.UI
             SetTabHighlight(settingsTabButton, tab == MenuTab.Settings);
         }
 
-        private static void SetTabHighlight(UnityEngine.UI.Button tabButton, bool isActive)
-        {
-            if (tabButton == null || tabButton.targetGraphic == null) return;
-            tabButton.targetGraphic.color = isActive
-                ? new Color(0.85f, 0.29f, 0.24f, 1f)
-                : new Color(0.15f, 0.18f, 0.27f, 0.98f);
-        }
-
         public void RefreshDisplay()
         {
             if (progression == null) return;
@@ -233,14 +180,13 @@ namespace YokaiBlast.UI
                 statPointsHeadingLabel.text = $"TANUKI STATS (Points: {progression.StatPoints})";
             }
 
+            StageId currentFrontier = progression.GetQuickPlayStage();
             if (quickPlayLabel != null)
             {
-                quickPlayLabel.text = $"Quick Play ({progression.GetQuickPlayStage()})";
+                quickPlayLabel.text = $"Quick Play (Chap {(int)currentFrontier + 1})";
             }
 
-            bool seaUnlocked = progression.IsStageUnlocked(StageId.Sea);
-            if (seaStageButton != null) seaStageButton.interactable = seaUnlocked;
-            if (seaStageLabel != null) seaStageLabel.text = seaUnlocked ? "Sea (Amabie & Umibozu)" : "Sea (Locked — Clear Forest)";
+            RefreshChapterMap(currentFrontier);
 
             UpdateStatButton(upgradeHpButton, upgradeHpLabel, "HP", StatUpgradeType.Hp);
             UpdateStatButton(upgradeAtkButton, upgradeAtkLabel, "ATK", StatUpgradeType.Attack);
@@ -253,6 +199,58 @@ namespace YokaiBlast.UI
         private void OnDestroy()
         {
             Unbind();
+        }
+
+        private void RefreshChapterMap(StageId currentFrontier)
+        {
+            if (chapterButtons == null) return;
+
+            int stageCount = Enum.GetValues(typeof(StageId)).Length;
+            for (int i = 0; i < chapterButtons.Length && i < stageCount; i++)
+            {
+                StageId stageId = (StageId)i;
+                bool unlocked = progression.IsStageUnlocked(stageId);
+                bool isCurrent = stageId == currentFrontier;
+                bool isBoss = stageId == StageId.Chapter3 || stageId == StageId.Chapter6;
+                bool isSea = stageId >= StageId.Chapter4;
+
+                if (chapterButtons[i] != null)
+                {
+                    chapterButtons[i].interactable = unlocked;
+                    if (chapterButtons[i].targetGraphic != null)
+                    {
+                        if (!unlocked)
+                        {
+                            chapterButtons[i].targetGraphic.color = new Color(0.18f, 0.20f, 0.28f, 0.9f);
+                        }
+                        else if (isBoss)
+                        {
+                            chapterButtons[i].targetGraphic.color = new Color(0.76f, 0.24f, 0.28f, 1f);
+                        }
+                        else
+                        {
+                            chapterButtons[i].targetGraphic.color = isSea
+                                ? new Color(0.18f, 0.52f, 0.74f, 1f)
+                                : new Color(0.20f, 0.64f, 0.38f, 1f);
+                        }
+                    }
+                }
+
+                if (chapterLabels != null && i < chapterLabels.Length && chapterLabels[i] != null)
+                {
+                    string baseTitle = i < ChapterTitles.Length ? ChapterTitles[i] : $"CHAP {i + 1}";
+                    string suffix = !unlocked ? "\n[LOCKED]" : (isCurrent ? "\n[CURRENT]" : "\n[CLEAR]");
+                    chapterLabels[i].text = baseTitle + suffix;
+                }
+            }
+        }
+
+        private static void SetTabHighlight(UnityEngine.UI.Button tabButton, bool isActive)
+        {
+            if (tabButton == null || tabButton.targetGraphic == null) return;
+            tabButton.targetGraphic.color = isActive
+                ? new Color(0.85f, 0.29f, 0.24f, 1f)
+                : new Color(0.15f, 0.18f, 0.27f, 0.98f);
         }
 
         private void SetupSettingsControls(float bgmVolume, float sfxVolume, bool isMuted)

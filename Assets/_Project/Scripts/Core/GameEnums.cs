@@ -21,8 +21,12 @@ namespace YokaiBlast.Core
 
     public enum StageId
     {
-        Forest,
-        Sea
+        Chapter1,
+        Chapter2,
+        Chapter3,
+        Chapter4,
+        Chapter5,
+        Chapter6
     }
 
     public enum GameState

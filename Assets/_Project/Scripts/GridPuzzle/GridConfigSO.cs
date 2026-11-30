@@ -12,8 +12,10 @@ namespace YokaiBlast.GridPuzzle
         public readonly float normalLineClearChance;
         public readonly float gachaLineClearChance;
         public readonly bool guaranteeMysteryShardPerBlock;
+        public readonly float initialBoardFillRatio;
+        public readonly int initialMysteryShardCount;
 
-        public static GridSettings Default => new GridSettings(8, 8, 3, 3, 0.80f, 0.95f, true);
+        public static GridSettings Default => new GridSettings(8, 8, 3, 3, 0.80f, 0.95f, true, 0.25f, 2);
 
         public GridSettings(
             int width,
@@ -22,7 +24,9 @@ namespace YokaiBlast.GridPuzzle
             int maxRerolls,
             float normalLineClearChance,
             float gachaLineClearChance,
-            bool guaranteeMysteryShardPerBlock)
+            bool guaranteeMysteryShardPerBlock,
+            float initialBoardFillRatio = 0.25f,
+            int initialMysteryShardCount = 2)
         {
             this.width = Mathf.Max(2, width);
             this.height = Mathf.Max(2, height);
@@ -31,6 +35,8 @@ namespace YokaiBlast.GridPuzzle
             this.normalLineClearChance = Mathf.Clamp01(normalLineClearChance);
             this.gachaLineClearChance = Mathf.Clamp01(gachaLineClearChance);
             this.guaranteeMysteryShardPerBlock = guaranteeMysteryShardPerBlock;
+            this.initialBoardFillRatio = Mathf.Clamp(initialBoardFillRatio, 0f, 0.50f);
+            this.initialMysteryShardCount = Mathf.Max(0, initialMysteryShardCount);
         }
     }
 
@@ -42,6 +48,10 @@ namespace YokaiBlast.GridPuzzle
         [SerializeField, Min(2)] private int height = 8;
         [SerializeField, Min(1)] private int queueSize = 3;
         [SerializeField, Min(0)] private int maxRerolls = 3;
+
+        [Header("Initial Board (Block Blast Style)")]
+        [SerializeField, Range(0f, 0.50f)] private float initialBoardFillRatio = 0.25f;
+        [SerializeField, Range(0, 6)] private int initialMysteryShardCount = 2;
 
         [Header("Smart Block Generator")]
         [SerializeField, Range(0f, 1f)] private float normalLineClearChance = 0.80f;
@@ -58,7 +68,9 @@ namespace YokaiBlast.GridPuzzle
                 maxRerolls,
                 normalLineClearChance,
                 gachaLineClearChance,
-                guaranteeMysteryShardPerBlock);
+                guaranteeMysteryShardPerBlock,
+                initialBoardFillRatio,
+                initialMysteryShardCount);
         }
 
         public List<PolyominoShape> BuildShapePool()

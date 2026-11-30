@@ -43,7 +43,7 @@ namespace YokaiBlast.Audio
 
         public AudioClip GetStageBgm(StageId stageId)
         {
-            return stageId == StageId.Sea ? seaBgm : forestBgm;
+            return stageId >= StageId.Chapter4 ? seaBgm : forestBgm;
         }
 
         public AudioClip GetSfx(SfxId sfxId)

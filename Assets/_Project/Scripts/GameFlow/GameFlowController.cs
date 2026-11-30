@@ -28,7 +28,7 @@ namespace YokaiBlast.GameFlow
 
         private ProgressionService progression;
         private GameState currentState = GameState.Loading;
-        private StageId activeStageId = StageId.Forest;
+        private StageId activeStageId = StageId.Chapter1;
 
         private PuzzleGrid puzzleGrid;
         private BlockQueueController queueController;
@@ -190,7 +190,8 @@ namespace YokaiBlast.GameFlow
             if (blockQueueView != null) blockQueueView.Bind(queueController, puzzleGridView, juice);
             if (combatHudView != null) combatHudView.Bind(combatSession, juice, enemySpawnX);
 
-            queueController.InitializeRound();
+            queueController.InitializeRound(seedInitialBoard: true);
+            if (puzzleGridView != null) puzzleGridView.RefreshBoard();
             audioManager?.PlayStageBgm(stageId);
         }
 
@@ -370,9 +371,26 @@ namespace YokaiBlast.GameFlow
 
         private static StageData CreateFallbackStage(StageId stageId)
         {
-            EnemyStats creep = new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 35f, 8f, 1.4f, 1.2f, 1.6f, 10, 8);
-            EnemyStats boss = new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 160f, 16f, 1.1f, 5.2f, 2.2f, 60, 50);
-            return new StageData(stageId, stageId.ToString(), new[] { new WaveDefinition(creep, 3, 1.5f, 0.5f) }, boss, 100, 80);
+            bool isSea = stageId >= StageId.Chapter4;
+            bool isBossChapter = stageId == StageId.Chapter3 || stageId == StageId.Chapter6;
+            EnemyStats creep = isSea
+                ? new EnemyStats("Amabie", "Amabie", false, AttackType.Ranged, "WaterSplash", 55f, 9f, 1.25f, 4.5f, 1.9f, 9, 6)
+                : new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 30f, 6f, 1.4f, 1.2f, 1.6f, 5, 3);
+            EnemyStats? boss = isBossChapter
+                ? (isSea
+                    ? new EnemyStats("Umibozu", "Umibozu", true, AttackType.Ranged, "TentacleSlam", 340f, 18f, 0.9f, 5.8f, 2.5f, 80, 50)
+                    : new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 190f, 14f, 1.1f, 5.2f, 2.2f, 45, 30))
+                : (EnemyStats?)null;
+
+            WaveDefinition[] waves =
+            {
+                new WaveDefinition(creep, 2, 1.6f, 0.5f),
+                new WaveDefinition(creep, 3, 1.5f, 1.8f),
+                new WaveDefinition(creep, 3, 1.4f, 1.8f),
+                new WaveDefinition(creep, 4, 1.3f, 2.0f)
+            };
+
+            return new StageData(stageId, stageId.ToString(), waves, boss, 35, 24);
         }
     }
 }

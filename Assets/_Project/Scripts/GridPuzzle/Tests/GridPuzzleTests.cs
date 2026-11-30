@@ -199,5 +199,43 @@ namespace YokaiBlast.GridPuzzle.Tests
             Assert.IsFalse(controller.Slots[1].IsEmpty);
             Assert.IsFalse(controller.Slots[2].IsEmpty);
         }
+
+        [Test]
+        public void SmartPolyominoGenerator_SeedsInitialBoardLikeBlockBlastWithoutPreCompletedLines()
+        {
+            PuzzleGrid grid = new PuzzleGrid(8, 8);
+            List<PolyominoShape> pool = new List<PolyominoShape>
+            {
+                CreateSingleCell(),
+                CreateHorizontalBar(2),
+                CreateHorizontalBar(3),
+                CreateSquare2x2()
+            };
+
+            GridSettings settings = new GridSettings(8, 8, 3, 3, 0.80f, 0.95f, true, initialBoardFillRatio: 0.25f, initialMysteryShardCount: 2);
+            SmartPolyominoGenerator generator = new SmartPolyominoGenerator(pool, settings, random: new System.Random(2026));
+            BlockQueueController controller = new BlockQueueController(grid, generator, settings);
+
+            controller.InitializeRound(seedInitialBoard: true);
+
+            int occupied = (grid.Width * grid.Height) - grid.GetTotalEmptyCount();
+            Assert.That(occupied, Is.InRange(12, 24), $"Expected ~16 pre-seeded cells, got {occupied}");
+
+            // No row or column may start already full.
+            for (int y = 0; y < grid.Height; y++) Assert.GreaterOrEqual(grid.GetRowEmptyCount(y), 1);
+            for (int x = 0; x < grid.Width; x++) Assert.GreaterOrEqual(grid.GetColEmptyCount(x), 1);
+
+            int shardCount = 0;
+            for (int y = 0; y < grid.Height; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    if (grid.GetCell(x, y).hasMysteryShard) shardCount++;
+                }
+            }
+
+            Assert.AreEqual(2, shardCount);
+            Assert.IsTrue(controller.HasAnyPlayableMove());
+        }
     }
 }
