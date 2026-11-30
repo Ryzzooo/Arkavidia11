@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27946e07213e57d44b6013465e293e71, type: 3}
+  m_Name: Stage_Forest
+  m_EditorClassIdentifier: YokaiBlast.Combat::YokaiBlast.Combat.StageConfigSO
+  stageId: 0
+  stageName: Forest
+  waves:
+  - enemyConfig: {fileID: 11400000, guid: 2058ef0e86b625b489e526f49592456b, type: 2}
+    count: 3
+    spawnInterval: 1.6
+    delayBeforeWave: 0.5
+  - enemyConfig: {fileID: 11400000, guid: 2058ef0e86b625b489e526f49592456b, type: 2}
+    count: 4
+    spawnInterval: 1.3
+    delayBeforeWave: 2
+  bossConfig: {fileID: 11400000, guid: cc499792c9d83e046b98a38b2ac41f9c, type: 2}
+  clearGoldReward: 100
+  clearExpReward: 80

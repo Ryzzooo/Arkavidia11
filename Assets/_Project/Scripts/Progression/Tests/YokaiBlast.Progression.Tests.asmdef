@@ -1,0 +1,25 @@
+{
+  "name": "YokaiBlast.Progression.Tests",
+  "rootNamespace": "YokaiBlast.Progression.Tests",
+  "references": [
+    "YokaiBlast.Core",
+    "YokaiBlast.Progression",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

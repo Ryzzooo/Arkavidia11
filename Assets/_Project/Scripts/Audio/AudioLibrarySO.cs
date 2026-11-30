@@ -1,0 +1,68 @@
+using UnityEngine;
+using YokaiBlast.Core;
+
+namespace YokaiBlast.Audio
+{
+    public enum SfxId
+    {
+        ButtonClick,
+        BlockPick,
+        BlockPlace,
+        LineClear,
+        MysterySkill,
+        SoulReversal,
+        RerollGacha,
+        HitImpact,
+        Heal,
+        StageClear,
+        GameOver
+    }
+
+    [CreateAssetMenu(fileName = "AudioLibrary", menuName = "YokaiBlast/Config/Audio Library")]
+    public sealed class AudioLibrarySO : ScriptableObject
+    {
+        [Header("BGM")]
+        [SerializeField] private AudioClip menuBgm;
+        [SerializeField] private AudioClip forestBgm;
+        [SerializeField] private AudioClip seaBgm;
+
+        [Header("SFX")]
+        [SerializeField] private AudioClip buttonClick;
+        [SerializeField] private AudioClip blockPick;
+        [SerializeField] private AudioClip blockPlace;
+        [SerializeField] private AudioClip lineClear;
+        [SerializeField] private AudioClip mysterySkill;
+        [SerializeField] private AudioClip soulReversal;
+        [SerializeField] private AudioClip rerollGacha;
+        [SerializeField] private AudioClip hitImpact;
+        [SerializeField] private AudioClip heal;
+        [SerializeField] private AudioClip stageClear;
+        [SerializeField] private AudioClip gameOver;
+
+        public AudioClip MenuBgm => menuBgm;
+
+        public AudioClip GetStageBgm(StageId stageId)
+        {
+            return stageId == StageId.Sea ? seaBgm : forestBgm;
+        }
+
+        public AudioClip GetSfx(SfxId sfxId)
+        {
+            switch (sfxId)
+            {
+                case SfxId.ButtonClick: return buttonClick;
+                case SfxId.BlockPick: return blockPick;
+                case SfxId.BlockPlace: return blockPlace;
+                case SfxId.LineClear: return lineClear;
+                case SfxId.MysterySkill: return mysterySkill;
+                case SfxId.SoulReversal: return soulReversal;
+                case SfxId.RerollGacha: return rerollGacha;
+                case SfxId.HitImpact: return hitImpact;
+                case SfxId.Heal: return heal;
+                case SfxId.StageClear: return stageClear;
+                case SfxId.GameOver: return gameOver;
+                default: return null;
+            }
+        }
+    }
+}

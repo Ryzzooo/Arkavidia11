@@ -1,0 +1,20 @@
+{
+  "name": "YokaiBlast.UI",
+  "rootNamespace": "YokaiBlast.UI",
+  "references": [
+    "YokaiBlast.Core",
+    "YokaiBlast.GridPuzzle",
+    "YokaiBlast.Combat",
+    "YokaiBlast.Progression",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

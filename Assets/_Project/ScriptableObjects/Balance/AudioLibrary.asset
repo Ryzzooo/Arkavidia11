@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20f74062125f38a448ad3aa973c788d0, type: 3}
+  m_Name: AudioLibrary
+  m_EditorClassIdentifier: YokaiBlast.Audio::YokaiBlast.Audio.AudioLibrarySO
+  menuBgm: {fileID: 0}
+  forestBgm: {fileID: 0}
+  seaBgm: {fileID: 0}
+  buttonClick: {fileID: 0}
+  blockPick: {fileID: 0}
+  blockPlace: {fileID: 0}
+  lineClear: {fileID: 0}
+  mysterySkill: {fileID: 0}
+  soulReversal: {fileID: 0}
+  rerollGacha: {fileID: 0}
+  hitImpact: {fileID: 0}
+  heal: {fileID: 0}
+  stageClear: {fileID: 0}
+  gameOver: {fileID: 0}

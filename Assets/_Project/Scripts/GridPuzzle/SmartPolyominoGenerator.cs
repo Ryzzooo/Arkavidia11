@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+
+namespace YokaiBlast.GridPuzzle
+{
+    public sealed class SmartPolyominoGenerator
+    {
+        private readonly IReadOnlyList<PolyominoShape> shapePool;
+        private readonly GridSettings settings;
+        private readonly BoardOccupancyAnalyzer analyzer;
+        private readonly System.Random random;
+
+        private readonly List<CandidateScore> allScores = new List<CandidateScore>();
+        private readonly List<CandidateScore> clearingCandidates = new List<CandidateScore>();
+        private readonly List<CandidateScore> validNonClearingCandidates = new List<CandidateScore>();
+        private readonly List<CandidateScore> topFallbackCandidates = new List<CandidateScore>();
+
+        public SmartPolyominoGenerator(
+            IReadOnlyList<PolyominoShape> shapePool,
+            GridSettings settings,
+            BoardOccupancyAnalyzer analyzer = null,
+            System.Random random = null)
+        {
+            if (shapePool == null || shapePool.Count == 0)
+            {
+                throw new ArgumentException("SmartPolyominoGenerator requires at least one PolyominoShape.", nameof(shapePool));
+            }
+
+            this.shapePool = shapePool;
+            this.settings = settings;
+            this.analyzer = analyzer ?? new BoardOccupancyAnalyzer();
+            this.random = random ?? new System.Random();
+        }
+
+        public QueuedBlock GenerateBlock(PuzzleGrid grid, bool isGacha = false, ICollection<string> avoidShapeIds = null)
+        {
+            PolyominoShape chosenShape = PickShape(grid, isGacha, avoidShapeIds);
+            int mysteryShardCellIndex = settings.guaranteeMysteryShardPerBlock
+                ? random.Next(0, chosenShape.Cells.Count)
+                : -1;
+
+            return new QueuedBlock(chosenShape, mysteryShardCellIndex);
+        }
+
+        private PolyominoShape PickShape(PuzzleGrid grid, bool isGacha, ICollection<string> avoidShapeIds)
+        {
+            analyzer.EvaluateAll(grid, shapePool, allScores);
+            clearingCandidates.Clear();
+            validNonClearingCandidates.Clear();
+
+            for (int i = 0; i < allScores.Count; i++)
+            {
+                CandidateScore score = allScores[i];
+                if (!score.hasValidPlacement) continue;
+
+                if (score.maxLinesCleared > 0)
+                {
+                    clearingCandidates.Add(score);
+                }
+                else
+                {
+                    validNonClearingCandidates.Add(score);
+                }
+            }
+
+            float targetClearChance = isGacha ? settings.gachaLineClearChance : settings.normalLineClearChance;
+
+            if (clearingCandidates.Count > 0)
+            {
+                bool pickClearing = validNonClearingCandidates.Count == 0 || random.NextDouble() < targetClearChance;
+                if (pickClearing)
+                {
+                    return PickWithVariety(clearingCandidates, avoidShapeIds);
+                }
+
+                return PickBestProgressCandidate(validNonClearingCandidates, avoidShapeIds);
+            }
+
+            if (validNonClearingCandidates.Count > 0)
+            {
+                return PickBestProgressCandidate(validNonClearingCandidates, avoidShapeIds);
+            }
+
+            // Board is fully jammed for every shape in the pool; return the smallest shape safely.
+            return PickSmallestPoolShape();
+        }
+
+        private PolyominoShape PickBestProgressCandidate(List<CandidateScore> candidates, ICollection<string> avoidShapeIds)
+        {
+            candidates.Sort((a, b) => b.progressScore.CompareTo(a.progressScore));
+            int topCount = Math.Min(candidates.Count, Math.Max(4, (candidates.Count + 1) / 2));
+
+            topFallbackCandidates.Clear();
+            for (int i = 0; i < topCount; i++)
+            {
+                topFallbackCandidates.Add(candidates[i]);
+            }
+
+            return PickWithVariety(topFallbackCandidates, avoidShapeIds);
+        }
+
+        private PolyominoShape PickWithVariety(List<CandidateScore> pool, ICollection<string> avoidShapeIds)
+        {
+            if (avoidShapeIds != null && avoidShapeIds.Count > 0)
+            {
+                List<CandidateScore> distinct = new List<CandidateScore>(pool.Count);
+                for (int i = 0; i < pool.Count; i++)
+                {
+                    if (!avoidShapeIds.Contains(pool[i].shape.ShapeId))
+                    {
+                        distinct.Add(pool[i]);
+                    }
+                }
+
+                if (distinct.Count > 0)
+                {
+                    return distinct[random.Next(0, distinct.Count)].shape;
+                }
+            }
+
+            return pool[random.Next(0, pool.Count)].shape;
+        }
+
+        private PolyominoShape PickSmallestPoolShape()
+        {
+            PolyominoShape smallest = shapePool[0];
+            for (int i = 1; i < shapePool.Count; i++)
+            {
+                if (shapePool[i].Cells.Count < smallest.Cells.Count)
+                {
+                    smallest = shapePool[i];
+                }
+            }
+
+            return smallest;
+        }
+    }
+}

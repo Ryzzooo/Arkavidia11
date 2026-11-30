@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace YokaiBlast.GridPuzzle
+{
+    public sealed class BlockQueueController
+    {
+        private readonly PuzzleGrid grid;
+        private readonly SmartPolyominoGenerator generator;
+        private readonly QueuedBlock[] slots;
+        private readonly int maxRerolls;
+
+        private int remainingRerolls;
+        private bool isInputAllowed = true;
+
+        public IReadOnlyList<QueuedBlock> Slots => slots;
+        public int RemainingRerolls => remainingRerolls;
+        public int MaxRerolls => maxRerolls;
+        public bool IsInputAllowed => isInputAllowed;
+        public bool CanReroll => isInputAllowed && remainingRerolls > 0 && HasAnyQueuedBlock();
+
+        public event Action<IReadOnlyList<QueuedBlock>> OnQueueChanged;
+        public event Action<int, int> OnRerollCountChanged;
+        public event Action<bool> OnRerollAvailabilityChanged;
+        public event Action<int> OnRerolled;
+        public event Action OnNoMovesAvailable;
+
+        public BlockQueueController(PuzzleGrid grid, SmartPolyominoGenerator generator, GridSettings settings)
+        {
+            this.grid = grid ?? throw new ArgumentNullException(nameof(grid));
+            this.generator = generator ?? throw new ArgumentNullException(nameof(generator));
+            maxRerolls = settings.maxRerolls;
+            slots = new QueuedBlock[settings.queueSize];
+            remainingRerolls = maxRerolls;
+        }
+
+        public void InitializeRound()
+        {
+            isInputAllowed = true;
+            remainingRerolls = maxRerolls;
+            FillAllSlots(isGacha: false);
+
+            OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);
+            OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            OnQueueChanged?.Invoke(slots);
+            CheckPlayableMoves();
+        }
+
+        public void ResetRerolls()
+        {
+            bool previousCanReroll = CanReroll;
+            remainingRerolls = maxRerolls;
+
+            OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);
+            if (CanReroll != previousCanReroll)
+            {
+                OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            }
+        }
+
+        public void SetInputAllowed(bool allowed)
+        {
+            if (isInputAllowed == allowed) return;
+
+            bool previousCanReroll = CanReroll;
+            isInputAllowed = allowed;
+
+            if (CanReroll != previousCanReroll)
+            {
+                OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            }
+        }
+
+        public bool TryPlaceFromSlot(int slotIndex, Vector2Int origin, out PlacementResult result)
+        {
+            result = PlacementResult.Failed;
+            if (!isInputAllowed || slotIndex < 0 || slotIndex >= slots.Length || slots[slotIndex].IsEmpty)
+            {
+                return false;
+            }
+
+            result = grid.TryPlace(slots[slotIndex], origin);
+            if (!result.succeeded) return false;
+
+            bool previousCanReroll = CanReroll;
+            slots[slotIndex] = default;
+
+            if (!HasAnyQueuedBlock())
+            {
+                FillAllSlots(isGacha: false);
+            }
+
+            OnQueueChanged?.Invoke(slots);
+            if (CanReroll != previousCanReroll)
+            {
+                OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            }
+
+            CheckPlayableMoves();
+            return true;
+        }
+
+        public bool TryReroll()
+        {
+            if (!CanReroll) return false;
+
+            bool previousCanReroll = CanReroll;
+            remainingRerolls--;
+
+            HashSet<string> usedInBatch = new HashSet<string>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!slots[i].IsEmpty)
+                {
+                    slots[i] = generator.GenerateBlock(grid, isGacha: true, avoidShapeIds: usedInBatch);
+                    if (!slots[i].IsEmpty) usedInBatch.Add(slots[i].shape.ShapeId);
+                }
+            }
+
+            OnRerolled?.Invoke(remainingRerolls);
+            OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);
+            if (CanReroll != previousCanReroll)
+            {
+                OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            }
+
+            OnQueueChanged?.Invoke(slots);
+            CheckPlayableMoves();
+            return true;
+        }
+
+        public bool HasAnyPlayableMove()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!slots[i].IsEmpty && grid.HasAnyValidPlacement(slots[i].shape))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void FillAllSlots(bool isGacha)
+        {
+            HashSet<string> usedInBatch = new HashSet<string>();
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = generator.GenerateBlock(grid, isGacha, avoidShapeIds: usedInBatch);
+                if (!slots[i].IsEmpty) usedInBatch.Add(slots[i].shape.ShapeId);
+            }
+        }
+
+        private bool HasAnyQueuedBlock()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (!slots[i].IsEmpty) return true;
+            }
+
+            return false;
+        }
+
+        private void CheckPlayableMoves()
+        {
+            if (HasAnyQueuedBlock() && !HasAnyPlayableMove())
+            {
+                OnNoMovesAvailable?.Invoke();
+            }
+        }
+    }
+}

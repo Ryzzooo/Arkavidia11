@@ -1,0 +1,378 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using YokaiBlast.Audio;
+using YokaiBlast.Combat;
+using YokaiBlast.Core;
+using YokaiBlast.GridPuzzle;
+using YokaiBlast.Progression;
+using YokaiBlast.UI;
+
+namespace YokaiBlast.GameFlow
+{
+    public sealed class GameFlowController : MonoBehaviour
+    {
+        [Header("Configuration")]
+        [SerializeField] private GameConfigRegistrySO configRegistry;
+        [SerializeField] private float enemySpawnX = 10f;
+
+        [Header("Scene Views & Services")]
+        [SerializeField] private AudioManager audioManager;
+        [SerializeField] private LoadingScreenView loadingView;
+        [SerializeField] private MainMenuView mainMenuView;
+        [SerializeField] private GameObject gameplayRoot;
+        [SerializeField] private CombatHudView combatHudView;
+        [SerializeField] private PuzzleGridView puzzleGridView;
+        [SerializeField] private BlockQueueView blockQueueView;
+        [SerializeField] private Transform shakeTarget;
+
+        private ProgressionService progression;
+        private GameState currentState = GameState.Loading;
+        private StageId activeStageId = StageId.Forest;
+
+        private PuzzleGrid puzzleGrid;
+        private BlockQueueController queueController;
+        private CombatSession combatSession;
+        private GameplayRunBinding runBinding;
+
+        public GameState CurrentState => currentState;
+        public ProgressionService Progression => progression;
+        public CombatSession ActiveCombatSession => combatSession;
+        public PuzzleGrid ActivePuzzleGrid => puzzleGrid;
+        public BlockQueueController ActiveQueueController => queueController;
+
+        public void ConfigureSceneReferences(
+            GameConfigRegistrySO registry,
+            AudioManager audio,
+            LoadingScreenView loading,
+            MainMenuView mainMenu,
+            GameObject gameplayContainer,
+            CombatHudView hudView,
+            PuzzleGridView gridView,
+            BlockQueueView queueView,
+            Transform cameraShakeTarget)
+        {
+            configRegistry = registry;
+            audioManager = audio;
+            loadingView = loading;
+            mainMenuView = mainMenu;
+            gameplayRoot = gameplayContainer;
+            combatHudView = hudView;
+            puzzleGridView = gridView;
+            blockQueueView = queueView;
+            shakeTarget = cameraShakeTarget;
+        }
+
+        private void Awake()
+        {
+            ProgressionSettings progSettings = configRegistry != null && configRegistry.ProgressionConfig != null
+                ? configRegistry.ProgressionConfig.ToSettings()
+                : ProgressionSettings.Default;
+
+            progression = new ProgressionService(progSettings);
+
+            if (audioManager != null && configRegistry != null && configRegistry.AudioLibrary != null)
+            {
+                audioManager.SetLibrary(configRegistry.AudioLibrary);
+            }
+
+            if (shakeTarget == null && Camera.main != null)
+            {
+                shakeTarget = Camera.main.transform;
+            }
+        }
+
+        private void Start()
+        {
+            WirePersistentViews();
+            EnterLoadingState();
+        }
+
+        private void Update()
+        {
+            if (currentState == GameState.Playing && combatSession != null)
+            {
+                combatSession.Tick(Time.deltaTime);
+            }
+        }
+
+        private void OnDisable()
+        {
+            Time.timeScale = 1f;
+        }
+
+        private void OnDestroy()
+        {
+            CleanupActiveRun();
+            Time.timeScale = 1f;
+        }
+
+        public void EnterLoadingState()
+        {
+            CleanupActiveRun();
+            SetState(GameState.Loading);
+            if (loadingView != null)
+            {
+                loadingView.BeginLoading();
+            }
+            else
+            {
+                EnterMainMenu();
+            }
+        }
+
+        public void EnterMainMenu()
+        {
+            CleanupActiveRun();
+            SetState(GameState.MainMenu);
+            audioManager?.PlayMenuBgm();
+
+            if (mainMenuView != null)
+            {
+                float bgm = audioManager != null ? audioManager.Settings.BgmVolume : 0.8f;
+                float sfx = audioManager != null ? audioManager.Settings.SfxVolume : 0.8f;
+                bool muted = audioManager != null && audioManager.Settings.IsMuted;
+                mainMenuView.Bind(progression, bgm, sfx, muted);
+            }
+        }
+
+        public void StartStage(StageId stageId)
+        {
+            CleanupActiveRun();
+            activeStageId = stageId;
+
+            GridSettings gridSettings = configRegistry != null && configRegistry.GridConfig != null
+                ? configRegistry.GridConfig.ToSettings()
+                : GridSettings.Default;
+
+            List<PolyominoShape> shapePool = configRegistry != null && configRegistry.GridConfig != null
+                ? configRegistry.GridConfig.BuildShapePool()
+                : new List<PolyominoShape>();
+
+            if (shapePool.Count == 0)
+            {
+                shapePool.Add(new PolyominoShape("Fallback_1x1", new[] { Vector2Int.zero }, new Color(0.95f, 0.55f, 0.25f)));
+            }
+
+            SkillSettings skillSettings = configRegistry != null && configRegistry.SkillConfig != null
+                ? configRegistry.SkillConfig.ToSettings()
+                : SkillSettings.Default;
+
+            StageConfigSO stageConfig = configRegistry != null ? configRegistry.GetStageConfig(stageId) : null;
+            StageData stageData = stageConfig != null
+                ? stageConfig.ToStageData()
+                : CreateFallbackStage(stageId);
+
+            puzzleGrid = new PuzzleGrid(gridSettings.width, gridSettings.height);
+            SmartPolyominoGenerator generator = new SmartPolyominoGenerator(shapePool, gridSettings);
+            queueController = new BlockQueueController(puzzleGrid, generator, gridSettings);
+
+            TanukiCombatant tanuki = new TanukiCombatant(
+                progression.CurrentMaxHp,
+                progression.CurrentAttackPower,
+                progression.MaxUltiEnergy);
+
+            combatSession = new CombatSession(
+                stageData,
+                tanuki,
+                skillSettings,
+                GameplayRunBinding.BuildSkillLevels(progression),
+                tanukiX: 0f,
+                enemySpawnX: enemySpawnX);
+
+            runBinding = new GameplayRunBinding(stageId, puzzleGrid, queueController, combatSession, progression);
+
+            SubscribeRunFeedback();
+            SetState(GameState.Playing);
+
+            JuiceConfigSO juice = configRegistry != null ? configRegistry.JuiceConfig : null;
+            if (puzzleGridView != null) puzzleGridView.Initialize(puzzleGrid, juice);
+            if (blockQueueView != null) blockQueueView.Bind(queueController, puzzleGridView, juice);
+            if (combatHudView != null) combatHudView.Bind(combatSession, juice, enemySpawnX);
+
+            queueController.InitializeRound();
+            audioManager?.PlayStageBgm(stageId);
+        }
+
+        private void WirePersistentViews()
+        {
+            if (loadingView != null)
+            {
+                loadingView.OnStartClicked -= HandleLoadingStartClicked;
+                loadingView.OnStartClicked += HandleLoadingStartClicked;
+            }
+
+            if (mainMenuView != null)
+            {
+                mainMenuView.OnPlayStageRequested -= StartStage;
+                mainMenuView.OnPlayStageRequested += StartStage;
+                mainMenuView.OnBgmVolumeChanged -= HandleBgmChanged;
+                mainMenuView.OnBgmVolumeChanged += HandleBgmChanged;
+                mainMenuView.OnSfxVolumeChanged -= HandleSfxChanged;
+                mainMenuView.OnSfxVolumeChanged += HandleSfxChanged;
+                mainMenuView.OnMuteChanged -= HandleMuteChanged;
+                mainMenuView.OnMuteChanged += HandleMuteChanged;
+                mainMenuView.OnButtonClicked -= HandleMenuButtonClick;
+                mainMenuView.OnButtonClicked += HandleMenuButtonClick;
+            }
+
+            if (blockQueueView != null)
+            {
+                blockQueueView.OnBlockPicked -= HandleBlockPicked;
+                blockQueueView.OnBlockPicked += HandleBlockPicked;
+                blockQueueView.OnBlockPlaced -= HandleBlockPlacedView;
+                blockQueueView.OnBlockPlaced += HandleBlockPlacedView;
+            }
+
+            if (combatHudView != null)
+            {
+                combatHudView.OnSoulReversalRequested -= HandleSoulReversalInput;
+                combatHudView.OnSoulReversalRequested += HandleSoulReversalInput;
+                combatHudView.OnRetryRequested -= HandleRetryRequested;
+                combatHudView.OnRetryRequested += HandleRetryRequested;
+                combatHudView.OnNextStageRequested -= HandleNextStageRequested;
+                combatHudView.OnNextStageRequested += HandleNextStageRequested;
+                combatHudView.OnReturnToMenuRequested -= EnterMainMenu;
+                combatHudView.OnReturnToMenuRequested += EnterMainMenu;
+            }
+        }
+
+        private void SubscribeRunFeedback()
+        {
+            puzzleGrid.OnLinesCleared += HandleLinesClearedFeedback;
+            queueController.OnRerolled += HandleRerolledFeedback;
+            combatSession.Tanuki.OnDamaged += HandleTanukiDamagedFeedback;
+            combatSession.OnBasicAttackExecuted += HandleBasicAttackFeedback;
+            combatSession.OnSkillTriggered += HandleSkillFeedback;
+            combatSession.OnSoulReversalActivated += HandleSoulReversalFeedback;
+            combatSession.OnCombatEnded += HandleCombatEndedView;
+        }
+
+        private void CleanupActiveRun()
+        {
+            if (puzzleGrid != null) puzzleGrid.OnLinesCleared -= HandleLinesClearedFeedback;
+            if (queueController != null) queueController.OnRerolled -= HandleRerolledFeedback;
+
+            if (combatSession != null)
+            {
+                combatSession.Tanuki.OnDamaged -= HandleTanukiDamagedFeedback;
+                combatSession.OnBasicAttackExecuted -= HandleBasicAttackFeedback;
+                combatSession.OnSkillTriggered -= HandleSkillFeedback;
+                combatSession.OnSoulReversalActivated -= HandleSoulReversalFeedback;
+                combatSession.OnCombatEnded -= HandleCombatEndedView;
+            }
+
+            runBinding?.Dispose();
+            runBinding = null;
+            combatHudView?.Unbind();
+            blockQueueView?.Unbind();
+
+            puzzleGrid = null;
+            queueController = null;
+            combatSession = null;
+        }
+
+        private void SetState(GameState nextState)
+        {
+            currentState = nextState;
+            if (loadingView != null) loadingView.gameObject.SetActive(nextState == GameState.Loading);
+            if (mainMenuView != null) mainMenuView.gameObject.SetActive(nextState == GameState.MainMenu);
+            if (gameplayRoot != null)
+            {
+                bool inGameplay = nextState == GameState.Playing || nextState == GameState.StageClear || nextState == GameState.GameOver;
+                gameplayRoot.SetActive(inGameplay);
+            }
+        }
+
+        private void HandleLoadingStartClicked()
+        {
+            audioManager?.PlaySfx(SfxId.ButtonClick);
+            EnterMainMenu();
+        }
+
+        private void HandleBgmChanged(float volume) => audioManager?.SetBgmVolume(volume);
+        private void HandleSfxChanged(float volume) => audioManager?.SetSfxVolume(volume);
+        private void HandleMuteChanged(bool muted) => audioManager?.SetMuted(muted);
+        private void HandleMenuButtonClick() => audioManager?.PlaySfx(SfxId.ButtonClick);
+        private void HandleBlockPicked() => audioManager?.PlaySfx(SfxId.BlockPick);
+        private void HandleBlockPlacedView(PlacementResult result, PolyominoShape shape) => audioManager?.PlaySfx(SfxId.BlockPlace);
+        private void HandleRerolledFeedback(int remaining) => audioManager?.PlaySfx(SfxId.RerollGacha);
+        private void HandleSoulReversalInput() => combatSession?.TryActivateSoulReversal();
+        private void HandleRetryRequested() => StartStage(activeStageId);
+
+        private void HandleNextStageRequested()
+        {
+            int nextIndex = (int)activeStageId + 1;
+            int maxIndex = Enum.GetValues(typeof(StageId)).Length - 1;
+            StageId nextStage = (StageId)Mathf.Min(nextIndex, maxIndex);
+            StartStage(nextStage);
+        }
+
+        private void HandleLinesClearedFeedback(PlacementResult result)
+        {
+            audioManager?.PlaySfx(SfxId.LineClear);
+            float hitstop = configRegistry != null && configRegistry.JuiceConfig != null
+                ? configRegistry.JuiceConfig.HitstopDuration
+                : 0.03f;
+            JuiceFeedback.PlayHitstop(this, hitstop);
+        }
+
+        private void HandleTanukiDamagedFeedback(float amount, float currentHp, float maxHp)
+        {
+            audioManager?.PlaySfx(SfxId.HitImpact);
+            TriggerMicroShake(0.85f);
+        }
+
+        private void HandleBasicAttackFeedback(EnemyUnit target, float damage, int clearedLines)
+        {
+            audioManager?.PlaySfx(SfxId.HitImpact);
+            TriggerMicroShake(0.6f);
+        }
+
+        private void HandleSkillFeedback(SkillTriggerInfo info)
+        {
+            audioManager?.PlaySfx(info.skillType == SkillType.Heal ? SfxId.Heal : SfxId.MysterySkill);
+            if (info.skillType != SkillType.Heal) TriggerMicroShake(0.9f);
+        }
+
+        private void HandleSoulReversalFeedback(AlliedShadow shadow)
+        {
+            audioManager?.PlaySfx(SfxId.SoulReversal);
+            TriggerMicroShake(1.1f);
+            float hitstop = configRegistry != null && configRegistry.JuiceConfig != null
+                ? configRegistry.JuiceConfig.HitstopDuration
+                : 0.03f;
+            JuiceFeedback.PlayHitstop(this, hitstop);
+        }
+
+        private void HandleCombatEndedView(bool isVictory, int clearGold, int clearExp)
+        {
+            SetState(isVictory ? GameState.StageClear : GameState.GameOver);
+            audioManager?.PlaySfx(isVictory ? SfxId.StageClear : SfxId.GameOver);
+
+            int nextIndex = (int)activeStageId + 1;
+            bool hasNextStage = nextIndex < Enum.GetValues(typeof(StageId)).Length;
+            combatHudView?.ShowResult(isVictory, clearGold, clearExp, hasNextStage);
+        }
+
+        private void TriggerMicroShake(float scale)
+        {
+            if (shakeTarget == null) return;
+            float intensity = (configRegistry != null && configRegistry.JuiceConfig != null
+                ? configRegistry.JuiceConfig.CameraShakeIntensity
+                : 0.12f) * scale;
+            float duration = configRegistry != null && configRegistry.JuiceConfig != null
+                ? configRegistry.JuiceConfig.CameraShakeDuration
+                : 0.12f;
+
+            JuiceFeedback.PlayCameraShake(this, shakeTarget, intensity, duration);
+        }
+
+        private static StageData CreateFallbackStage(StageId stageId)
+        {
+            EnemyStats creep = new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 35f, 8f, 1.4f, 1.2f, 1.6f, 10, 8);
+            EnemyStats boss = new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 160f, 16f, 1.1f, 5.2f, 2.2f, 60, 50);
+            return new StageData(stageId, stageId.ToString(), new[] { new WaveDefinition(creep, 3, 1.5f, 0.5f) }, boss, 100, 80);
+        }
+    }
+}

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e49e6dc2be95ec41891b96f9cedcd3b, type: 3}
+  m_Name: ProgressionConfig
+  m_EditorClassIdentifier: YokaiBlast.Progression::YokaiBlast.Progression.ProgressionConfigSO
+  baseMaxHp: 100
+  hpPerLevel: 20
+  baseAttackPower: 15
+  attackPerLevel: 4
+  maxUltiEnergy: 24
+  statUpgradeBaseExpCost: 40
+  statUpgradeExpCostStep: 25
+  skillUpgradeBaseGoldCost: 50
+  skillUpgradeGoldCostStep: 35
+  ultiUpgradeBaseGoldCost: 80
+  ultiUpgradeGoldCostStep: 50
+  maxUpgradeLevel: 20

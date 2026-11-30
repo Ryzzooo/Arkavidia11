@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed999f1c2404b34a8b57fc090064b37, type: 3}
+  m_Name: GridConfig
+  m_EditorClassIdentifier: YokaiBlast.GridPuzzle::YokaiBlast.GridPuzzle.GridConfigSO
+  width: 8
+  height: 8
+  queueSize: 3
+  maxRerolls: 3
+  normalLineClearChance: 0.8
+  gachaLineClearChance: 0.95
+  guaranteeMysteryShardPerBlock: 1
+  shapePool:
+  - {fileID: 11400000, guid: fe21adc5df825c44fa92bfd5443f8592, type: 2}
+  - {fileID: 11400000, guid: 90c09e8d4086eb34fbde92bf868c3715, type: 2}
+  - {fileID: 11400000, guid: c61ec4d970939124f9876c439541d306, type: 2}
+  - {fileID: 11400000, guid: e3f751bf0aa26e14793259ed1e993cef, type: 2}
+  - {fileID: 11400000, guid: bad332c6550c83e418b79f820e2697a8, type: 2}
+  - {fileID: 11400000, guid: 1bcdc5a5d7583a14ca1e3849dba044b0, type: 2}
+  - {fileID: 11400000, guid: f9a166ea7a67afc498726d3ccf79a340, type: 2}
+  - {fileID: 11400000, guid: 8bc355a574b265d45a75cc4a6192b1c9, type: 2}

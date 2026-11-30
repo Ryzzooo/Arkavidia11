@@ -1,0 +1,217 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using YokaiBlast.Core;
+
+namespace YokaiBlast.Combat.Tests
+{
+    public sealed class CombatTests
+    {
+        private static EnemyStats CreateKodama(float hp = 40f, float atk = 8f, float speed = 2f)
+        {
+            return new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", hp, atk, speed, 1f, 1.5f, 10, 8);
+        }
+
+        private static EnemyStats CreateTengu(float hp = 120f, float atk = 15f)
+        {
+            return new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", hp, atk, 1.2f, 5f, 2f, 50, 40);
+        }
+
+        private static StageData CreateSingleWaveForestStage(int creepCount = 2, float creepHp = 40f, float bossHp = 100f)
+        {
+            List<WaveDefinition> waves = new List<WaveDefinition>
+            {
+                new WaveDefinition(CreateKodama(creepHp), creepCount, 0.5f, 0f)
+            };
+
+            return new StageData(StageId.Forest, "Forest", waves, CreateTengu(bossHp), 100, 80);
+        }
+
+        [Test]
+        public void LineClear_DamagesFrontEnemyAndChargesUltiGauge()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 15f, 20f);
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 2, creepHp: 60f),
+                tanuki,
+                SkillSettings.Default,
+                SkillLevels.Default,
+                random: new System.Random(1));
+
+            session.Tick(0.1f); // spawns creep 1 at x=10
+            session.Tick(0.6f); // creep 1 advances, creep 2 spawns at x=10
+
+            EnemyUnit frontEnemy = session.FindFrontEnemy();
+            Assert.IsNotNull(frontEnemy);
+
+            session.HandleLineClear(clearedLineCount: 2, clearedCellCount: 14, triggeredShardCount: 0);
+
+            Assert.AreEqual(30f, frontEnemy.CurrentHp, 0.01f);
+            Assert.AreEqual(14f, tanuki.UltiEnergy, 0.01f);
+            Assert.IsFalse(tanuki.IsUltiReady);
+        }
+
+        [Test]
+        public void FireClaw_DealsBoostedDamageAndAppliesBurnDot()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 10f, 20f);
+            SkillSettings settings = SkillSettings.Default;
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 1, creepHp: 100f),
+                tanuki,
+                settings,
+                SkillLevels.Default);
+
+            session.Tick(0.1f);
+            EnemyUnit enemy = session.FindFrontEnemy();
+
+            session.ExecuteSkill(SkillType.FireClaw);
+            float hpAfterHit = enemy.CurrentHp;
+            Assert.AreEqual(100f - (10f * settings.fireClawDamageMultiplier), hpAfterHit, 0.01f);
+            Assert.IsTrue(enemy.StatusEffects.HasEffect(StatusEffectType.Burn));
+
+            // Advance 2.1s -> should apply 2 burn ticks (tickInterval = 1.0s).
+            session.Tick(1.05f);
+            session.Tick(1.05f);
+            Assert.AreEqual(hpAfterHit - (settings.burnDamagePerTick * 2f), enemy.CurrentHp, 0.01f);
+        }
+
+        [Test]
+        public void GooeyBoom_HitsAoeClusterAndAppliesSlow()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 10f, 20f);
+            SkillSettings settings = SkillSettings.Default;
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 2, creepHp: 100f),
+                tanuki,
+                settings,
+                SkillLevels.Default);
+
+            session.Tick(0.1f);
+            session.Tick(0.5f); // 2nd enemy spawns ~1 unit behind 1st (within 2.5 AoE radius)
+            Assert.AreEqual(2, session.ActiveEnemies.Count);
+
+            float frontPosBefore = session.ActiveEnemies[0].PositionX;
+            session.ExecuteSkill(SkillType.GooeyBoom);
+
+            for (int i = 0; i < session.ActiveEnemies.Count; i++)
+            {
+                Assert.Less(session.ActiveEnemies[i].CurrentHp, 100f);
+                Assert.IsTrue(session.ActiveEnemies[i].StatusEffects.HasEffect(StatusEffectType.Slow));
+            }
+
+            // Verify slowed enemy moves slower than base speed (2.0 * (1 - 0.45) = 1.1 units/s).
+            session.Tick(1.0f);
+            float distanceMoved = frontPosBefore - session.ActiveEnemies[0].PositionX;
+            Assert.AreEqual(2f * (1f - settings.slowPercent), distanceMoved, 0.05f);
+        }
+
+        [Test]
+        public void Heal_RestoresTanukiHpClampedToMaxHp()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 10f, 20f);
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 1),
+                tanuki,
+                SkillSettings.Default,
+                SkillLevels.Default);
+
+            tanuki.TakeDamage(15f);
+            Assert.AreEqual(85f, tanuki.CurrentHp, 0.01f);
+
+            session.ExecuteSkill(SkillType.Heal);
+            Assert.AreEqual(100f, tanuki.CurrentHp, 0.01f);
+        }
+
+        [Test]
+        public void SoulReversal_CopiesEnemyAndStrikesExactlyThreeTimes()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 20f, 10f);
+            SkillSettings settings = SkillSettings.Default;
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 1, creepHp: 300f),
+                tanuki,
+                settings,
+                SkillLevels.Default);
+
+            session.Tick(0.1f);
+            EnemyUnit enemy = session.FindFrontEnemy();
+
+            // Cannot activate before Ulti Gauge is full.
+            Assert.IsFalse(session.TryActivateSoulReversal());
+
+            tanuki.AddUltiEnergy(10f);
+            Assert.IsTrue(tanuki.IsUltiReady);
+
+            int shadowAttacks = 0;
+            bool shadowExpired = false;
+            session.OnShadowAttacked += (_, __, ___) => shadowAttacks++;
+            session.OnSoulReversalEnded += _ => shadowExpired = true;
+
+            Assert.IsTrue(session.TryActivateSoulReversal());
+            Assert.AreEqual(0f, tanuki.UltiEnergy, 0.01f);
+            Assert.IsNotNull(session.ActiveShadow);
+            Assert.AreEqual("Kodama", session.ActiveShadow.CopiedEnemyId);
+
+            // First tick triggers immediate 1st strike, then 2 more strikes at interval 0.4s.
+            session.Tick(0.05f);
+            session.Tick(0.41f);
+            session.Tick(0.41f);
+            session.Tick(0.41f);
+
+            Assert.AreEqual(3, shadowAttacks);
+            Assert.IsTrue(shadowExpired);
+            Assert.IsNull(session.ActiveShadow);
+
+            float expectedDamagePerHit = 20f * settings.soulReversalDamageMultiplier;
+            Assert.AreEqual(300f - (expectedDamagePerHit * 3f), enemy.CurrentHp, 0.01f);
+        }
+
+        [Test]
+        public void WaveAndBossProgression_GrantsRewardsAndResolvesVictory()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 50f, 50f);
+            CombatSession session = new CombatSession(
+                CreateSingleWaveForestStage(creepCount: 1, creepHp: 40f, bossHp: 100f),
+                tanuki,
+                SkillSettings.Default,
+                SkillLevels.Default);
+
+            bool bossSpawned = false;
+            int totalGold = 0;
+            int totalExp = 0;
+            bool? victory = null;
+
+            session.OnBossSpawned += _ => bossSpawned = true;
+            session.OnEnemyKilled += (_, gold, exp) =>
+            {
+                totalGold += gold;
+                totalExp += exp;
+            };
+            session.OnCombatEnded += (isVictory, clearGold, clearExp) =>
+            {
+                victory = isVictory;
+                totalGold += clearGold;
+                totalExp += clearExp;
+            };
+
+            // Spawn and kill the single Kodama creep.
+            session.Tick(0.1f);
+            session.HandleLineClear(1, 8, 0);
+            Assert.AreEqual(0, session.ActiveEnemies.Count);
+
+            // Next tick spawns Tengu boss.
+            session.Tick(0.1f);
+            Assert.IsTrue(bossSpawned);
+            Assert.IsNotNull(session.ActiveBoss);
+            Assert.AreEqual("Tengu", session.ActiveBoss.Stats.enemyId);
+
+            // Kill Tengu (100 HP) with a 2-line clear (50 * 2 = 100 dmg).
+            session.HandleLineClear(2, 16, 0);
+
+            Assert.AreEqual(CombatState.Victory, session.State);
+            Assert.AreEqual(true, victory);
+            Assert.AreEqual(10 + 50 + 100, totalGold);
+            Assert.AreEqual(8 + 40 + 80, totalExp);
+        }
+    }
+}

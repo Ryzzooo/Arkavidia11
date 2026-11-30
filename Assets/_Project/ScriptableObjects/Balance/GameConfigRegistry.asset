@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5848b6aea2943cc4db6a0ed2edc92bd7, type: 3}
+  m_Name: GameConfigRegistry
+  m_EditorClassIdentifier: YokaiBlast.GameFlow::YokaiBlast.GameFlow.GameConfigRegistrySO
+  gridConfig: {fileID: 11400000, guid: eb457d9b342ce264c8bbde4284a3b5cb, type: 2}
+  juiceConfig: {fileID: 11400000, guid: 5b24b2831d1ac694f9f8502d0a8e8706, type: 2}
+  skillConfig: {fileID: 11400000, guid: df59d9a72aee634469d3346056d2347b, type: 2}
+  progressionConfig: {fileID: 11400000, guid: 788605a270072c14880abae38ff57b93, type: 2}
+  audioLibrary: {fileID: 11400000, guid: 4b3689179e2f0024c818cd361fe028d3, type: 2}
+  stages:
+  - {fileID: 11400000, guid: e20c0ef78a99f1c47960a16958571273, type: 2}
+  - {fileID: 11400000, guid: 56e3d24ac370e1c4fb73cfeb9c24a11f, type: 2}

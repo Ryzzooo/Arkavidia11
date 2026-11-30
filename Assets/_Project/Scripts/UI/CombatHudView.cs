@@ -1,0 +1,444 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using YokaiBlast.Combat;
+using YokaiBlast.Core;
+
+namespace YokaiBlast.UI
+{
+    public sealed class CombatHudView : MonoBehaviour
+    {
+        private sealed class EnemyVisualHandle
+        {
+            public RectTransform root;
+            public UnityEngine.UI.Image bodyImage;
+            public UnityEngine.UI.Image hpFill;
+            public TMP_Text label;
+            public Color baseColor;
+        }
+
+        [Header("Combat Arena (Top)")]
+        [SerializeField] private RectTransform arenaRect;
+        [SerializeField] private RectTransform tanukiRect;
+        [SerializeField] private UnityEngine.UI.Image tanukiImage;
+        [SerializeField] private RectTransform shadowRect;
+        [SerializeField] private TMP_Text shadowLabel;
+        [SerializeField] private GameObject bossBarRoot;
+        [SerializeField] private UnityEngine.UI.Image bossHpFill;
+        [SerializeField] private TMP_Text bossHpLabel;
+
+        [Header("Tanuki Stat (Bottom Left)")]
+        [SerializeField] private UnityEngine.UI.Image tanukiHpFill;
+        [SerializeField] private TMP_Text tanukiHpLabel;
+        [SerializeField] private UnityEngine.UI.Image ultiGaugeFill;
+        [SerializeField] private TMP_Text ultiGaugeLabel;
+        [SerializeField] private UnityEngine.UI.Button soulReversalButton;
+
+        [Header("Stage Result Overlay")]
+        [SerializeField] private GameObject resultOverlayRoot;
+        [SerializeField] private TMP_Text resultTitleLabel;
+        [SerializeField] private TMP_Text resultRewardLabel;
+        [SerializeField] private UnityEngine.UI.Button retryButton;
+        [SerializeField] private UnityEngine.UI.Button nextStageButton;
+        [SerializeField] private UnityEngine.UI.Button menuButton;
+
+        private readonly Dictionary<int, EnemyVisualHandle> enemyVisuals = new Dictionary<int, EnemyVisualHandle>();
+
+        private CombatSession session;
+        private JuiceConfigSO juiceConfig;
+        private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
+        private float spawnX = 10f;
+
+        public event Action OnSoulReversalRequested;
+        public event Action OnRetryRequested;
+        public event Action OnNextStageRequested;
+        public event Action OnReturnToMenuRequested;
+
+        public void ConfigureReferences(
+            RectTransform arena,
+            RectTransform tanukiTransform,
+            UnityEngine.UI.Image tanukiImg,
+            RectTransform shadowTransform,
+            TMP_Text shadowTxt,
+            GameObject bossRoot,
+            UnityEngine.UI.Image bossFill,
+            TMP_Text bossLabel,
+            UnityEngine.UI.Image hpFill,
+            TMP_Text hpLabel,
+            UnityEngine.UI.Image ultiFill,
+            TMP_Text ultiLabel,
+            UnityEngine.UI.Button ultiBtn,
+            GameObject resultRoot,
+            TMP_Text resultTitle,
+            TMP_Text resultReward,
+            UnityEngine.UI.Button retryBtn,
+            UnityEngine.UI.Button nextBtn,
+            UnityEngine.UI.Button mainMenuBtn)
+        {
+            arenaRect = arena;
+            tanukiRect = tanukiTransform;
+            tanukiImage = tanukiImg;
+            shadowRect = shadowTransform;
+            shadowLabel = shadowTxt;
+            bossBarRoot = bossRoot;
+            bossHpFill = bossFill;
+            bossHpLabel = bossLabel;
+            tanukiHpFill = hpFill;
+            tanukiHpLabel = hpLabel;
+            ultiGaugeFill = ultiFill;
+            ultiGaugeLabel = ultiLabel;
+            soulReversalButton = ultiBtn;
+            resultOverlayRoot = resultRoot;
+            resultTitleLabel = resultTitle;
+            resultRewardLabel = resultReward;
+            retryButton = retryBtn;
+            nextStageButton = nextBtn;
+            menuButton = mainMenuBtn;
+        }
+
+        public void Bind(CombatSession combatSession, JuiceConfigSO config, float arenaSpawnX = 10f)
+        {
+            Unbind();
+
+            session = combatSession;
+            juiceConfig = config;
+            spawnX = Mathf.Max(1f, arenaSpawnX);
+            if (tanukiImage != null) tanukiBaseColor = tanukiImage.color;
+
+            WireButton(soulReversalButton, () => OnSoulReversalRequested?.Invoke());
+            WireButton(retryButton, () => OnRetryRequested?.Invoke());
+            WireButton(nextStageButton, () => OnNextStageRequested?.Invoke());
+            WireButton(menuButton, () => OnReturnToMenuRequested?.Invoke());
+
+            if (bossBarRoot != null) bossBarRoot.SetActive(false);
+            if (shadowRect != null) shadowRect.gameObject.SetActive(false);
+            if (resultOverlayRoot != null) resultOverlayRoot.SetActive(false);
+
+            if (session == null) return;
+
+            session.Tanuki.OnDamaged += HandleTanukiDamaged;
+            session.Tanuki.OnHealed += HandleTanukiHealed;
+            session.Tanuki.OnUltiChanged += HandleUltiChanged;
+            session.OnEnemySpawned += HandleEnemySpawned;
+            session.OnBossSpawned += HandleBossSpawned;
+            session.OnEnemyKilled += HandleEnemyKilled;
+            session.OnBasicAttackExecuted += HandleBasicAttack;
+            session.OnSkillTriggered += HandleSkillTriggered;
+            session.OnSoulReversalActivated += HandleSoulReversalActivated;
+            session.OnShadowAttacked += HandleShadowAttacked;
+            session.OnSoulReversalEnded += HandleSoulReversalEnded;
+
+            RefreshTanukiBars();
+            HandleUltiChanged(session.Tanuki.UltiEnergy, session.Tanuki.MaxUltiEnergy, session.Tanuki.IsUltiReady);
+        }
+
+        public void Unbind()
+        {
+            if (session != null)
+            {
+                session.Tanuki.OnDamaged -= HandleTanukiDamaged;
+                session.Tanuki.OnHealed -= HandleTanukiHealed;
+                session.Tanuki.OnUltiChanged -= HandleUltiChanged;
+                session.OnEnemySpawned -= HandleEnemySpawned;
+                session.OnBossSpawned -= HandleBossSpawned;
+                session.OnEnemyKilled -= HandleEnemyKilled;
+                session.OnBasicAttackExecuted -= HandleBasicAttack;
+                session.OnSkillTriggered -= HandleSkillTriggered;
+                session.OnSoulReversalActivated -= HandleSoulReversalActivated;
+                session.OnShadowAttacked -= HandleShadowAttacked;
+                session.OnSoulReversalEnded -= HandleSoulReversalEnded;
+                session = null;
+            }
+
+            ClearEnemyVisuals();
+        }
+
+        public void ShowResult(bool isVictory, int stageGold, int stageExp, bool hasNextStage)
+        {
+            if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
+            if (resultTitleLabel != null) resultTitleLabel.text = isVictory ? "STAGE CLEAR!" : "DEFEAT";
+            if (resultRewardLabel != null)
+            {
+                resultRewardLabel.text = isVictory
+                    ? $"Clear Bonus: +{stageGold} Gold  |  +{stageExp} EXP"
+                    : "Upgrade your stats or skills and try again!";
+            }
+
+            if (nextStageButton != null) nextStageButton.gameObject.SetActive(isVictory && hasNextStage);
+        }
+
+        private void LateUpdate()
+        {
+            if (session == null || arenaRect == null) return;
+
+            IReadOnlyList<EnemyUnit> enemies = session.ActiveEnemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyUnit enemy = enemies[i];
+                if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) continue;
+
+                visual.root.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
+                if (visual.hpFill != null) visual.hpFill.fillAmount = enemy.CurrentHp / enemy.MaxHp;
+
+                if (visual.bodyImage != null)
+                {
+                    if (enemy.StatusEffects.HasEffect(StatusEffectType.Burn))
+                    {
+                        visual.bodyImage.color = Color.Lerp(visual.baseColor, new Color(1f, 0.35f, 0.1f, 1f), 0.55f);
+                    }
+                    else if (enemy.StatusEffects.HasEffect(StatusEffectType.Slow))
+                    {
+                        visual.bodyImage.color = Color.Lerp(visual.baseColor, new Color(0.25f, 0.75f, 1f, 1f), 0.55f);
+                    }
+                    else
+                    {
+                        visual.bodyImage.color = visual.baseColor;
+                    }
+                }
+            }
+
+            if (session.ActiveBoss != null && bossHpFill != null)
+            {
+                bossHpFill.fillAmount = Mathf.Clamp01(session.ActiveBoss.CurrentHp / session.ActiveBoss.MaxHp);
+                if (bossHpLabel != null)
+                {
+                    bossHpLabel.text = $"{session.ActiveBoss.Stats.displayName}  {Mathf.CeilToInt(session.ActiveBoss.CurrentHp)}/{Mathf.CeilToInt(session.ActiveBoss.MaxHp)}";
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Unbind();
+        }
+
+        private void RefreshTanukiBars()
+        {
+            if (session == null) return;
+            float hp = session.Tanuki.CurrentHp;
+            float maxHp = session.Tanuki.MaxHp;
+
+            if (tanukiHpFill != null) tanukiHpFill.fillAmount = Mathf.Clamp01(hp / maxHp);
+            if (tanukiHpLabel != null) tanukiHpLabel.text = $"HP {Mathf.CeilToInt(hp)}/{Mathf.CeilToInt(maxHp)}";
+        }
+
+        private void HandleTanukiDamaged(float amount, float currentHp, float maxHp)
+        {
+            RefreshTanukiBars();
+            float flash = juiceConfig != null ? juiceConfig.HitFlashDuration : 0.08f;
+            float recoil = juiceConfig != null ? -juiceConfig.HitKnockbackDistance * 80f : -14f;
+
+            JuiceFeedback.PlayHitFlashAndRecoil(this, tanukiImage, tanukiRect, tanukiBaseColor, flash, recoil);
+            if (arenaRect != null && tanukiRect != null)
+            {
+                Vector2 tanukiPopupPos = new Vector2((-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x, (-arenaRect.rect.height * 0.22f) + 120f);
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, tanukiPopupPos, $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.35f, 0.35f));
+            }
+        }
+
+        private void HandleTanukiHealed(float amount, float currentHp, float maxHp)
+        {
+            RefreshTanukiBars();
+            if (arenaRect != null && tanukiRect != null)
+            {
+                Vector2 tanukiPopupPos = new Vector2((-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x, (-arenaRect.rect.height * 0.22f) + 125f);
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, tanukiPopupPos, $"+{Mathf.CeilToInt(amount)} HP", new Color(0.35f, 1f, 0.55f));
+            }
+        }
+
+        private void HandleUltiChanged(float current, float max, bool isReady)
+        {
+            if (ultiGaugeFill != null) ultiGaugeFill.fillAmount = Mathf.Clamp01(current / Mathf.Max(1f, max));
+            if (ultiGaugeLabel != null) ultiGaugeLabel.text = isReady ? "SOUL REVERSAL READY!" : $"ULTI {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
+            if (soulReversalButton != null) soulReversalButton.interactable = isReady;
+        }
+
+        private void HandleEnemySpawned(EnemyUnit enemy)
+        {
+            if (arenaRect == null) return;
+
+            float size = enemy.IsBoss ? 104f : 68f;
+            Color color = enemy.IsBoss
+                ? new Color(0.82f, 0.22f, 0.34f, 1f)
+                : new Color(0.45f, 0.78f, 0.42f, 1f);
+
+            GameObject go = new GameObject($"Enemy_{enemy.Stats.enemyId}_{enemy.RuntimeId}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.SetParent(arenaRect, false);
+            rect.sizeDelta = new Vector2(size, size);
+            rect.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
+
+            UnityEngine.UI.Image body = go.GetComponent<UnityEngine.UI.Image>();
+            body.color = color;
+            body.raycastTarget = false;
+
+            GameObject barBgGo = new GameObject("HpBarBg", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform barBgRect = barBgGo.GetComponent<RectTransform>();
+            barBgRect.SetParent(rect, false);
+            barBgRect.anchorMin = new Vector2(0f, 1f);
+            barBgRect.anchorMax = new Vector2(1f, 1f);
+            barBgRect.pivot = new Vector2(0.5f, 0f);
+            barBgRect.anchoredPosition = new Vector2(0f, 6f);
+            barBgRect.sizeDelta = new Vector2(0f, 10f);
+            UnityEngine.UI.Image barBgImage = barBgGo.GetComponent<UnityEngine.UI.Image>();
+            barBgImage.color = new Color(0.1f, 0.1f, 0.12f, 0.9f);
+            barBgImage.raycastTarget = false;
+
+            GameObject fillGo = new GameObject("HpFill", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform fillRect = fillGo.GetComponent<RectTransform>();
+            fillRect.SetParent(barBgRect, false);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            UnityEngine.UI.Image fillImg = fillGo.GetComponent<UnityEngine.UI.Image>();
+            fillImg.color = new Color(0.95f, 0.28f, 0.28f, 1f);
+            fillImg.type = UnityEngine.UI.Image.Type.Filled;
+            fillImg.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            fillImg.raycastTarget = false;
+
+            GameObject labelGo = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI));
+            RectTransform labelRect = labelGo.GetComponent<RectTransform>();
+            labelRect.SetParent(rect, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+            TextMeshProUGUI nameText = labelGo.GetComponent<TextMeshProUGUI>();
+            nameText.text = enemy.Stats.displayName;
+            nameText.fontSize = enemy.IsBoss ? 18f : 14f;
+            nameText.fontStyle = FontStyles.Bold;
+            nameText.alignment = TextAlignmentOptions.Center;
+            nameText.color = Color.white;
+            nameText.raycastTarget = false;
+
+            enemy.OnDamaged += HandleEnemyDamaged;
+
+            enemyVisuals[enemy.RuntimeId] = new EnemyVisualHandle
+            {
+                root = rect,
+                bodyImage = body,
+                hpFill = fillImg,
+                label = nameText,
+                baseColor = color
+            };
+        }
+
+        private void HandleBossSpawned(EnemyUnit boss)
+        {
+            if (bossBarRoot != null) bossBarRoot.SetActive(true);
+            if (arenaRect != null)
+            {
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 35f), $"BOSS: {boss.Stats.displayName.ToUpper()}", new Color(1f, 0.4f, 0.3f), 30f, 1.1f);
+            }
+        }
+
+        private void HandleEnemyDamaged(EnemyUnit enemy, float amount)
+        {
+            if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) return;
+
+            float flash = juiceConfig != null ? juiceConfig.HitFlashDuration : 0.08f;
+            float recoil = juiceConfig != null ? juiceConfig.HitKnockbackDistance * 80f : 14f;
+            JuiceFeedback.PlayHitFlashAndRecoil(this, visual.bodyImage, visual.root, visual.baseColor, flash, recoil);
+
+            if (arenaRect != null)
+            {
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, visual.root.anchoredPosition + new Vector2(0f, 45f), $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.88f, 0.35f));
+            }
+        }
+
+        private void HandleEnemyKilled(EnemyUnit enemy, int gold, int exp)
+        {
+            enemy.OnDamaged -= HandleEnemyDamaged;
+            if (enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual))
+            {
+                if (visual.root != null) Destroy(visual.root.gameObject);
+                enemyVisuals.Remove(enemy.RuntimeId);
+            }
+
+            if (enemy.IsBoss && bossBarRoot != null)
+            {
+                bossBarRoot.SetActive(false);
+            }
+        }
+
+        private void HandleBasicAttack(EnemyUnit target, float damage, int clearedLines)
+        {
+            if (tanukiRect != null)
+            {
+                JuiceFeedback.PlayScalePunch(this, tanukiRect, 1.14f, 0.12f);
+            }
+        }
+
+        private void HandleSkillTriggered(SkillTriggerInfo info)
+        {
+            if (arenaRect == null) return;
+
+            string banner = info.skillType switch
+            {
+                SkillType.FireClaw => "FIRE CLAW! (BURN)",
+                SkillType.GooeyBoom => "GOOEY BOOM! (SLOW)",
+                SkillType.Heal => "HEAL!",
+                _ => info.skillType.ToString()
+            };
+
+            Color color = info.skillType switch
+            {
+                SkillType.FireClaw => new Color(1f, 0.45f, 0.15f),
+                SkillType.GooeyBoom => new Color(0.4f, 0.95f, 0.55f),
+                SkillType.Heal => new Color(0.35f, 1f, 0.65f),
+                _ => Color.white
+            };
+
+            JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 68f), banner, color, 28f, 0.9f);
+        }
+
+        private void HandleSoulReversalActivated(AlliedShadow shadow)
+        {
+            if (shadowRect != null) shadowRect.gameObject.SetActive(true);
+            if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
+            if (arenaRect != null)
+            {
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 82f), "SOUL REVERSAL!", new Color(0.75f, 0.45f, 1f), 32f, 1.0f);
+            }
+        }
+
+        private void HandleShadowAttacked(AlliedShadow shadow, EnemyUnit target, float damage)
+        {
+            if (shadowRect != null) JuiceFeedback.PlayScalePunch(this, shadowRect, 1.2f, 0.12f);
+            if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
+        }
+
+        private void HandleSoulReversalEnded(AlliedShadow shadow)
+        {
+            if (shadowRect != null) shadowRect.gameObject.SetActive(false);
+        }
+
+        private Vector2 MapLaneXToArena(float laneX, float yOffset)
+        {
+            float normalized = Mathf.Clamp01(laneX / spawnX);
+            float halfWidth = arenaRect.rect.width * 0.42f;
+            float xPos = Mathf.Lerp(-halfWidth + 120f, halfWidth, normalized);
+            float groundY = (-arenaRect.rect.height * 0.22f) + 34f;
+            return new Vector2(xPos, groundY + yOffset);
+        }
+
+        private void ClearEnemyVisuals()
+        {
+            foreach (KeyValuePair<int, EnemyVisualHandle> pair in enemyVisuals)
+            {
+                if (pair.Value.root != null) Destroy(pair.Value.root.gameObject);
+            }
+
+            enemyVisuals.Clear();
+        }
+
+        private static void WireButton(UnityEngine.UI.Button button, Action callback)
+        {
+            if (button == null) return;
+            button.onClick.RemoveAllListeners();
+            button.onClick.AddListener(() => callback?.Invoke());
+        }
+    }
+}
