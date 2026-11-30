@@ -9,8 +9,13 @@ namespace YokaiBlast.Progression
         public readonly float baseAttackPower;
         public readonly float attackPerLevel;
         public readonly float maxUltiEnergy;
-        public readonly int statUpgradeBaseExpCost;
-        public readonly int statUpgradeExpCostStep;
+
+        public readonly int baseExpToLevelUp;
+        public readonly int expStepPerLevel;
+        public readonly int statPointsPerLevel;
+        public readonly int statUpgradePointCost;
+        public readonly int maxPlayerLevel;
+
         public readonly int skillUpgradeBaseGoldCost;
         public readonly int skillUpgradeGoldCostStep;
         public readonly int ultiUpgradeBaseGoldCost;
@@ -19,10 +24,10 @@ namespace YokaiBlast.Progression
 
         public static ProgressionSettings Default => new ProgressionSettings(
             100f, 20f, 15f, 4f, 24f,
-            40, 25,
+            50, 30, 3, 1, 50,
             50, 35,
             80, 50,
-            20);
+            50);
 
         public ProgressionSettings(
             float baseMaxHp,
@@ -30,8 +35,11 @@ namespace YokaiBlast.Progression
             float baseAttackPower,
             float attackPerLevel,
             float maxUltiEnergy,
-            int statUpgradeBaseExpCost,
-            int statUpgradeExpCostStep,
+            int baseExpToLevelUp,
+            int expStepPerLevel,
+            int statPointsPerLevel,
+            int statUpgradePointCost,
+            int maxPlayerLevel,
             int skillUpgradeBaseGoldCost,
             int skillUpgradeGoldCostStep,
             int ultiUpgradeBaseGoldCost,
@@ -43,8 +51,13 @@ namespace YokaiBlast.Progression
             this.baseAttackPower = Mathf.Max(1f, baseAttackPower);
             this.attackPerLevel = Mathf.Max(0.5f, attackPerLevel);
             this.maxUltiEnergy = Mathf.Max(4f, maxUltiEnergy);
-            this.statUpgradeBaseExpCost = Mathf.Max(1, statUpgradeBaseExpCost);
-            this.statUpgradeExpCostStep = Mathf.Max(0, statUpgradeExpCostStep);
+
+            this.baseExpToLevelUp = Mathf.Max(1, baseExpToLevelUp);
+            this.expStepPerLevel = Mathf.Max(0, expStepPerLevel);
+            this.statPointsPerLevel = Mathf.Max(1, statPointsPerLevel);
+            this.statUpgradePointCost = Mathf.Max(1, statUpgradePointCost);
+            this.maxPlayerLevel = Mathf.Max(2, maxPlayerLevel);
+
             this.skillUpgradeBaseGoldCost = Mathf.Max(1, skillUpgradeBaseGoldCost);
             this.skillUpgradeGoldCostStep = Mathf.Max(0, skillUpgradeGoldCostStep);
             this.ultiUpgradeBaseGoldCost = Mathf.Max(1, ultiUpgradeBaseGoldCost);
@@ -54,7 +67,7 @@ namespace YokaiBlast.Progression
 
         public float GetMaxHp(int hpLevel) => baseMaxHp + (Mathf.Max(0, hpLevel - 1) * hpPerLevel);
         public float GetAttackPower(int atkLevel) => baseAttackPower + (Mathf.Max(0, atkLevel - 1) * attackPerLevel);
-        public int GetStatUpgradeExpCost(int currentLevel) => statUpgradeBaseExpCost + (Mathf.Max(0, currentLevel - 1) * statUpgradeExpCostStep);
+        public int GetExpToNextLevel(int currentPlayerLevel) => baseExpToLevelUp + (Mathf.Max(0, currentPlayerLevel - 1) * expStepPerLevel);
         public int GetSkillUpgradeGoldCost(int currentLevel) => skillUpgradeBaseGoldCost + (Mathf.Max(0, currentLevel - 1) * skillUpgradeGoldCostStep);
         public int GetUltiUpgradeGoldCost(int currentLevel) => ultiUpgradeBaseGoldCost + (Mathf.Max(0, currentLevel - 1) * ultiUpgradeGoldCostStep);
     }
@@ -69,14 +82,19 @@ namespace YokaiBlast.Progression
         [SerializeField, Min(0.5f)] private float attackPerLevel = 4f;
         [SerializeField, Min(4f)] private float maxUltiEnergy = 24f;
 
-        [Header("Upgrade Costs")]
-        [SerializeField, Min(1)] private int statUpgradeBaseExpCost = 40;
-        [SerializeField, Min(0)] private int statUpgradeExpCostStep = 25;
+        [Header("Player Leveling & Stat Points")]
+        [SerializeField, Min(1)] private int baseExpToLevelUp = 50;
+        [SerializeField, Min(0)] private int expStepPerLevel = 30;
+        [SerializeField, Min(1)] private int statPointsPerLevel = 3;
+        [SerializeField, Min(1)] private int statUpgradePointCost = 1;
+        [SerializeField, Min(2)] private int maxPlayerLevel = 50;
+
+        [Header("Skill & Ultimate Upgrade Costs (Gold)")]
         [SerializeField, Min(1)] private int skillUpgradeBaseGoldCost = 50;
         [SerializeField, Min(0)] private int skillUpgradeGoldCostStep = 35;
         [SerializeField, Min(1)] private int ultiUpgradeBaseGoldCost = 80;
         [SerializeField, Min(0)] private int ultiUpgradeGoldCostStep = 50;
-        [SerializeField, Min(2)] private int maxUpgradeLevel = 20;
+        [SerializeField, Min(2)] private int maxUpgradeLevel = 50;
 
         public ProgressionSettings ToSettings()
         {
@@ -86,8 +104,11 @@ namespace YokaiBlast.Progression
                 baseAttackPower,
                 attackPerLevel,
                 maxUltiEnergy,
-                statUpgradeBaseExpCost,
-                statUpgradeExpCostStep,
+                baseExpToLevelUp,
+                expStepPerLevel,
+                statPointsPerLevel,
+                statUpgradePointCost,
+                maxPlayerLevel,
                 skillUpgradeBaseGoldCost,
                 skillUpgradeGoldCostStep,
                 ultiUpgradeBaseGoldCost,

@@ -2808,7 +2808,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TANUKI STATS (EXP)
+  m_text: 'TANUKI STATS (Points: 0)'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5228,6 +5228,7 @@ MonoBehaviour:
   forestStageButton: {fileID: 2262618}
   seaStageButton: {fileID: 1965874583}
   seaStageLabel: {fileID: 1203803155}
+  statPointsHeadingLabel: {fileID: 315233318}
   upgradeHpButton: {fileID: 1050775525}
   upgradeHpLabel: {fileID: 1094870171}
   upgradeAtkButton: {fileID: 690340759}

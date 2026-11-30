@@ -23,6 +23,8 @@ namespace YokaiBlast.Progression
     {
         public int gold;
         public int exp;
+        public int playerLevel = 1;
+        public int statPoints;
         public int hpLevel = 1;
         public int atkLevel = 1;
         public int fireClawLevel = 1;
@@ -31,10 +33,12 @@ namespace YokaiBlast.Progression
         public int soulReversalLevel = 1;
         public int highestUnlockedStageIndex;
 
-        public void Sanitize(int maxStageIndex)
+        public void Sanitize(int maxStageIndex, int maxPlayerLevel)
         {
             gold = Mathf.Max(0, gold);
             exp = Mathf.Max(0, exp);
+            playerLevel = Mathf.Clamp(playerLevel, 1, Mathf.Max(1, maxPlayerLevel));
+            statPoints = Mathf.Max(0, statPoints);
             hpLevel = Mathf.Max(1, hpLevel);
             atkLevel = Mathf.Max(1, atkLevel);
             fireClawLevel = Mathf.Max(1, fireClawLevel);
@@ -50,6 +54,8 @@ namespace YokaiBlast.Progression
             {
                 gold = 0,
                 exp = 0,
+                playerLevel = 1,
+                statPoints = 0,
                 hpLevel = 1,
                 atkLevel = 1,
                 fireClawLevel = 1,

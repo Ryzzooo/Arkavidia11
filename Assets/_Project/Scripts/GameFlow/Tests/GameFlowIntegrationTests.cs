@@ -60,10 +60,12 @@ namespace YokaiBlast.GameFlow.Tests
 
                 Assert.IsTrue(queue.TryPlaceFromSlot(1, new Vector2Int(3, 1), out _));
 
-                // Tengu dies -> Victory -> Stage clear bonus + Sea unlocked + reroll input locked.
+                // Tengu dies -> Victory -> 128 total EXP levels player from Lv.1 to Lv.2 (50 EXP spent -> 78 EXP left, +3 stat points).
                 Assert.AreEqual(CombatState.Victory, combat.State);
                 Assert.AreEqual(10 + 50 + 100, progression.Gold);
-                Assert.AreEqual(8 + 40 + 80, progression.Exp);
+                Assert.AreEqual(2, progression.PlayerLevel);
+                Assert.AreEqual(78, progression.Exp);
+                Assert.AreEqual(3, progression.StatPoints);
                 Assert.IsTrue(progression.IsStageUnlocked(StageId.Sea));
                 Assert.IsFalse(queue.IsInputAllowed);
                 Assert.IsFalse(queue.CanReroll);

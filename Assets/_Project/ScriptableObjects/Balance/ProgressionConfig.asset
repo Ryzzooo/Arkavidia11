@@ -17,10 +17,13 @@ MonoBehaviour:
   baseAttackPower: 15
   attackPerLevel: 4
   maxUltiEnergy: 24
-  statUpgradeBaseExpCost: 40
-  statUpgradeExpCostStep: 25
+  baseExpToLevelUp: 50
+  expStepPerLevel: 30
+  statPointsPerLevel: 3
+  statUpgradePointCost: 1
+  maxPlayerLevel: 50
   skillUpgradeBaseGoldCost: 50
   skillUpgradeGoldCostStep: 35
   ultiUpgradeBaseGoldCost: 80
   ultiUpgradeGoldCostStep: 50
-  maxUpgradeLevel: 20
+  maxUpgradeLevel: 50

@@ -48,6 +48,7 @@ namespace YokaiBlast.UI
         [SerializeField] private TMP_Text seaStageLabel;
 
         [Header("Upgrade Actions")]
+        [SerializeField] private TMP_Text statPointsHeadingLabel;
         [SerializeField] private UnityEngine.UI.Button upgradeHpButton;
         [SerializeField] private TMP_Text upgradeHpLabel;
         [SerializeField] private UnityEngine.UI.Button upgradeAtkButton;
@@ -216,12 +217,20 @@ namespace YokaiBlast.UI
 
             if (currencySummaryLabel != null)
             {
-                currencySummaryLabel.text = $"Gold: {progression.Gold}   |   EXP: {progression.Exp}";
+                string expProgress = progression.IsMaxPlayerLevel
+                    ? "MAX"
+                    : $"{progression.Exp}/{progression.ExpToNextLevel} EXP";
+                currencySummaryLabel.text = $"Gold: {progression.Gold}   |   Lv.{progression.PlayerLevel} ({expProgress})";
             }
 
             if (tanukiSummaryLabel != null)
             {
-                tanukiSummaryLabel.text = $"Tanuki  —  HP: {Mathf.CeilToInt(progression.CurrentMaxHp)} (Lv.{progression.HpLevel})   ATK: {Mathf.CeilToInt(progression.CurrentAttackPower)} (Lv.{progression.AtkLevel})";
+                tanukiSummaryLabel.text = $"Tanuki Lv.{progression.PlayerLevel}  —  HP: {Mathf.CeilToInt(progression.CurrentMaxHp)}   ATK: {Mathf.CeilToInt(progression.CurrentAttackPower)}   |   Points: {progression.StatPoints}";
+            }
+
+            if (statPointsHeadingLabel != null)
+            {
+                statPointsHeadingLabel.text = $"TANUKI STATS (Points: {progression.StatPoints})";
             }
 
             if (quickPlayLabel != null)
@@ -308,7 +317,7 @@ namespace YokaiBlast.UI
             int level = progression.GetStatLevel(statType);
             int cost = progression.GetStatUpgradeCost(statType);
             if (button != null) button.interactable = progression.CanUpgradeStat(statType);
-            if (label != null) label.text = $"{title} Lv.{level} -> {level + 1} ({cost} EXP)";
+            if (label != null) label.text = $"{title} Lv.{level} -> {level + 1} ({cost} Pt)";
         }
 
         private void UpdateSkillButton(UnityEngine.UI.Button button, TMP_Text label, string title, SkillUpgradeType skillType)

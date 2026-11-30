@@ -20,6 +20,10 @@ namespace YokaiBlast.Progression
         public PlayerProgressData Data => data;
         public int Gold => data.gold;
         public int Exp => data.exp;
+        public int PlayerLevel => data.playerLevel;
+        public int StatPoints => data.statPoints;
+        public int ExpToNextLevel => settings.GetExpToNextLevel(data.playerLevel);
+        public bool IsMaxPlayerLevel => data.playerLevel >= settings.maxPlayerLevel;
         public int HpLevel => data.hpLevel;
         public int AtkLevel => data.atkLevel;
         public float CurrentMaxHp => settings.GetMaxHp(data.hpLevel);
@@ -28,6 +32,7 @@ namespace YokaiBlast.Progression
         public StageId HighestUnlockedStage => (StageId)data.highestUnlockedStageIndex;
 
         public event Action<int, int> OnCurrencyChanged;
+        public event Action<int, int> OnLeveledUp;
         public event Action OnProgressUpdated;
         public event Action<StageId> OnStageUnlocked;
 
@@ -56,8 +61,15 @@ namespace YokaiBlast.Progression
 
             data.gold += addedGold;
             data.exp += addedExp;
+            int gainedStatPoints = ApplyPendingLevelUps();
+
             Save();
             OnCurrencyChanged?.Invoke(data.gold, data.exp);
+            if (gainedStatPoints > 0)
+            {
+                OnLeveledUp?.Invoke(data.playerLevel, gainedStatPoints);
+            }
+
             OnProgressUpdated?.Invoke();
         }
 
@@ -68,20 +80,20 @@ namespace YokaiBlast.Progression
 
         public int GetStatUpgradeCost(StatUpgradeType statType)
         {
-            return settings.GetStatUpgradeExpCost(GetStatLevel(statType));
+            return settings.statUpgradePointCost;
         }
 
         public bool CanUpgradeStat(StatUpgradeType statType)
         {
             int level = GetStatLevel(statType);
-            return level < settings.maxUpgradeLevel && data.exp >= GetStatUpgradeCost(statType);
+            return level < settings.maxUpgradeLevel && data.statPoints >= settings.statUpgradePointCost;
         }
 
         public bool TryUpgradeStat(StatUpgradeType statType)
         {
             if (!CanUpgradeStat(statType)) return false;
 
-            data.exp -= GetStatUpgradeCost(statType);
+            data.statPoints -= settings.statUpgradePointCost;
             if (statType == StatUpgradeType.Hp)
             {
                 data.hpLevel++;
@@ -92,7 +104,6 @@ namespace YokaiBlast.Progression
             }
 
             Save();
-            OnCurrencyChanged?.Invoke(data.gold, data.exp);
             OnProgressUpdated?.Invoke();
             return true;
         }
@@ -196,7 +207,11 @@ namespace YokaiBlast.Progression
             {
                 PlayerProgressData loaded = JsonUtility.FromJson<PlayerProgressData>(rawJson);
                 data = loaded ?? PlayerProgressData.CreateDefault();
-                data.Sanitize(MaxStageIndex);
+                data.Sanitize(MaxStageIndex, settings.maxPlayerLevel);
+                if (ApplyPendingLevelUps() > 0)
+                {
+                    Save();
+                }
             }
             catch (Exception)
             {
@@ -211,6 +226,23 @@ namespace YokaiBlast.Progression
             Save();
             OnCurrencyChanged?.Invoke(data.gold, data.exp);
             OnProgressUpdated?.Invoke();
+        }
+
+        private int ApplyPendingLevelUps()
+        {
+            int gainedPoints = 0;
+            while (data.playerLevel < settings.maxPlayerLevel)
+            {
+                int requiredExp = settings.GetExpToNextLevel(data.playerLevel);
+                if (data.exp < requiredExp) break;
+
+                data.exp -= requiredExp;
+                data.playerLevel++;
+                data.statPoints += settings.statPointsPerLevel;
+                gainedPoints += settings.statPointsPerLevel;
+            }
+
+            return gainedPoints;
         }
     }
 }
