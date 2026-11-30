@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: ProgressionConfig
   m_EditorClassIdentifier: YokaiBlast.Progression::YokaiBlast.Progression.ProgressionConfigSO
   baseMaxHp: 100
-  hpPerLevel: 25
+  hpPerLevel: 20
   baseAttackPower: 15
-  attackPerLevel: 3
+  attackPerLevel: 1
+  naturalHpPerPlayerLevel: 10
+  naturalAttackPerPlayerLevel: 3
   maxUltiEnergy: 24
   baseExpToLevelUp: 50
   expStepPerLevel: 30

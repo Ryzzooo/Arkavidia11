@@ -85,8 +85,14 @@ namespace YokaiBlast.Progression.Tests
 
             Assert.AreEqual(3, service.HpLevel);
             Assert.AreEqual(2, service.AtkLevel);
-            Assert.AreEqual(settings.baseMaxHp + (2 * settings.hpPerLevel), service.CurrentMaxHp, 0.01f);
-            Assert.AreEqual(settings.baseAttackPower + settings.attackPerLevel, service.CurrentAttackPower, 0.01f);
+            Assert.AreEqual(
+                settings.baseMaxHp + settings.naturalHpPerPlayerLevel + (2 * settings.hpPerLevel),
+                service.CurrentMaxHp,
+                0.01f);
+            Assert.AreEqual(
+                settings.baseAttackPower + settings.naturalAttackPerPlayerLevel + settings.attackPerLevel,
+                service.CurrentAttackPower,
+                0.01f);
         }
 
         [Test]

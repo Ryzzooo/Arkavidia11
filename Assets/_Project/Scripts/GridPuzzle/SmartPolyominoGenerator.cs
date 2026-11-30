@@ -41,6 +41,8 @@ namespace YokaiBlast.GridPuzzle
             if (targetCells <= 0) return 0;
 
             List<UnityEngine.Vector2Int> placedCoords = new List<UnityEngine.Vector2Int>(targetCells + 4);
+            SeedPrimedLine(grid, placedCoords, targetCells);
+
             const int maxAttempts = 96;
 
             for (int attempt = 0; attempt < maxAttempts && placedCoords.Count < targetCells; attempt++)
@@ -167,6 +169,29 @@ namespace YokaiBlast.GridPuzzle
             }
 
             return pool[random.Next(0, pool.Count)].shape;
+        }
+
+        private void SeedPrimedLine(PuzzleGrid grid, List<UnityEngine.Vector2Int> placedCoords, int targetCells)
+        {
+            // Leave one near-complete row or column with a 1-3 cell contiguous gap so Block-Blast Turn-1 clears happen reliably.
+            bool horizontal = random.Next(0, 2) == 0;
+            int lineLength = horizontal ? grid.Width : grid.Height;
+            if (lineLength < 4 || targetCells < lineLength - 2) return;
+
+            int gapSize = Math.Min(lineLength - 2, random.Next(1, 4));
+            int gapStart = random.Next(0, lineLength - gapSize + 1);
+            int lineIndex = random.Next(0, horizontal ? grid.Height : grid.Width);
+
+            for (int pos = 0; pos < lineLength; pos++)
+            {
+                if (pos >= gapStart && pos < gapStart + gapSize) continue;
+                int x = horizontal ? pos : lineIndex;
+                int y = horizontal ? lineIndex : pos;
+                if (grid.TrySetCell(x, y, hasMysteryShard: false))
+                {
+                    placedCoords.Add(new UnityEngine.Vector2Int(x, y));
+                }
+            }
         }
 
         private PolyominoShape PickSmallestPoolShape()

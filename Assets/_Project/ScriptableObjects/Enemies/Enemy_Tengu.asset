@@ -17,10 +17,10 @@ MonoBehaviour:
   isBoss: 1
   attackType: 1
   attackTag: WindSlash
-  maxHp: 190
-  attackDamage: 14
-  moveSpeed: 1.1
-  attackRange: 5.2
-  attackCooldown: 2.2
+  maxHp: 300
+  attackDamage: 18
+  moveSpeed: 1.2
+  attackRange: 5.8
+  attackCooldown: 1.9
   goldReward: 45
   expReward: 30
