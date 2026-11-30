@@ -8,6 +8,8 @@ namespace YokaiBlast.Progression
         public readonly float hpPerLevel;
         public readonly float baseAttackPower;
         public readonly float attackPerLevel;
+        public readonly float naturalHpPerPlayerLevel;
+        public readonly float naturalAttackPerPlayerLevel;
         public readonly float maxUltiEnergy;
 
         public readonly int baseExpToLevelUp;
@@ -23,11 +25,12 @@ namespace YokaiBlast.Progression
         public readonly int maxUpgradeLevel;
 
         public static ProgressionSettings Default => new ProgressionSettings(
-            100f, 25f, 15f, 3f, 24f,
+            100f, 20f, 15f, 1.0f, 24f,
             50, 30, 3, 1, 50,
             50, 35,
             80, 50,
-            50);
+            50,
+            10f, 3f);
 
         public ProgressionSettings(
             float baseMaxHp,
@@ -44,12 +47,16 @@ namespace YokaiBlast.Progression
             int skillUpgradeGoldCostStep,
             int ultiUpgradeBaseGoldCost,
             int ultiUpgradeGoldCostStep,
-            int maxUpgradeLevel)
+            int maxUpgradeLevel,
+            float naturalHpPerPlayerLevel = 10f,
+            float naturalAttackPerPlayerLevel = 3f)
         {
             this.baseMaxHp = Mathf.Max(10f, baseMaxHp);
             this.hpPerLevel = Mathf.Max(1f, hpPerLevel);
             this.baseAttackPower = Mathf.Max(1f, baseAttackPower);
             this.attackPerLevel = Mathf.Max(0.5f, attackPerLevel);
+            this.naturalHpPerPlayerLevel = Mathf.Max(0f, naturalHpPerPlayerLevel);
+            this.naturalAttackPerPlayerLevel = Mathf.Max(0f, naturalAttackPerPlayerLevel);
             this.maxUltiEnergy = Mathf.Max(4f, maxUltiEnergy);
 
             this.baseExpToLevelUp = Mathf.Max(1, baseExpToLevelUp);
@@ -65,8 +72,15 @@ namespace YokaiBlast.Progression
             this.maxUpgradeLevel = Mathf.Max(2, maxUpgradeLevel);
         }
 
-        public float GetMaxHp(int hpLevel) => baseMaxHp + (Mathf.Max(0, hpLevel - 1) * hpPerLevel);
-        public float GetAttackPower(int atkLevel) => baseAttackPower + (Mathf.Max(0, atkLevel - 1) * attackPerLevel);
+        public float GetMaxHp(int hpLevel, int playerLevel = 1) =>
+            baseMaxHp
+            + (Mathf.Max(0, playerLevel - 1) * naturalHpPerPlayerLevel)
+            + (Mathf.Max(0, hpLevel - 1) * hpPerLevel);
+
+        public float GetAttackPower(int atkLevel, int playerLevel = 1) =>
+            baseAttackPower
+            + (Mathf.Max(0, playerLevel - 1) * naturalAttackPerPlayerLevel)
+            + (Mathf.Max(0, atkLevel - 1) * attackPerLevel);
         public int GetExpToNextLevel(int currentPlayerLevel) => baseExpToLevelUp + (Mathf.Max(0, currentPlayerLevel - 1) * expStepPerLevel);
         public int GetSkillUpgradeGoldCost(int currentLevel) => skillUpgradeBaseGoldCost + (Mathf.Max(0, currentLevel - 1) * skillUpgradeGoldCostStep);
         public int GetUltiUpgradeGoldCost(int currentLevel) => ultiUpgradeBaseGoldCost + (Mathf.Max(0, currentLevel - 1) * ultiUpgradeGoldCostStep);
@@ -77,9 +91,11 @@ namespace YokaiBlast.Progression
     {
         [Header("Tanuki Base Stats")]
         [SerializeField, Min(10f)] private float baseMaxHp = 100f;
-        [SerializeField, Min(1f)] private float hpPerLevel = 25f;
+        [SerializeField, Min(1f)] private float hpPerLevel = 20f;
         [SerializeField, Min(1f)] private float baseAttackPower = 15f;
-        [SerializeField, Min(0.5f)] private float attackPerLevel = 3f;
+        [SerializeField, Min(0.5f)] private float attackPerLevel = 1.0f;
+        [SerializeField, Min(0f)] private float naturalHpPerPlayerLevel = 10f;
+        [SerializeField, Min(0f)] private float naturalAttackPerPlayerLevel = 3f;
         [SerializeField, Min(4f)] private float maxUltiEnergy = 24f;
 
         [Header("Player Leveling & Stat Points")]
@@ -113,7 +129,9 @@ namespace YokaiBlast.Progression
                 skillUpgradeGoldCostStep,
                 ultiUpgradeBaseGoldCost,
                 ultiUpgradeGoldCostStep,
-                maxUpgradeLevel);
+                maxUpgradeLevel,
+                naturalHpPerPlayerLevel,
+                naturalAttackPerPlayerLevel);
         }
     }
 }

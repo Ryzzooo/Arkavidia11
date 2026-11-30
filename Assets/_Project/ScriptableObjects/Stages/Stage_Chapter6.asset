@@ -16,20 +16,20 @@ MonoBehaviour:
   stageName: 'Chap 6: Umibozu Depths'
   waves:
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
-    count: 4
-    spawnInterval: 2.1
+    count: 3
+    spawnInterval: 2.25
     delayBeforeWave: 0.5
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 4
-    spawnInterval: 1.95
+    spawnInterval: 2.1
     delayBeforeWave: 2.5
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
-    count: 5
-    spawnInterval: 1.85
+    count: 4
+    spawnInterval: 2
     delayBeforeWave: 2.5
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
-    count: 5
-    spawnInterval: 1.75
+    count: 4
+    spawnInterval: 1.9
     delayBeforeWave: 2.8
   bossConfig: {fileID: 11400000, guid: a89d1dbe44aadf6429db08f6a1a07452, type: 2}
   clearGoldReward: 100

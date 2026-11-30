@@ -18,9 +18,9 @@ MonoBehaviour:
   attackType: 0
   attackTag: Headbutt
   maxHp: 30
-  attackDamage: 6
+  attackDamage: 5
   moveSpeed: 1.4
   attackRange: 1.2
-  attackCooldown: 1.6
+  attackCooldown: 1.65
   goldReward: 5
   expReward: 3

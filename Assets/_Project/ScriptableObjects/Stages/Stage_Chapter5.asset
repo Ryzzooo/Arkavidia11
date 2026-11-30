@@ -17,19 +17,19 @@ MonoBehaviour:
   waves:
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 3
-    spawnInterval: 2.1
+    spawnInterval: 2.3
     delayBeforeWave: 0.5
+  - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
+    count: 3
+    spawnInterval: 2.15
+    delayBeforeWave: 2.5
+  - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
+    count: 4
+    spawnInterval: 2.05
+    delayBeforeWave: 2.5
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 4
     spawnInterval: 1.95
-    delayBeforeWave: 2.5
-  - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
-    count: 4
-    spawnInterval: 1.85
-    delayBeforeWave: 2.5
-  - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
-    count: 5
-    spawnInterval: 1.75
     delayBeforeWave: 2.8
   bossConfig: {fileID: 0}
   clearGoldReward: 75

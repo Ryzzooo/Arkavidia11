@@ -26,8 +26,8 @@ namespace YokaiBlast.Progression
         public bool IsMaxPlayerLevel => data.playerLevel >= settings.maxPlayerLevel;
         public int HpLevel => data.hpLevel;
         public int AtkLevel => data.atkLevel;
-        public float CurrentMaxHp => settings.GetMaxHp(data.hpLevel);
-        public float CurrentAttackPower => settings.GetAttackPower(data.atkLevel);
+        public float CurrentMaxHp => settings.GetMaxHp(data.hpLevel, data.playerLevel);
+        public float CurrentAttackPower => settings.GetAttackPower(data.atkLevel, data.playerLevel);
         public float MaxUltiEnergy => settings.maxUltiEnergy;
         public StageId HighestUnlockedStage => (StageId)data.highestUnlockedStageIndex;
 

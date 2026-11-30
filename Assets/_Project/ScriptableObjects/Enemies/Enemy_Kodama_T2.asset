@@ -17,10 +17,10 @@ MonoBehaviour:
   isBoss: 0
   attackType: 0
   attackTag: Headbutt
-  maxHp: 40
-  attackDamage: 7
+  maxHp: 36
+  attackDamage: 6
   moveSpeed: 1.45
   attackRange: 1.2
-  attackCooldown: 1.55
+  attackCooldown: 1.6
   goldReward: 6
   expReward: 4

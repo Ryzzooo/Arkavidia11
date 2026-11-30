@@ -72,78 +72,86 @@ namespace YokaiBlast.GameFlow.Tests
         [Test]
         public void BalanceSimulation_SixChapterCampaignScalesSmoothlyAcrossBuilds()
         {
-            // Research-backed simulation (Rupp & Eckert 2024; Jeon et al. 2023):
-            // Verify Full-HP, Full-ATK, and Balanced stat-point builds progress smoothly across Chap 1..6.
-            EnemyStats kodama1 = new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 30f, 6f, 1.4f, 1.2f, 1.6f, 5, 3);
-            EnemyStats kodama2 = new EnemyStats("Kodama_T2", "Kodama+", false, AttackType.Melee, "Headbutt", 40f, 7f, 1.45f, 1.2f, 1.55f, 6, 4);
-            EnemyStats tengu = new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 190f, 14f, 1.1f, 5.2f, 2.2f, 45, 30);
-            EnemyStats amabie1 = new EnemyStats("Amabie", "Amabie", false, AttackType.Ranged, "WaterSplash", 48f, 8f, 1.25f, 4.5f, 2.2f, 9, 6);
-            EnemyStats amabie2 = new EnemyStats("Amabie_T2", "Amabie+", false, AttackType.Ranged, "WaterSplash", 56f, 9f, 1.3f, 4.5f, 2.1f, 10, 7);
-            EnemyStats umibozu = new EnemyStats("Umibozu", "Umibozu", true, AttackType.Ranged, "TentacleSlam", 320f, 17f, 0.9f, 5.8f, 2.5f, 80, 50);
+            // Research-backed simulation (Rupp & Eckert 2024; Jeon et al. 2023; Grosu et al. 2026):
+            // Verify Full-HP, Full-ATK, and Balanced builds clear Chap 1..6 across Casual and Average rhythms.
+            EnemyStats kodama1 = new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 30f, 5f, 1.4f, 1.2f, 1.65f, 5, 3);
+            EnemyStats kodama2 = new EnemyStats("Kodama_T2", "Kodama+", false, AttackType.Melee, "Headbutt", 36f, 6f, 1.45f, 1.2f, 1.6f, 6, 4);
+            EnemyStats tengu = new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 300f, 18f, 1.2f, 5.8f, 1.9f, 45, 30);
+            EnemyStats amabie1 = new EnemyStats("Amabie", "Amabie", false, AttackType.Ranged, "WaterSplash", 58f, 9f, 1.3f, 5.2f, 2.0f, 9, 6);
+            EnemyStats amabie2 = new EnemyStats("Amabie_T2", "Amabie+", false, AttackType.Ranged, "WaterSplash", 64f, 9f, 1.32f, 4.8f, 2.2f, 10, 7);
+            EnemyStats umibozu = new EnemyStats("Umibozu", "Umibozu", true, AttackType.Ranged, "TentacleSlam", 560f, 24f, 1.1f, 7.0f, 1.8f, 80, 50);
 
             StageData[] campaign =
             {
-                BuildFourWaveStage(StageId.Chapter1, "Chap 1", kodama1, null, 2, 3, 3, 4, 35, 24),
-                BuildFourWaveStage(StageId.Chapter2, "Chap 2", kodama2, null, 3, 3, 4, 4, 46, 34),
-                BuildFourWaveStage(StageId.Chapter3, "Chap 3", kodama2, tengu, 3, 4, 4, 4, 55, 35),
-                BuildFourWaveStage(StageId.Chapter4, "Chap 4", amabie1, null, 3, 3, 4, 4, 64, 46),
-                BuildFourWaveStage(StageId.Chapter5, "Chap 5", amabie2, null, 3, 4, 4, 5, 75, 58),
-                BuildFourWaveStage(StageId.Chapter6, "Chap 6", amabie2, umibozu, 4, 4, 5, 5, 100, 64)
+                BuildFourWaveStage(StageId.Chapter1, "Chap 1", kodama1, null, 2, 3, 3, 4, 2.1f, 35, 24),
+                BuildFourWaveStage(StageId.Chapter2, "Chap 2", kodama2, null, 2, 3, 3, 4, 2.25f, 46, 34),
+                BuildFourWaveStage(StageId.Chapter3, "Chap 3", kodama2, tengu, 3, 4, 4, 4, 2.1f, 55, 35),
+                BuildFourWaveStage(StageId.Chapter4, "Chap 4", amabie1, null, 3, 3, 4, 4, 2.1f, 64, 46),
+                BuildFourWaveStage(StageId.Chapter5, "Chap 5", amabie2, null, 3, 3, 4, 4, 2.3f, 75, 58),
+                BuildFourWaveStage(StageId.Chapter6, "Chap 6", amabie2, umibozu, 3, 4, 4, 4, 2.25f, 100, 64)
             };
 
+            float[] cadences = { 3.2f, 2.4f };
             string[] buildModes = { "Balanced", "FullAtk", "FullHp" };
-            for (int b = 0; b < buildModes.Length; b++)
+
+            for (int r = 0; r < cadences.Length; r++)
             {
-                string storage = string.Empty;
-                ProgressionService prog = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
-
-                for (int c = 0; c < campaign.Length; c++)
+                for (int b = 0; b < buildModes.Length; b++)
                 {
-                    StageData stage = campaign[c];
-                    Assert.IsTrue(prog.IsStageUnlocked(stage.StageId), $"{buildModes[b]} failed to unlock {stage.StageId}");
+                    string storage = string.Empty;
+                    ProgressionService prog = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
 
-                    TanukiCombatant tanuki = new TanukiCombatant(prog.CurrentMaxHp, prog.CurrentAttackPower, prog.MaxUltiEnergy);
-                    CombatSession combat = new CombatSession(
-                        stage,
-                        tanuki,
-                        SkillSettings.Default,
-                        GameplayRunBinding.BuildSkillLevels(prog),
-                        random: new System.Random(100 + c));
-
-                    combat.OnEnemyKilled += (_, g, e) => prog.AddRewards(g, e);
-                    combat.OnCombatEnded += (win, g, e) =>
+                    for (int c = 0; c < campaign.Length; c++)
                     {
-                        if (!win) return;
-                        prog.AddRewards(g, e);
-                        prog.MarkStageCleared(stage.StageId);
-                    };
+                        StageData stage = campaign[c];
+                        Assert.IsTrue(prog.IsStageUnlocked(stage.StageId), $"{buildModes[b]} failed to unlock {stage.StageId}");
 
-                    // Simulate steady human puzzle rhythm: 1 line clear every 2.0s (with 1 shard every 2nd clear).
-                    float elapsed = 0f;
-                    int clearIndex = 0;
-                    const float step = 0.25f;
-                    while (combat.State == CombatState.Active && elapsed < 160f)
-                    {
-                        combat.Tick(step);
-                        elapsed += step;
+                        TanukiCombatant tanuki = new TanukiCombatant(prog.CurrentMaxHp, prog.CurrentAttackPower, prog.MaxUltiEnergy);
+                        CombatSession combat = new CombatSession(
+                            stage,
+                            tanuki,
+                            SkillSettings.Default,
+                            GameplayRunBinding.BuildSkillLevels(prog),
+                            random: new System.Random(500 + c));
 
-                        if (combat.ActiveEnemies.Count > 0 && Mathf.FloorToInt(elapsed / 2.0f) > clearIndex)
+                        combat.OnEnemyKilled += (_, g, e) => prog.AddRewards(g, e);
+                        combat.OnCombatEnded += (win, g, e) =>
                         {
-                            clearIndex++;
-                            int shards = (clearIndex % 2 == 0) ? 1 : 0;
-                            combat.HandleLineClear(clearedLineCount: 1, clearedCellCount: 8, triggeredShardCount: shards);
-                            if (tanuki.IsUltiReady) combat.TryActivateSoulReversal();
+                            if (!win) return;
+                            prog.AddRewards(g, e);
+                            prog.MarkStageCleared(stage.StageId);
+                        };
+
+                        float elapsed = 0f;
+                        int clearIndex = 0;
+                        const float step = 0.2f;
+                        while (combat.State == CombatState.Active && elapsed < 220f)
+                        {
+                            combat.Tick(step);
+                            elapsed += step;
+
+                            if (combat.ActiveEnemies.Count > 0 && Mathf.FloorToInt(elapsed / cadences[r]) > clearIndex)
+                            {
+                                clearIndex++;
+                                int shards = (clearIndex % 2 == 0) ? 1 : 0;
+                                combat.HandleLineClear(clearedLineCount: 1, clearedCellCount: 8, triggeredShardCount: shards);
+                                if (tanuki.IsUltiReady) combat.TryActivateSoulReversal();
+                            }
                         }
+
+                        Assert.AreEqual(CombatState.Victory, combat.State, $"{buildModes[b]} ({cadences[r]}s/clr) lost on {stage.StageName} (Lv.{prog.PlayerLevel}, HP={prog.CurrentMaxHp}, ATK={prog.CurrentAttackPower})");
+
+                        // Final Boss Umibozu must deal real damage to glass-cannon FullAtk at Casual pace (no 100% HP snowball).
+                        if (r == 0 && b == 1 && c == 5)
+                        {
+                            Assert.Less(tanuki.CurrentHp, tanuki.MaxHp * 0.75f, "FullAtk should feel glass-cannon risk against Final Boss Umibozu.");
+                        }
+
+                        AllocateBuildUpgrades(prog, buildModes[b]);
                     }
 
-                    Assert.AreEqual(CombatState.Victory, combat.State, $"{buildModes[b]} lost on {stage.StageName} (Lv.{prog.PlayerLevel}, HP={prog.CurrentMaxHp}, ATK={prog.CurrentAttackPower})");
-
-                    // Spend earned stat points according to build strategy and upgrade skills with Gold.
-                    AllocateBuildUpgrades(prog, buildModes[b]);
+                    Assert.That(prog.PlayerLevel, Is.InRange(5, 8), $"{buildModes[b]} ended at unexpected Lv.{prog.PlayerLevel}");
                 }
-
-                // After clearing all 6 chapters once, player should smoothly reach Lv.6-7 (no runaway inflation).
-                Assert.That(prog.PlayerLevel, Is.InRange(5, 8), $"{buildModes[b]} ended at unexpected Lv.{prog.PlayerLevel}");
             }
         }
 
@@ -156,15 +164,16 @@ namespace YokaiBlast.GameFlow.Tests
             int w2,
             int w3,
             int w4,
+            float baseSpawnInterval,
             int clearGold,
             int clearExp)
         {
             WaveDefinition[] waves =
             {
-                new WaveDefinition(creep, w1, 2.1f, 0.5f),
-                new WaveDefinition(creep, w2, 1.95f, 2.5f),
-                new WaveDefinition(creep, w3, 1.85f, 2.5f),
-                new WaveDefinition(creep, w4, 1.75f, 2.8f)
+                new WaveDefinition(creep, w1, baseSpawnInterval, 0.5f),
+                new WaveDefinition(creep, w2, baseSpawnInterval - 0.15f, 2.5f),
+                new WaveDefinition(creep, w3, baseSpawnInterval - 0.25f, 2.5f),
+                new WaveDefinition(creep, w4, baseSpawnInterval - 0.35f, 2.8f)
             };
             return new StageData(id, name, waves, boss, clearGold, clearExp);
         }
