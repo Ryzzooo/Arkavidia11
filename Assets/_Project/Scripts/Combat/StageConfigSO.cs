@@ -37,6 +37,7 @@ namespace YokaiBlast.Combat
         public IReadOnlyList<WaveDefinition> Waves { get; }
         public bool HasBoss { get; }
         public EnemyStats BossStats { get; }
+        public float BossDelayBeforeSpawn { get; }
         public int ClearGoldReward { get; }
         public int ClearExpReward { get; }
 
@@ -46,13 +47,15 @@ namespace YokaiBlast.Combat
             IReadOnlyList<WaveDefinition> waves,
             EnemyStats? bossStats,
             int clearGoldReward,
-            int clearExpReward)
+            int clearExpReward,
+            float bossDelayBeforeSpawn = 0f)
         {
             StageId = stageId;
             StageName = string.IsNullOrWhiteSpace(stageName) ? stageId.ToString() : stageName;
             Waves = waves ?? Array.Empty<WaveDefinition>();
             HasBoss = bossStats.HasValue;
             BossStats = bossStats ?? default;
+            BossDelayBeforeSpawn = Mathf.Max(0f, bossDelayBeforeSpawn);
             ClearGoldReward = Mathf.Max(0, clearGoldReward);
             ClearExpReward = Mathf.Max(0, clearExpReward);
         }
@@ -65,6 +68,7 @@ namespace YokaiBlast.Combat
         [SerializeField] private string stageName = "Chapter 1: Forest Outskirts";
         [SerializeField] private WaveConfigEntry[] waves;
         [SerializeField] private EnemyConfigSO bossConfig;
+        [SerializeField, Min(0f)] private float bossDelayBeforeSpawn = 3f;
         [SerializeField, Min(0)] private int clearGoldReward = 35;
         [SerializeField, Min(0)] private int clearExpReward = 24;
 
@@ -89,7 +93,7 @@ namespace YokaiBlast.Combat
             }
 
             EnemyStats? boss = bossConfig != null ? (EnemyStats?)bossConfig.ToStats() : null;
-            return new StageData(stageId, StageName, waveList, boss, clearGoldReward, clearExpReward);
+            return new StageData(stageId, StageName, waveList, boss, clearGoldReward, clearExpReward, bossDelayBeforeSpawn);
         }
     }
 }

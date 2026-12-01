@@ -52,6 +52,10 @@ namespace YokaiBlast.Combat
         private int spawnedInCurrentWave;
         private float waveTimer;
         private bool waveDelayPassed;
+        private bool inWaveTransition;
+        private float waveTransitionTimer;
+        private float waveTransitionDuration;
+        private bool isNextTransitionBoss;
         private bool bossSpawned;
         private EnemyUnit activeBoss;
         private AlliedShadow activeShadow;
@@ -65,6 +69,13 @@ namespace YokaiBlast.Combat
         public int CurrentWaveIndex => currentWaveIndex;
         public int TotalWaves => stage.Waves.Count;
         public int DisplayWaveNumber => stage.Waves.Count > 0 ? Mathf.Min(currentWaveIndex + 1, stage.Waves.Count) : 0;
+        public bool IsInWaveTransition => inWaveTransition;
+        public bool IsNextTransitionBoss => isNextTransitionBoss;
+        public float WaveTransitionDuration => waveTransitionDuration;
+        public float WaveTransitionRemaining => inWaveTransition ? Mathf.Max(0f, waveTransitionDuration - waveTransitionTimer) : 0f;
+        public float WaveTransitionProgress => inWaveTransition && waveTransitionDuration > 0f
+            ? Mathf.Clamp01(waveTransitionTimer / waveTransitionDuration)
+            : 0f;
         public bool IsBossSpawned => bossSpawned;
 
         public event Action<EnemyUnit> OnEnemySpawned;
@@ -75,6 +86,8 @@ namespace YokaiBlast.Combat
         public event Action<AlliedShadow> OnSoulReversalActivated;
         public event Action<AlliedShadow, EnemyUnit, float> OnShadowAttacked;
         public event Action<AlliedShadow> OnSoulReversalEnded;
+        public event Action<int, bool, float> OnWaveTransitionStarted;
+        public event Action OnWaveTransitionEnded;
         public event Action<bool, int, int> OnCombatEnded;
 
         public CombatSession(
@@ -282,9 +295,24 @@ namespace YokaiBlast.Combat
 
         private void TickWaveSpawner(float deltaTime)
         {
+            if (inWaveTransition)
+            {
+                waveTransitionTimer += deltaTime;
+                if (waveTransitionTimer < waveTransitionDuration) return;
+
+                CompleteWaveTransition();
+                return;
+            }
+
+            AdvanceClearedWaveIfNeeded();
+            if (inWaveTransition) return;
+
             if (currentWaveIndex < stage.Waves.Count)
             {
                 WaveDefinition wave = stage.Waves[currentWaveIndex];
+                // Wait until the entire active wave is eliminated before advancing to the next wave.
+                if (spawnedInCurrentWave >= wave.count) return;
+
                 waveTimer += deltaTime;
 
                 if (!waveDelayPassed)
@@ -303,18 +331,71 @@ namespace YokaiBlast.Combat
                     spawnedInCurrentWave++;
                 }
 
-                if (spawnedInCurrentWave >= wave.count)
-                {
-                    currentWaveIndex++;
-                    spawnedInCurrentWave = 0;
-                    waveDelayPassed = false;
-                    waveTimer = 0f;
-                }
-
                 return;
             }
 
             if (stage.HasBoss && !bossSpawned && activeEnemies.Count == 0)
+            {
+                bossSpawned = true;
+                activeBoss = SpawnEnemy(stage.BossStats);
+                OnBossSpawned?.Invoke(activeBoss);
+            }
+        }
+
+        private void AdvanceClearedWaveIfNeeded()
+        {
+            if (state != CombatState.Active || !tanuki.IsAlive || inWaveTransition) return;
+            if (currentWaveIndex >= stage.Waves.Count) return;
+
+            WaveDefinition wave = stage.Waves[currentWaveIndex];
+            if (spawnedInCurrentWave < wave.count || activeEnemies.Count > 0) return;
+
+            currentWaveIndex++;
+            spawnedInCurrentWave = 0;
+            waveDelayPassed = false;
+            waveTimer = 0f;
+
+            if (currentWaveIndex < stage.Waves.Count)
+            {
+                float nextDelay = stage.Waves[currentWaveIndex].delayBeforeWave;
+                if (nextDelay > 0f)
+                {
+                    StartWaveTransition(nextDelay, isBossNext: false);
+                }
+            }
+            else if (stage.HasBoss && !bossSpawned && stage.BossDelayBeforeSpawn > 0f)
+            {
+                StartWaveTransition(stage.BossDelayBeforeSpawn, isBossNext: true);
+            }
+        }
+
+        private void StartWaveTransition(float duration, bool isBossNext)
+        {
+            inWaveTransition = true;
+            waveTransitionTimer = 0f;
+            waveTransitionDuration = duration;
+            isNextTransitionBoss = isBossNext;
+            OnWaveTransitionStarted?.Invoke(DisplayWaveNumber, isBossNext, duration);
+        }
+
+        private void CompleteWaveTransition()
+        {
+            inWaveTransition = false;
+            waveTransitionTimer = 0f;
+            waveTransitionDuration = 0f;
+            bool spawnBossNow = isNextTransitionBoss;
+            isNextTransitionBoss = false;
+            OnWaveTransitionEnded?.Invoke();
+
+            if (!spawnBossNow && currentWaveIndex < stage.Waves.Count)
+            {
+                WaveDefinition nextWave = stage.Waves[currentWaveIndex];
+                waveDelayPassed = true;
+                waveTimer = 0f;
+                SpawnEnemy(nextWave.enemyStats);
+                spawnedInCurrentWave = 1;
+            }
+            else if (spawnBossNow && stage.HasBoss && !bossSpawned && activeEnemies.Count == 0)
             {
                 bossSpawned = true;
                 activeBoss = SpawnEnemy(stage.BossStats);
@@ -354,13 +435,20 @@ namespace YokaiBlast.Combat
 
         private void CleanupDeadEnemies()
         {
+            bool anyRemoved = false;
             for (int i = activeEnemies.Count - 1; i >= 0; i--)
             {
                 EnemyUnit enemy = activeEnemies[i];
                 if (enemy.IsAlive) continue;
 
                 activeEnemies.RemoveAt(i);
+                anyRemoved = true;
                 OnEnemyKilled?.Invoke(enemy, enemy.Stats.goldReward, enemy.Stats.expReward);
+            }
+
+            if (anyRemoved)
+            {
+                AdvanceClearedWaveIfNeeded();
             }
         }
 
