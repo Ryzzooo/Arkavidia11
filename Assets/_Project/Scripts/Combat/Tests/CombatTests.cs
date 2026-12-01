@@ -240,5 +240,82 @@ namespace YokaiBlast.Combat.Tests
             Assert.IsFalse(bossSpawned);
             Assert.AreEqual(CombatState.Victory, session.State);
         }
+
+        [Test]
+        public void NextWave_WaitsUntilCurrentWaveClearedAndPausesThreeSecondsBeforeSpawning()
+        {
+            List<WaveDefinition> waves = new List<WaveDefinition>
+            {
+                new WaveDefinition(CreateKodama(hp: 30f, atk: 1f, speed: 0.5f), count: 2, spawnInterval: 0.5f, delayBeforeWave: 0f),
+                new WaveDefinition(CreateKodama(hp: 30f, atk: 1f, speed: 0.5f), count: 2, spawnInterval: 0.5f, delayBeforeWave: 3f)
+            };
+
+            StageData stage = new StageData(StageId.Chapter3, "Chapter 3", waves, CreateTengu(hp: 100f), 50, 30, bossDelayBeforeSpawn: 3f);
+            TanukiCombatant tanuki = new TanukiCombatant(500f, 30f, 50f);
+            CombatSession session = new CombatSession(stage, tanuki, SkillSettings.Default, SkillLevels.Default);
+
+            int transitionStarts = 0;
+            int transitionEnds = 0;
+            bool lastIsBossNext = false;
+            float lastDuration = 0f;
+            session.OnWaveTransitionStarted += (_, isBoss, duration) =>
+            {
+                transitionStarts++;
+                lastIsBossNext = isBoss;
+                lastDuration = duration;
+            };
+            session.OnWaveTransitionEnded += () => transitionEnds++;
+
+            // Spawn both Wave 1 enemies.
+            session.Tick(0.1f);
+            session.Tick(0.6f);
+            Assert.AreEqual(2, session.ActiveEnemies.Count);
+            Assert.AreEqual(1, session.DisplayWaveNumber);
+
+            // Even after 10 seconds with Wave 1 still alive, Wave 2 must NOT spawn.
+            for (int i = 0; i < 20; i++) session.Tick(0.5f);
+            Assert.AreEqual(2, session.ActiveEnemies.Count);
+            Assert.AreEqual(1, session.DisplayWaveNumber);
+            Assert.IsFalse(session.IsInWaveTransition);
+
+            // Kill both Wave 1 enemies -> 3-second explore transition starts immediately.
+            session.HandleLineClear(1, 8, 0);
+            session.HandleLineClear(1, 8, 0);
+            Assert.AreEqual(0, session.ActiveEnemies.Count);
+            Assert.IsTrue(session.IsInWaveTransition);
+            Assert.AreEqual(1, transitionStarts);
+            Assert.IsFalse(lastIsBossNext);
+            Assert.AreEqual(3f, lastDuration, 0.01f);
+
+            // At 1.5s (midpoint), still in transition (progress ~0.5), no Wave 2 enemies yet.
+            session.Tick(1.5f);
+            Assert.IsTrue(session.IsInWaveTransition);
+            Assert.AreEqual(0.5f, session.WaveTransitionProgress, 0.02f);
+            Assert.AreEqual(0, session.ActiveEnemies.Count);
+
+            // Reaching 3.0s ends transition and spawns Wave 2 Enemy #1.
+            session.Tick(1.55f);
+            Assert.IsFalse(session.IsInWaveTransition);
+            Assert.AreEqual(1, transitionEnds);
+            Assert.AreEqual(1, session.ActiveEnemies.Count);
+            Assert.AreEqual(2, session.DisplayWaveNumber);
+
+            // Finish Wave 2 -> 3-second explore transition before Boss Tengu.
+            session.Tick(0.6f);
+            Assert.AreEqual(2, session.ActiveEnemies.Count);
+            session.HandleLineClear(1, 8, 0);
+            session.HandleLineClear(1, 8, 0);
+            Assert.IsTrue(session.IsInWaveTransition);
+            Assert.IsTrue(session.IsNextTransitionBoss);
+            Assert.IsFalse(session.IsBossSpawned);
+
+            session.Tick(2.9f);
+            Assert.IsFalse(session.IsBossSpawned);
+
+            session.Tick(0.2f);
+            Assert.IsFalse(session.IsInWaveTransition);
+            Assert.IsTrue(session.IsBossSpawned);
+            Assert.IsNotNull(session.ActiveBoss);
+        }
     }
 }

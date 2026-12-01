@@ -171,11 +171,11 @@ namespace YokaiBlast.GameFlow.Tests
             WaveDefinition[] waves =
             {
                 new WaveDefinition(creep, w1, baseSpawnInterval, 0.5f),
-                new WaveDefinition(creep, w2, baseSpawnInterval - 0.15f, 2.5f),
-                new WaveDefinition(creep, w3, baseSpawnInterval - 0.25f, 2.5f),
-                new WaveDefinition(creep, w4, baseSpawnInterval - 0.35f, 2.8f)
+                new WaveDefinition(creep, w2, baseSpawnInterval - 0.15f, 3.0f),
+                new WaveDefinition(creep, w3, baseSpawnInterval - 0.25f, 3.0f),
+                new WaveDefinition(creep, w4, baseSpawnInterval - 0.35f, 3.0f)
             };
-            return new StageData(id, name, waves, boss, clearGold, clearExp);
+            return new StageData(id, name, waves, boss, clearGold, clearExp, bossDelayBeforeSpawn: 3.0f);
         }
 
         private static void AllocateBuildUpgrades(ProgressionService prog, string mode)

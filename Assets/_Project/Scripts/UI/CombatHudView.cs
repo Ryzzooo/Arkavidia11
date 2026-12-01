@@ -49,9 +49,14 @@ namespace YokaiBlast.UI
         private CombatSession session;
         private JuiceConfigSO juiceConfig;
         private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
+        private Vector2 tanukiHomeAnchoredPos;
+        private bool hasTanukiHomePos;
+        private bool wasInWaveTransition;
         private float spawnX = 10f;
         private int lastDisplayedWave = -1;
         private bool lastDisplayedBossState;
+        private bool lastDisplayedTransitionState;
+        private int lastDisplayedTransitionSecond = -1;
 
         public event Action OnSoulReversalRequested;
         public event Action OnRetryRequested;
@@ -108,6 +113,15 @@ namespace YokaiBlast.UI
             juiceConfig = config;
             spawnX = Mathf.Max(1f, arenaSpawnX);
             if (tanukiImage != null) tanukiBaseColor = tanukiImage.color;
+            if (tanukiRect != null)
+            {
+                if (!hasTanukiHomePos)
+                {
+                    tanukiHomeAnchoredPos = tanukiRect.anchoredPosition;
+                    hasTanukiHomePos = true;
+                }
+                ResetTanukiPose();
+            }
 
             WireButton(soulReversalButton, () => OnSoulReversalRequested?.Invoke());
             WireButton(retryButton, () => OnRetryRequested?.Invoke());
@@ -131,10 +145,15 @@ namespace YokaiBlast.UI
             session.OnSoulReversalActivated += HandleSoulReversalActivated;
             session.OnShadowAttacked += HandleShadowAttacked;
             session.OnSoulReversalEnded += HandleSoulReversalEnded;
+            session.OnWaveTransitionStarted += HandleWaveTransitionStarted;
+            session.OnWaveTransitionEnded += HandleWaveTransitionEnded;
 
             RefreshTanukiBars();
             lastDisplayedWave = -1;
             lastDisplayedBossState = false;
+            lastDisplayedTransitionState = false;
+            lastDisplayedTransitionSecond = -1;
+            wasInWaveTransition = false;
             RefreshWaveLabel();
             HandleUltiChanged(session.Tanuki.UltiEnergy, session.Tanuki.MaxUltiEnergy, session.Tanuki.IsUltiReady);
         }
@@ -154,9 +173,12 @@ namespace YokaiBlast.UI
                 session.OnSoulReversalActivated -= HandleSoulReversalActivated;
                 session.OnShadowAttacked -= HandleShadowAttacked;
                 session.OnSoulReversalEnded -= HandleSoulReversalEnded;
+                session.OnWaveTransitionStarted -= HandleWaveTransitionStarted;
+                session.OnWaveTransitionEnded -= HandleWaveTransitionEnded;
                 session = null;
             }
 
+            ResetTanukiPose();
             ClearEnemyVisuals();
         }
 
@@ -204,6 +226,7 @@ namespace YokaiBlast.UI
                 }
             }
 
+            UpdateTanukiExploreAnimation();
             RefreshWaveLabel();
 
             if (session.ActiveBoss != null && bossHpFill != null)
@@ -225,16 +248,92 @@ namespace YokaiBlast.UI
         {
             if (waveStatusLabel == null || session == null) return;
 
+            bool inTransition = session.IsInWaveTransition;
+            int transitionSecond = inTransition ? Mathf.CeilToInt(session.WaveTransitionRemaining) : -1;
             int currentWave = session.DisplayWaveNumber;
             bool isBossActive = session.IsBossSpawned;
-            if (currentWave == lastDisplayedWave && isBossActive == lastDisplayedBossState) return;
+
+            if (currentWave == lastDisplayedWave
+                && isBossActive == lastDisplayedBossState
+                && inTransition == lastDisplayedTransitionState
+                && transitionSecond == lastDisplayedTransitionSecond)
+            {
+                return;
+            }
 
             lastDisplayedWave = currentWave;
             lastDisplayedBossState = isBossActive;
+            lastDisplayedTransitionState = inTransition;
+            lastDisplayedTransitionSecond = transitionSecond;
+
+            if (inTransition)
+            {
+                string nextTarget = session.IsNextTransitionBoss
+                    ? "BOSS"
+                    : $"Wave {currentWave}/{session.TotalWaves}";
+                waveStatusLabel.text = $"{session.Stage.StageName} | Next: {nextTarget} ({transitionSecond}s)";
+                return;
+            }
 
             waveStatusLabel.text = isBossActive && session.ActiveBoss != null
                 ? $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}"
                 : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
+        }
+
+        private void HandleWaveTransitionStarted(int nextWaveNumber, bool isNextBoss, float duration)
+        {
+            if (arenaRect == null) return;
+
+            string banner = isNextBoss
+                ? "WAVE CLEAR! APPROACHING BOSS..."
+                : $"WAVE CLEAR! EXPLORING TO WAVE {nextWaveNumber}...";
+            Color color = isNextBoss
+                ? new Color(1f, 0.55f, 0.25f)
+                : new Color(0.45f, 0.95f, 0.72f);
+            JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 52f), banner, color, 26f, 1.3f);
+        }
+
+        private void HandleWaveTransitionEnded()
+        {
+            ResetTanukiPose();
+            RefreshWaveLabel();
+        }
+
+        private void UpdateTanukiExploreAnimation()
+        {
+            if (tanukiRect == null || arenaRect == null || session == null) return;
+
+            if (!session.IsInWaveTransition)
+            {
+                if (wasInWaveTransition) ResetTanukiPose();
+                return;
+            }
+
+            wasInWaveTransition = true;
+            float progress = session.WaveTransitionProgress;
+
+            // Walk forward from home stance to arena center (0..0.5), then return smoothly to stance (0.5..1).
+            float centerX = arenaRect.rect.width * 0.5f;
+            float travelT = progress <= 0.5f
+                ? Mathf.SmoothStep(0f, 1f, progress * 2f)
+                : Mathf.SmoothStep(1f, 0f, (progress - 0.5f) * 2f);
+
+            float envelope = Mathf.Sin(progress * Mathf.PI);
+            float walkBobY = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 10f)) * 14f * envelope;
+            float walkTiltZ = Mathf.Sin(progress * Mathf.PI * 10f) * 6f * envelope;
+
+            float x = Mathf.Lerp(tanukiHomeAnchoredPos.x, centerX, travelT);
+            tanukiRect.anchoredPosition = new Vector2(x, tanukiHomeAnchoredPos.y + walkBobY);
+            tanukiRect.localRotation = Quaternion.Euler(0f, 0f, walkTiltZ);
+        }
+
+        private void ResetTanukiPose()
+        {
+            wasInWaveTransition = false;
+            if (tanukiRect == null || !hasTanukiHomePos) return;
+
+            tanukiRect.anchoredPosition = tanukiHomeAnchoredPos;
+            tanukiRect.localRotation = Quaternion.identity;
         }
 
         private void RefreshTanukiBars()

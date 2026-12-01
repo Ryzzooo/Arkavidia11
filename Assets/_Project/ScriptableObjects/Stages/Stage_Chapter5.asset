@@ -22,15 +22,16 @@ MonoBehaviour:
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 3
     spawnInterval: 2.15
-    delayBeforeWave: 2.5
+    delayBeforeWave: 3
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 4
     spawnInterval: 2.05
-    delayBeforeWave: 2.5
+    delayBeforeWave: 3
   - enemyConfig: {fileID: 11400000, guid: b36390a5362afa34aad4b8d2c8d8cfd0, type: 2}
     count: 4
     spawnInterval: 1.95
-    delayBeforeWave: 2.8
+    delayBeforeWave: 3
   bossConfig: {fileID: 0}
+  bossDelayBeforeSpawn: 3
   clearGoldReward: 75
   clearExpReward: 58
