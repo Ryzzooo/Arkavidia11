@@ -45,6 +45,10 @@ namespace YokaiBlast.Combat
         private readonly float enemySpawnX;
         private readonly System.Random random;
         private readonly List<EnemyUnit> activeEnemies = new List<EnemyUnit>();
+        private readonly List<PendingAttack> pendingAttacks = new List<PendingAttack>();
+        private readonly List<PendingSkill> pendingSkills = new List<PendingSkill>();
+
+        public float BasicAttackDelay { get; set; }
 
         private CombatState state = CombatState.Active;
         private int nextEnemyRuntimeId = 1;
@@ -81,8 +85,10 @@ namespace YokaiBlast.Combat
         public event Action<EnemyUnit> OnEnemySpawned;
         public event Action<EnemyUnit> OnBossSpawned;
         public event Action<EnemyUnit, int, int> OnEnemyKilled;
+        public event Action<int> OnBasicAttackStarted;
         public event Action<EnemyUnit, float, int> OnBasicAttackExecuted;
         public event Action<SkillTriggerInfo> OnSkillTriggered;
+        public event Action<SkillType> OnSkillStarted;
         public event Action<AlliedShadow> OnSoulReversalActivated;
         public event Action<AlliedShadow, EnemyUnit, float> OnShadowAttacked;
         public event Action<AlliedShadow> OnSoulReversalEnded;
@@ -108,11 +114,26 @@ namespace YokaiBlast.Combat
             this.random = random ?? new System.Random();
         }
 
+        private struct PendingAttack
+        {
+            public float timer;
+            public float damage;
+            public int lines;
+        }
+
+        private struct PendingSkill
+        {
+            public float timer;
+            public SkillType type;
+        }
+
         public void Tick(float deltaTime)
         {
             if (state != CombatState.Active || deltaTime <= 0f) return;
 
             tanuki.Tick(deltaTime);
+            TickPendingAttacks(deltaTime);
+            TickPendingSkills(deltaTime);
             TickWaveSpawner(deltaTime);
 
             for (int i = 0; i < activeEnemies.Count; i++)
@@ -146,15 +167,23 @@ namespace YokaiBlast.Combat
                 tanuki.AddUltiEnergy(clearedCellCount);
             }
 
-            if (clearedLineCount > 0)
+            if (clearedLineCount > 0 && FindFrontEnemy() != null)
             {
-                EnemyUnit target = FindFrontEnemy();
-                if (target != null)
+                float damage = tanuki.AttackPower * clearedLineCount;
+                OnBasicAttackStarted?.Invoke(clearedLineCount);
+
+                if (BasicAttackDelay <= 0f)
                 {
-                    float damage = tanuki.AttackPower * clearedLineCount;
-                    target.TakeDamage(damage);
-                    OnBasicAttackExecuted?.Invoke(target, damage, clearedLineCount);
-                    CleanupDeadEnemies();
+                    ResolveBasicAttack(damage, clearedLineCount);
+                }
+                else
+                {
+                    pendingAttacks.Add(new PendingAttack
+                    {
+                        timer = BasicAttackDelay,
+                        damage = damage,
+                        lines = clearedLineCount
+                    });
                 }
             }
 
@@ -162,10 +191,17 @@ namespace YokaiBlast.Combat
             {
                 if (state != CombatState.Active) break;
                 SkillType chosenSkill = MysterySkillPool[random.Next(0, MysterySkillPool.Length)];
-                ExecuteSkill(chosenSkill);
+
+                OnSkillStarted?.Invoke(chosenSkill);
+
+                if (BasicAttackDelay <= 0f)
+                    ExecuteSkill(chosenSkill);
+                else
+                    pendingSkills.Add(new PendingSkill { timer = BasicAttackDelay, type = chosenSkill });
             }
 
             EvaluateCombatOutcome();
+            Debug.Log($"Attack queued, delay={BasicAttackDelay}");
         }
 
         public void ExecuteSkill(SkillType skillType)
@@ -470,6 +506,54 @@ namespace YokaiBlast.Combat
                 state = CombatState.Victory;
                 OnCombatEnded?.Invoke(true, stage.ClearGoldReward, stage.ClearExpReward);
             }
+        }
+
+        private void TickPendingAttacks(float deltaTime)
+        {
+            for (int i = pendingAttacks.Count - 1; i >= 0; i--)
+            {
+                PendingAttack attack = pendingAttacks[i];
+                attack.timer -= deltaTime;
+
+                if (attack.timer > 0f)
+                {
+                    pendingAttacks[i] = attack;
+                    continue;
+                }
+
+                pendingAttacks.RemoveAt(i);
+                ResolveBasicAttack(attack.damage, attack.lines);
+            }
+        }
+
+        private void TickPendingSkills(float deltaTime)
+        {
+            for (int i = pendingSkills.Count - 1; i >= 0; i--)
+            {
+                PendingSkill skill = pendingSkills[i];
+                skill.timer -= deltaTime;
+
+                if (skill.timer > 0f)
+                {
+                    pendingSkills[i] = skill;
+                    continue;
+                }
+
+                pendingSkills.RemoveAt(i);
+                ExecuteSkill(skill.type);
+            }
+        }
+
+        private void ResolveBasicAttack(float damage, int lines)
+        {
+            Debug.Log($"Damage resolved at t={Time.time}");
+            // Target dicari ulang saat damage masuk, karena musuh depan bisa sudah mati/berganti.
+            EnemyUnit target = FindFrontEnemy();
+            if (target == null) return;
+
+            target.TakeDamage(damage);
+            OnBasicAttackExecuted?.Invoke(target, damage, lines);
+            CleanupDeadEnemies();
         }
     }
 }

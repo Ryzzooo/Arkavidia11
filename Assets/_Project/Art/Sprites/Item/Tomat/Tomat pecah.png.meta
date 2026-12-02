@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: 1f5da8dfccf8781459906d92b0c11a58
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6296907592196140719
+    second: Tomat pecah_0
+  - first:
+      213: 5502352228831601888
+    second: Tomat pecah_1
+  - first:
+      213: 1109599930837882537
+    second: Tomat pecah_2
+  - first:
+      213: 8516132440097512682
+    second: Tomat pecah_3
+  - first:
+      213: -8411207411533201075
+    second: Tomat pecah_4
+  - first:
+      213: 2226567390676821995
+    second: Tomat pecah_5
+  - first:
+      213: -4365348468134048643
+    second: Tomat pecah_6
+  - first:
+      213: -2740527444865762510
+    second: Tomat pecah_7
+  - first:
+      213: 8801792974211235150
+    second: Tomat pecah_8
+  - first:
+      213: 1981248859180391360
+    second: Tomat pecah_9
+  - first:
+      213: -2820318675080458509
+    second: Tomat pecah_10
+  - first:
+      213: 4609330119587096522
+    second: Tomat pecah_11
+  - first:
+      213: -2798350719470215819
+    second: Tomat pecah_12
+  - first:
+      213: 557007245359187404
+    second: Tomat pecah_13
+  - first:
+      213: -8344805262726450932
+    second: Tomat pecah_14
+  - first:
+      213: 7534231094269024814
+    second: Tomat pecah_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tomat pecah_0
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 595
+        width: 89
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: faeaf48b71c136750800000000000000
+      internalID: 6296907592196140719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_1
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 677
+        width: 31
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e4269c03384c5c40800000000000000
+      internalID: 5502352228831601888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 673
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a6d3681247166f00800000000000000
+      internalID: 1109599930837882537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_3
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 658
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aec513875516f2670800000000000000
+      internalID: 8516132440097512682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_4
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 632
+        width: 6
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d414e677c63654b80800000000000000
+      internalID: -8411207411533201075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_5
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 622
+        width: 6
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7a2c5be3b56ee10800000000000000
+      internalID: 2226567390676821995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_6
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 643
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7c031462ba2b63c0800000000000000
+      internalID: -4365348468134048643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_7
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 623
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23b319f0fc0b7f9d0800000000000000
+      internalID: -2740527444865762510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_8
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 590
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4db36e7310462a70800000000000000
+      internalID: 8801792974211235150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_9
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 576
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cb581f175fce7b10800000000000000
+      internalID: 1981248859180391360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_10
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 580
+        width: 38
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fecd629b173cd8d0800000000000000
+      internalID: -2820318675080458509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_11
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 576
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac76f7e8251a7ff30800000000000000
+      internalID: 4609330119587096522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_12
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 195
+        width: 6
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57dd401d8d24a29d0800000000000000
+      internalID: -2798350719470215819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_13
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 115
+        width: 499
+        height: 463
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc504f47323eab700800000000000000
+      internalID: 557007245359187404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_14
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 183
+        width: 76
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c01316383db413c80800000000000000
+      internalID: -8344805262726450932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tomat pecah_15
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 114
+        width: 29
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2a9b9d1347fe8860800000000000000
+      internalID: 7534231094269024814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Tomat pecah_0: 6296907592196140719
+      Tomat pecah_1: 5502352228831601888
+      Tomat pecah_10: -2820318675080458509
+      Tomat pecah_11: 4609330119587096522
+      Tomat pecah_12: -2798350719470215819
+      Tomat pecah_13: 557007245359187404
+      Tomat pecah_14: -8344805262726450932
+      Tomat pecah_15: 7534231094269024814
+      Tomat pecah_2: 1109599930837882537
+      Tomat pecah_3: 8516132440097512682
+      Tomat pecah_4: -8411207411533201075
+      Tomat pecah_5: 2226567390676821995
+      Tomat pecah_6: -4365348468134048643
+      Tomat pecah_7: -2740527444865762510
+      Tomat pecah_8: 8801792974211235150
+      Tomat pecah_9: 1981248859180391360
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

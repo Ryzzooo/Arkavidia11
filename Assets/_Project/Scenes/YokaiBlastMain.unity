@@ -4263,6 +4263,7 @@ GameObject:
   - component: {fileID: 380243318}
   - component: {fileID: 380243317}
   - component: {fileID: 380243316}
+  - component: {fileID: 380243319}
   m_Layer: 0
   m_Name: TanukiUnit
   m_TagString: Untagged
@@ -4318,16 +4319,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.92, g: 0.56, b: 0.24, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: -775182573886523751, guid: 3957ef7630f809b4aa3da77f1ad15d01, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -4343,6 +4344,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 380243314}
   m_CullTransparentMesh: 1
+--- !u!114 &380243319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 380243314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ea602940304f0f4f945e000c376320e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YokaiBlast.UI.SpriteStateAnimator
+  targetImage: {fileID: 380243317}
+  animationSet: {fileID: 11400000, guid: 31f876eb21d28314ca6585bdd217cdea, type: 2}
 --- !u!1 &385059199
 GameObject:
   m_ObjectHideFlags: 0
@@ -11545,7 +11560,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TANUKI
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -15113,7 +15128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6eb211b53fd6f8546a7014c401609fab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: YokaiBlast.Audio::YokaiBlast.Audio.AudioManager
-  library: {fileID: 0}
+  library: {fileID: 11400000, guid: 4b3689179e2f0024c818cd361fe028d3, type: 2}
   bgmSource: {fileID: 0}
   sfxSource: {fileID: 0}
 --- !u!4 &1901220721

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c8e3bc804f850479842a52affad50a, type: 3}
+  m_Name: TanukiAnimSet
+  m_EditorClassIdentifier: Assembly-CSharp::YokaiBlast.UI.SpriteAnimationSetSO
+  clips:
+  - state: 0
+    frames:
+    - {fileID: -775182573886523751, guid: 3957ef7630f809b4aa3da77f1ad15d01, type: 3}
+    - {fileID: 3622499176437215261, guid: 3957ef7630f809b4aa3da77f1ad15d01, type: 3}
+    - {fileID: -1714093097034662188, guid: 3957ef7630f809b4aa3da77f1ad15d01, type: 3}
+    - {fileID: 8304401815148503990, guid: 3957ef7630f809b4aa3da77f1ad15d01, type: 3}
+    fps: 4
+    loop: 1
+  - state: 1
+    frames:
+    - {fileID: -2905915014306102511, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    - {fileID: 7595815675286721613, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    - {fileID: -7185437167299697053, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    - {fileID: 5065069051241043283, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    - {fileID: -4018197761656893360, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    - {fileID: -579279780363405641, guid: 10a37653593c27c4ca0cc2ba1f585226, type: 3}
+    fps: 6
+    loop: 1
+  - state: 2
+    frames:
+    - {fileID: -1283498848139548826, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    - {fileID: 6167016286496159886, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    - {fileID: -2460997468641025382, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    - {fileID: 2115386894387784773, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    - {fileID: -3907355987731110262, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    - {fileID: -4864279294147812342, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
+    fps: 8
+    loop: 0

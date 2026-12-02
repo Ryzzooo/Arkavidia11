@@ -49,6 +49,7 @@ namespace YokaiBlast.UI
         private CombatSession session;
         private JuiceConfigSO juiceConfig;
         private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
+        private SpriteStateAnimator tanukiAnimator;
         private Vector2 tanukiHomeAnchoredPos;
         private bool hasTanukiHomePos;
         private bool wasInWaveTransition;
@@ -115,6 +116,7 @@ namespace YokaiBlast.UI
             if (tanukiImage != null) tanukiBaseColor = tanukiImage.color;
             if (tanukiRect != null)
             {
+                if (tanukiAnimator == null) tanukiAnimator = tanukiRect.GetComponent<SpriteStateAnimator>();
                 if (!hasTanukiHomePos)
                 {
                     tanukiHomeAnchoredPos = tanukiRect.anchoredPosition;
@@ -132,6 +134,15 @@ namespace YokaiBlast.UI
             if (shadowRect != null) shadowRect.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(false);
 
+            if (session != null)
+            {
+                session.BasicAttackDelay = tanukiAnimator != null
+                    ? tanukiAnimator.GetClipDuration(SpriteAnimState.Attack)
+                    : 0f;
+            }
+
+            Debug.Log($"[HUD] animator={(tanukiAnimator != null)} delay={session.BasicAttackDelay}");
+
             if (session == null) return;
 
             session.Tanuki.OnDamaged += HandleTanukiDamaged;
@@ -147,6 +158,8 @@ namespace YokaiBlast.UI
             session.OnSoulReversalEnded += HandleSoulReversalEnded;
             session.OnWaveTransitionStarted += HandleWaveTransitionStarted;
             session.OnWaveTransitionEnded += HandleWaveTransitionEnded;
+            session.OnBasicAttackStarted += HandleBasicAttackStarted;
+            session.OnSkillStarted += HandleSkillStarted;
 
             RefreshTanukiBars();
             lastDisplayedWave = -1;
@@ -175,6 +188,8 @@ namespace YokaiBlast.UI
                 session.OnSoulReversalEnded -= HandleSoulReversalEnded;
                 session.OnWaveTransitionStarted -= HandleWaveTransitionStarted;
                 session.OnWaveTransitionEnded -= HandleWaveTransitionEnded;
+                session.OnBasicAttackStarted -= HandleBasicAttackStarted;
+                session.OnSkillStarted -= HandleSkillStarted;
                 session = null;
             }
 
@@ -309,27 +324,24 @@ namespace YokaiBlast.UI
                 return;
             }
 
+            if (!wasInWaveTransition && tanukiAnimator != null)
+                tanukiAnimator.SetBaseState(SpriteAnimState.Walk);
             wasInWaveTransition = true;
-            float progress = session.WaveTransitionProgress;
 
-            // Walk forward from home stance to arena center (0..0.5), then return smoothly to stance (0.5..1).
+            float progress = session.WaveTransitionProgress;
             float centerX = arenaRect.rect.width * 0.5f;
             float travelT = progress <= 0.5f
                 ? Mathf.SmoothStep(0f, 1f, progress * 2f)
                 : Mathf.SmoothStep(1f, 0f, (progress - 0.5f) * 2f);
 
-            float envelope = Mathf.Sin(progress * Mathf.PI);
-            float walkBobY = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 10f)) * 14f * envelope;
-            float walkTiltZ = Mathf.Sin(progress * Mathf.PI * 10f) * 6f * envelope;
-
             float x = Mathf.Lerp(tanukiHomeAnchoredPos.x, centerX, travelT);
-            tanukiRect.anchoredPosition = new Vector2(x, tanukiHomeAnchoredPos.y + walkBobY);
-            tanukiRect.localRotation = Quaternion.Euler(0f, 0f, walkTiltZ);
+            tanukiRect.anchoredPosition = new Vector2(x, tanukiHomeAnchoredPos.y);
         }
 
         private void ResetTanukiPose()
         {
             wasInWaveTransition = false;
+            if (tanukiAnimator != null) tanukiAnimator.SetBaseState(SpriteAnimState.Idle);
             if (tanukiRect == null || !hasTanukiHomePos) return;
 
             tanukiRect.anchoredPosition = tanukiHomeAnchoredPos;
@@ -488,15 +500,13 @@ namespace YokaiBlast.UI
 
         private void HandleBasicAttack(EnemyUnit target, float damage, int clearedLines)
         {
-            if (tanukiRect != null)
-            {
-                JuiceFeedback.PlayScalePunch(this, tanukiRect, 1.14f, 0.12f);
-            }
+            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
         }
 
         private void HandleSkillTriggered(SkillTriggerInfo info)
         {
             if (arenaRect == null) return;
+            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
 
             string banner = info.skillType switch
             {
@@ -555,6 +565,16 @@ namespace YokaiBlast.UI
             }
 
             enemyVisuals.Clear();
+        }
+
+        private void HandleBasicAttackStarted(int clearedLines)
+        {
+            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
+        }
+
+        private void HandleSkillStarted(SkillType type)
+        {
+            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
         }
 
         private static void WireButton(UnityEngine.UI.Button button, Action callback)
