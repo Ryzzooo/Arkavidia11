@@ -237,5 +237,35 @@ namespace YokaiBlast.GridPuzzle.Tests
             Assert.AreEqual(2, shardCount);
             Assert.IsTrue(controller.HasAnyPlayableMove());
         }
+
+        [Test]
+        public void PolyominoShape_AppendUniqueRotations_GeneratesDistinctOrientationsWithoutDuplicates()
+        {
+            PolyominoShape[] baseShapes =
+            {
+                CreateSingleCell(),
+                CreateHorizontalBar(2),
+                CreateHorizontalBar(3),
+                CreateSquare2x2(),
+                new PolyominoShape("L3", new[] { new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(1, 0) }, Color.white),
+                new PolyominoShape("T4", new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0), new Vector2Int(1, 1) }, Color.white),
+                new PolyominoShape("S4", new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1), new Vector2Int(2, 1) }, Color.white),
+                new PolyominoShape("Z4", new[] { new Vector2Int(0, 1), new Vector2Int(1, 1), new Vector2Int(1, 0), new Vector2Int(2, 0) }, Color.white)
+            };
+
+            List<PolyominoShape> pool = new List<PolyominoShape>();
+            HashSet<string> seen = new HashSet<string>();
+            for (int i = 0; i < baseShapes.Length; i++)
+            {
+                baseShapes[i].AppendUniqueRotations(pool, seen);
+            }
+
+            // 1 (Dot) + 2 (I2) + 2 (I3) + 1 (O2) + 4 (L3) + 4 (T4) + 2 (S4) + 2 (Z4) = 18 unique shapes.
+            Assert.AreEqual(18, pool.Count);
+
+            // Re-adding an already-rotated duplicate must not inflate the pool.
+            baseShapes[1].Rotate90("Dup_I2").AppendUniqueRotations(pool, seen);
+            Assert.AreEqual(18, pool.Count);
+        }
     }
 }

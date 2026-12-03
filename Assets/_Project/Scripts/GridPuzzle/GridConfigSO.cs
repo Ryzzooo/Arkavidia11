@@ -57,6 +57,7 @@ namespace YokaiBlast.GridPuzzle
         [SerializeField, Range(0f, 1f)] private float normalLineClearChance = 0.80f;
         [SerializeField, Range(0f, 1f)] private float gachaLineClearChance = 0.95f;
         [SerializeField] private bool guaranteeMysteryShardPerBlock = true;
+        [SerializeField] private bool autoGenerateRotations = true;
         [SerializeField] private PolyominoShapeSO[] shapePool;
 
         public GridSettings ToSettings()
@@ -78,11 +79,19 @@ namespace YokaiBlast.GridPuzzle
             List<PolyominoShape> result = new List<PolyominoShape>();
             if (shapePool == null) return result;
 
+            HashSet<string> seen = autoGenerateRotations ? new HashSet<string>() : null;
             for (int i = 0; i < shapePool.Length; i++)
             {
-                if (shapePool[i] != null)
+                if (shapePool[i] == null) continue;
+
+                PolyominoShape baseShape = shapePool[i].ToShape();
+                if (autoGenerateRotations)
                 {
-                    result.Add(shapePool[i].ToShape());
+                    baseShape.AppendUniqueRotations(result, seen);
+                }
+                else
+                {
+                    result.Add(baseShape);
                 }
             }
 

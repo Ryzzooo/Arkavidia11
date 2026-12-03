@@ -7,12 +7,14 @@ using YokaiBlast.GridPuzzle;
 
 namespace YokaiBlast.UI
 {
-    public sealed class DraggableBlockSlot : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public sealed class DraggableBlockSlot : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [SerializeField] private RectTransform shapeVisualRoot;
         [SerializeField] private float miniCellSize = 24f;
         [SerializeField] private float miniCellGap = 3f;
         [SerializeField] private Color shardHighlightColor = new Color(1f, 0.92f, 0.35f, 1f);
+        // Canvas-space offset from pointer (keep zero for mouse; raise Y for touch if needed).
+        [SerializeField] private Vector2 dragOffset = Vector2.zero;
 
         private int slotIndex;
         private QueuedBlock currentBlock;
@@ -68,6 +70,11 @@ namespace YokaiBlast.UI
             shapeVisualRoot.localScale = Vector3.one * liftScale;
         }
 
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (!isDragging) ResetVisualTransform();
+        }
+
         public void OnBeginDrag(PointerEventData eventData)
         {
             if (currentBlock.IsEmpty || shapeVisualRoot == null) return;
@@ -90,17 +97,10 @@ namespace YokaiBlast.UI
         {
             if (!isDragging) return;
 
+            UpdateDragVisual(eventData);
             isDragging = false;
-            if (shapeVisualRoot != null)
-            {
-                shapeVisualRoot.anchoredPosition = restAnchoredPos;
-                shapeVisualRoot.localScale = Vector3.one;
-            }
-
-            if (gridView != null)
-            {
-                gridView.ClearPreview();
-            }
+            ResetVisualTransform();
+            gridView?.ClearPreview();
 
             if (hasValidOrigin)
             {
@@ -110,36 +110,37 @@ namespace YokaiBlast.UI
 
         private void UpdateDragVisual(PointerEventData eventData)
         {
-            if (shapeVisualRoot != null && transform is RectTransform slotRect)
+            if (shapeVisualRoot == null || !(transform is RectTransform slotRect)) return;
+
+            Camera uiCamera = ResolveUiCamera(eventData);
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(slotRect, eventData.position, uiCamera, out Vector2 localPoint))
             {
-                Camera uiCamera = rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
-                    ? rootCanvas.worldCamera
-                    : null;
-
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(slotRect, eventData.position, uiCamera, out Vector2 localPoint))
-                {
-                    // Offset slightly upward so finger/cursor does not obscure the block cells.
-                    shapeVisualRoot.anchoredPosition = localPoint + new Vector2(0f, 36f);
-                }
-
-                if (gridView != null)
-                {
-                    hasValidOrigin = gridView.TryScreenToGridOrigin(
-                        eventData.position + new Vector2(0f, 36f),
-                        uiCamera,
-                        currentBlock.shape,
-                        out hoveredOrigin);
-
-                    if (hasValidOrigin)
-                    {
-                        gridView.ShowPreview(currentBlock, hoveredOrigin);
-                    }
-                    else
-                    {
-                        gridView.ClearPreview();
-                    }
-                }
+                shapeVisualRoot.localPosition = new Vector3(localPoint.x + dragOffset.x, localPoint.y + dragOffset.y, 0f);
             }
+
+            if (gridView == null) return;
+
+            // Project the dragged visual's world center so grid preview always matches it at any Canvas scale.
+            Vector2 targetScreenPos = RectTransformUtility.WorldToScreenPoint(uiCamera, shapeVisualRoot.position);
+            hasValidOrigin = gridView.TryScreenToGridOrigin(targetScreenPos, uiCamera, currentBlock.shape, out hoveredOrigin);
+
+            if (hasValidOrigin) gridView.ShowPreview(currentBlock, hoveredOrigin);
+            else gridView.ClearPreview();
+        }
+
+        private Camera ResolveUiCamera(PointerEventData eventData)
+        {
+            if (eventData != null && eventData.pressEventCamera != null) return eventData.pressEventCamera;
+            if (rootCanvas == null) rootCanvas = GetComponentInParent<Canvas>();
+            Canvas canvas = rootCanvas != null ? rootCanvas.rootCanvas : null;
+            return canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        }
+
+        private void ResetVisualTransform()
+        {
+            if (shapeVisualRoot == null) return;
+            shapeVisualRoot.anchoredPosition = restAnchoredPos;
+            shapeVisualRoot.localScale = Vector3.one;
         }
 
         private void RebuildShapeVisual()
@@ -151,8 +152,7 @@ namespace YokaiBlast.UI
                 Destroy(shapeVisualRoot.GetChild(i).gameObject);
             }
 
-            shapeVisualRoot.anchoredPosition = restAnchoredPos;
-            shapeVisualRoot.localScale = Vector3.one;
+            ResetVisualTransform();
 
             if (currentBlock.IsEmpty) return;
 
@@ -171,6 +171,7 @@ namespace YokaiBlast.UI
                 tileRect.anchoredPosition = new Vector2((cells[i].x * stride) - offsetX, (cells[i].y * stride) - offsetY);
 
                 UnityEngine.UI.Image tileImage = tileGo.GetComponent<UnityEngine.UI.Image>();
+                tileImage.sprite = gridView != null ? gridView.GetBlockTileSprite(gridView.PickRandomTileVariant()) : null;
                 tileImage.color = shape.BlockColor;
                 tileImage.raycastTarget = false;
 

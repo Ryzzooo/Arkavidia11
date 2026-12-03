@@ -51,6 +51,58 @@ namespace YokaiBlast.GridPuzzle
             Width = maxX + 1;
             Height = maxY + 1;
         }
+
+        /// <summary>
+        /// Returns a new shape rotated 90 degrees clockwise, normalized to (0, 0).
+        /// </summary>
+        public PolyominoShape Rotate90(string rotatedShapeId = null)
+        {
+            Vector2Int[] rotated = new Vector2Int[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                rotated[i] = new Vector2Int(cells[i].y, -cells[i].x);
+            }
+
+            return new PolyominoShape(rotatedShapeId ?? ShapeId, rotated, BlockColor);
+        }
+
+        /// <summary>
+        /// Appends this shape and all distinct 90-degree rotations without duplicating symmetric orientations.
+        /// </summary>
+        public void AppendUniqueRotations(List<PolyominoShape> output, HashSet<string> seenSignatures)
+        {
+            if (output == null || seenSignatures == null) return;
+
+            PolyominoShape current = this;
+            for (int step = 0; step < 4; step++)
+            {
+                if (seenSignatures.Add(current.GetCellSignature()))
+                {
+                    output.Add(current);
+                }
+
+                if (step < 3)
+                {
+                    current = current.Rotate90($"{ShapeId}_{(step + 1) * 90}");
+                }
+            }
+        }
+
+        private string GetCellSignature()
+        {
+            Vector2Int[] sorted = new Vector2Int[cells.Length];
+            Array.Copy(cells, sorted, cells.Length);
+            Array.Sort(sorted, (a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+
+            System.Text.StringBuilder sb = new System.Text.StringBuilder(sorted.Length * 4);
+            for (int i = 0; i < sorted.Length; i++)
+            {
+                if (i > 0) sb.Append(';');
+                sb.Append(sorted[i].x).Append(',').Append(sorted[i].y);
+            }
+
+            return sb.ToString();
+        }
     }
 
     public readonly struct QueuedBlock
