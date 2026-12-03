@@ -21,6 +21,7 @@ MonoBehaviour:
   normalLineClearChance: 0.8
   gachaLineClearChance: 0.95
   guaranteeMysteryShardPerBlock: 1
+  autoGenerateRotations: 1
   shapePool:
   - {fileID: 11400000, guid: fe21adc5df825c44fa92bfd5443f8592, type: 2}
   - {fileID: 11400000, guid: 90c09e8d4086eb34fbde92bf868c3715, type: 2}

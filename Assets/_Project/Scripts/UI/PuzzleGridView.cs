@@ -11,9 +11,15 @@ namespace YokaiBlast.UI
         [SerializeField] private RectTransform gridContainer;
         [SerializeField] private float cellSpacing = 4f;
 
+        [Header("Board & Block Visual")]
+        [SerializeField] private UnityEngine.UI.Image boardImage;
+        [SerializeField] private Sprite boardSprite;
+        [SerializeField] private Sprite blockTileSheet;
+        [SerializeField, Min(1)] private int blockTileVariants = 5;
+
         [Header("Cell Palette")]
         [SerializeField] private Color emptyCellColor = new Color(0.20f, 0.24f, 0.34f, 0.98f);
-        [SerializeField] private Color occupiedCellColor = new Color(0.92f, 0.56f, 0.24f, 1f);
+        [SerializeField] private Color occupiedCellColor = new Color(0.8235f, 0.6588f, 0.549f, 1f);
         [SerializeField] private Color shardCellColor = new Color(0.68f, 0.36f, 0.96f, 1f);
         [SerializeField] private Color validGhostColor = new Color(0.32f, 0.88f, 0.52f, 0.65f);
         [SerializeField] private Color invalidGhostColor = new Color(0.92f, 0.28f, 0.30f, 0.65f);
@@ -23,16 +29,69 @@ namespace YokaiBlast.UI
         private JuiceConfigSO juiceConfig;
         private UnityEngine.UI.Image[,] cellImages;
         private UnityEngine.UI.Image[,] shardBadges;
+        private Color[,] cellColors;
+        private int[,] cellVariants;
+        private Sprite[] slicedTiles;
+        private Sprite slicedSource;
+        private int slicedCount;
         private bool isPreviewActive;
 
         public RectTransform GridContainer => gridContainer != null ? gridContainer : (RectTransform)transform;
+        private bool HasBoardSprite => boardSprite != null && boardImage != null;
+        // Keep empty tiles transparent when a board sprite draws the grid underneath.
+        private Color EmptyCellDisplayColor => HasBoardSprite ? Color.clear : emptyCellColor;
+
+        private void Awake()
+        {
+            ApplyBoardVisual();
+        }
+
+        private void OnValidate()
+        {
+            ApplyBoardVisual();
+        }
+
+        private void OnDestroy()
+        {
+            ClearSlicedTiles();
+        }
 
         public void Initialize(PuzzleGrid puzzleGrid, JuiceConfigSO config)
         {
             grid = puzzleGrid;
             juiceConfig = config;
+            ApplyBoardVisual();
             BuildCellVisuals();
             RefreshBoard();
+        }
+
+        /// <summary>
+        /// Assigns or clears the board background sprite at runtime (e.g. per-stage board skin).
+        /// </summary>
+        public void SetBoardSprite(Sprite sprite)
+        {
+            boardSprite = sprite;
+            ApplyBoardVisual(clearWhenNull: true);
+            RefreshBoard();
+        }
+
+        /// <summary>
+        /// Returns one tile variant from the horizontal block strip (reusable for 1x1, 1x5, or any 1xN sheet).
+        /// </summary>
+        public Sprite GetBlockTileSprite(int variantIndex)
+        {
+            Sprite[] tiles = ResolveBlockTiles();
+            if (tiles == null || tiles.Length == 0) return null;
+            return tiles[((variantIndex % tiles.Length) + tiles.Length) % tiles.Length];
+        }
+
+        /// <summary>
+        /// Picks a random tile variant index from the configured block strip.
+        /// </summary>
+        public int PickRandomTileVariant()
+        {
+            Sprite[] tiles = ResolveBlockTiles();
+            return tiles != null && tiles.Length > 1 ? Random.Range(0, tiles.Length) : 0;
         }
 
         public void RefreshBoard()
@@ -48,11 +107,25 @@ namespace YokaiBlast.UI
                     UnityEngine.UI.Image tile = cellImages[x, y];
                     UnityEngine.UI.Image badge = shardBadges[x, y];
 
+                    if (!cell.isOccupied)
+                    {
+                        if (cellColors != null) cellColors[x, y] = Color.clear;
+                        if (cellVariants != null) cellVariants[x, y] = -1;
+                    }
+                    else if (cellVariants != null && cellVariants[x, y] < 0)
+                    {
+                        cellVariants[x, y] = PickRandomTileVariant();
+                    }
+
                     if (tile != null)
                     {
+                        tile.sprite = cell.isOccupied && cellVariants != null
+                            ? GetBlockTileSprite(cellVariants[x, y])
+                            : null;
+                        Color placedColor = cellColors != null && cellColors[x, y].a > 0f ? cellColors[x, y] : occupiedCellColor;
                         tile.color = !cell.isOccupied
-                            ? emptyCellColor
-                            : (cell.hasMysteryShard ? shardCellColor : occupiedCellColor);
+                            ? EmptyCellDisplayColor
+                            : (cell.hasMysteryShard ? shardCellColor : placedColor);
                     }
 
                     if (badge != null)
@@ -89,7 +162,7 @@ namespace YokaiBlast.UI
             float centerCellX = (normalizedX * grid.Width) - (shape.Width * 0.5f);
             float centerCellY = (normalizedY * grid.Height) - (shape.Height * 0.5f);
 
-            origin = new Vector2Int(Mathf.RoundToInt(centerCellX), Mathf.RoundToInt(centerCellY));
+            origin = new Vector2Int(Mathf.FloorToInt(centerCellX + 0.5f), Mathf.FloorToInt(centerCellY + 0.5f));
             return true;
         }
 
@@ -131,7 +204,9 @@ namespace YokaiBlast.UI
                 int targetY = origin.y + shapeCells[i].y;
                 if (!grid.IsInBounds(targetX, targetY)) continue;
 
-                cellImages[targetX, targetY].color = ghostColor;
+                UnityEngine.UI.Image tile = cellImages[targetX, targetY];
+                tile.sprite = GetBlockTileSprite(i);
+                tile.color = ghostColor;
             }
         }
 
@@ -143,6 +218,17 @@ namespace YokaiBlast.UI
 
         public void PlayPlacementJuice(PlacementResult result, PolyominoShape placedShape)
         {
+            if (grid != null && cellColors != null && result.succeeded && placedShape != null)
+            {
+                IReadOnlyList<Vector2Int> cells = placedShape.Cells;
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    int x = result.origin.x + cells[i].x;
+                    int y = result.origin.y + cells[i].y;
+                    if (grid.IsOccupied(x, y)) cellColors[x, y] = placedShape.BlockColor;
+                }
+            }
+
             RefreshBoard();
             if (grid == null || cellImages == null || !result.succeeded) return;
 
@@ -192,6 +278,8 @@ namespace YokaiBlast.UI
 
             cellImages = new UnityEngine.UI.Image[grid.Width, grid.Height];
             shardBadges = new UnityEngine.UI.Image[grid.Width, grid.Height];
+            cellColors = new Color[grid.Width, grid.Height];
+            cellVariants = new int[grid.Width, grid.Height];
 
             float stepX = 1f / grid.Width;
             float stepY = 1f / grid.Height;
@@ -200,6 +288,7 @@ namespace YokaiBlast.UI
             {
                 for (int x = 0; x < grid.Width; x++)
                 {
+                    cellVariants[x, y] = -1;
                     GameObject cellGo = new GameObject($"Cell_{x}_{y}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
                     RectTransform cellRect = cellGo.GetComponent<RectTransform>();
                     cellRect.SetParent(container, false);
@@ -209,7 +298,7 @@ namespace YokaiBlast.UI
                     cellRect.offsetMax = new Vector2(-cellSpacing * 0.5f, -cellSpacing * 0.5f);
 
                     UnityEngine.UI.Image tileImage = cellGo.GetComponent<UnityEngine.UI.Image>();
-                    tileImage.color = emptyCellColor;
+                    tileImage.color = EmptyCellDisplayColor;
                     tileImage.raycastTarget = false;
                     cellImages[x, y] = tileImage;
 
@@ -229,6 +318,74 @@ namespace YokaiBlast.UI
                     shardBadges[x, y] = badgeImage;
                 }
             }
+        }
+
+        private void ApplyBoardVisual(bool clearWhenNull = false)
+        {
+            if (boardImage == null) boardImage = GetComponent<UnityEngine.UI.Image>();
+            if (boardImage == null) return;
+
+            if (boardSprite != null)
+            {
+                if (boardImage.sprite != boardSprite) boardImage.sprite = boardSprite;
+                if (boardImage.color != Color.white) boardImage.color = Color.white;
+                if (boardImage.type != UnityEngine.UI.Image.Type.Simple) boardImage.type = UnityEngine.UI.Image.Type.Simple;
+            }
+            else if (clearWhenNull)
+            {
+                boardImage.sprite = null;
+            }
+        }
+
+        private Sprite[] ResolveBlockTiles()
+        {
+            if (blockTileSheet == null || blockTileSheet.texture == null) return null;
+
+            int count = Mathf.Max(1, blockTileVariants);
+            if (slicedTiles != null && slicedSource == blockTileSheet && slicedCount == count) return slicedTiles;
+
+            ClearSlicedTiles();
+            slicedSource = blockTileSheet;
+            slicedCount = count;
+
+            if (count == 1)
+            {
+                slicedTiles = new[] { blockTileSheet };
+                return slicedTiles;
+            }
+
+            Rect rect = blockTileSheet.rect;
+            if (rect.width < count) return null;
+
+            float cellW = rect.width / count;
+            slicedTiles = new Sprite[count];
+            for (int i = 0; i < count; i++)
+            {
+                float x0 = Mathf.Round(rect.x + (i * cellW));
+                float x1 = i == count - 1 ? rect.xMax : Mathf.Round(rect.x + ((i + 1) * cellW));
+                slicedTiles[i] = Sprite.Create(
+                    blockTileSheet.texture,
+                    Rect.MinMaxRect(x0, rect.y, x1, rect.yMax),
+                    new Vector2(0.5f, 0.5f),
+                    blockTileSheet.pixelsPerUnit);
+            }
+
+            return slicedTiles;
+        }
+
+        private void ClearSlicedTiles()
+        {
+            if (slicedTiles != null)
+            {
+                for (int i = 0; i < slicedTiles.Length; i++)
+                {
+                    if (slicedTiles[i] != null && slicedTiles[i] != slicedSource) Destroy(slicedTiles[i]);
+                }
+            }
+
+            slicedTiles = null;
+            slicedSource = null;
+            slicedCount = 0;
         }
     }
 }
