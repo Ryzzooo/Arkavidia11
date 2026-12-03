@@ -87,6 +87,8 @@ namespace YokaiBlast.UI
         public event Action<bool> OnMuteChanged;
         public event Action OnButtonClicked;
 
+        private static readonly Color SelectedTabColor = new Color(0.08f, 0.09f, 0.12f, 0.9f);
+        private static readonly Color UnselectedTabColor = new Color(0f, 0f, 0f, 0f);
         public void ConfigureChapterMap(UnityEngine.UI.Button[] buttons, TMP_Text[] labels)
         {
             chapterButtons = buttons;
@@ -245,12 +247,11 @@ namespace YokaiBlast.UI
             }
         }
 
-        private static void SetTabHighlight(UnityEngine.UI.Button tabButton, bool isActive)
+        private static void SetTabHighlight(UnityEngine.UI.Button tabButton, bool isSelected)
         {
             if (tabButton == null || tabButton.targetGraphic == null) return;
-            tabButton.targetGraphic.color = isActive
-                ? new Color(0.85f, 0.29f, 0.24f, 1f)
-                : new Color(0.15f, 0.18f, 0.27f, 0.98f);
+
+            tabButton.targetGraphic.color = isSelected ? SelectedTabColor : UnselectedTabColor;
         }
 
         private void SetupSettingsControls(float bgmVolume, float sfxVolume, bool isMuted)
