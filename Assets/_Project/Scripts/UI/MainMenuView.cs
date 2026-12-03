@@ -213,36 +213,15 @@ namespace YokaiBlast.UI
                 StageId stageId = (StageId)i;
                 bool unlocked = progression.IsStageUnlocked(stageId);
                 bool isCurrent = stageId == currentFrontier;
-                bool isBoss = stageId == StageId.Chapter3 || stageId == StageId.Chapter6;
-                bool isSea = stageId >= StageId.Chapter4;
 
                 if (chapterButtons[i] != null)
                 {
                     chapterButtons[i].interactable = unlocked;
-                    if (chapterButtons[i].targetGraphic != null)
-                    {
-                        if (!unlocked)
-                        {
-                            chapterButtons[i].targetGraphic.color = new Color(0.18f, 0.20f, 0.28f, 0.9f);
-                        }
-                        else if (isBoss)
-                        {
-                            chapterButtons[i].targetGraphic.color = new Color(0.76f, 0.24f, 0.28f, 1f);
-                        }
-                        else
-                        {
-                            chapterButtons[i].targetGraphic.color = isSea
-                                ? new Color(0.18f, 0.52f, 0.74f, 1f)
-                                : new Color(0.20f, 0.64f, 0.38f, 1f);
-                        }
-                    }
                 }
 
                 if (chapterLabels != null && i < chapterLabels.Length && chapterLabels[i] != null)
                 {
-                    string baseTitle = i < ChapterTitles.Length ? ChapterTitles[i] : $"CHAP {i + 1}";
-                    string suffix = !unlocked ? "\n[LOCKED]" : (isCurrent ? "\n[CURRENT]" : "\n[CLEAR]");
-                    chapterLabels[i].text = baseTitle + suffix;
+                    chapterLabels[i].text = unlocked ? $"{i + 1}" : "?";
                 }
             }
         }
