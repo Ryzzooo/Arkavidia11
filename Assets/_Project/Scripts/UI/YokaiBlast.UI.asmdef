@@ -8,6 +8,7 @@
         "YokaiBlast.Progression",
         "Unity.TextMeshPro",
         "Unity.InputSystem",
+        "PrimeTween.Runtime",
         "YokaiBlast.Animator"
     ],
     "includePlatforms": [],

@@ -1,5 +1,5 @@
 using System;
-using System.Collections;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,33 +9,35 @@ namespace YokaiBlast.UI
 {
     public sealed class LoadingScreenView : MonoBehaviour
     {
-        [Header("Text & Font")]
+        [Header("Text")]
         [SerializeField] private TMP_Text titleLabel;
         [SerializeField] private TMP_Text statusLabel;
-        [SerializeField] private Font customFont;
         [SerializeField] private string promptText = "PRESS ANY TO START";
-        [SerializeField] private float simulatedLoadDuration = 0.45f;
+        [SerializeField] private Color32 textOutlineColor = new Color32(38, 18, 17, 255);
+        [SerializeField] private float textOutlineWidth = 0.20f;
 
-        [Header("Animated Start Screen Art")]
+        [Header("Start Screen Layers")]
+        [SerializeField] private UIMouseParallax mouseParallax;
+        [SerializeField] private RectTransform backgroundRect;
+        [SerializeField] private RectTransform cloudsBackRect;
+        [SerializeField] private RectTransform cloudsFrontRect;
         [SerializeField] private RectTransform tanukiRect;
         [SerializeField] private RectTransform leftBlocksRect;
         [SerializeField] private RectTransform rightBlocksRect;
-        [SerializeField] private float tanukiFloatAmplitude = 18f;
-        [SerializeField] private float blockFloatAmplitude = 16f;
-        [SerializeField] private float floatSpeed = 2.0f;
 
         [Header("Optional Legacy Hooks")]
         [SerializeField] private UnityEngine.UI.Image progressFill;
         [SerializeField] private UnityEngine.UI.Button clickToStartButton;
 
         private bool isReady;
-        private bool restCaptured;
-        private Vector2 tanukiRestPos;
-        private Vector2 leftBlocksRestPos;
-        private Vector2 rightBlocksRestPos;
+        private bool scalesCaptured;
+        private Vector3 backgroundRestScale = Vector3.one;
+        private Vector3 cloudsBackRestScale = Vector3.one;
+        private Vector3 cloudsFrontRestScale = Vector3.one;
         private Vector3 titleRestScale = Vector3.one;
-        private Vector3 statusRestScale = Vector3.one;
-        private TMP_FontAsset runtimeFontAsset;
+        private Material outlineMaterial;
+        private Sequence introSequence;
+        private Sequence promptSequence;
         private IDisposable anyPressSubscription;
 
         public event Action OnStartClicked;
@@ -49,26 +51,28 @@ namespace YokaiBlast.UI
 
         private void Awake()
         {
-            CaptureRestTransforms();
-            ApplyCustomFont();
+            CaptureRestScales();
+            mouseParallax?.CaptureRestState();
         }
 
         private void OnDisable()
         {
+            StopAnimations();
             UnsubscribeAnyPress();
-            StopAllCoroutines();
         }
 
         private void OnDestroy()
         {
+            StopAnimations();
             UnsubscribeAnyPress();
-            if (runtimeFontAsset != null) Destroy(runtimeFontAsset);
+            if (outlineMaterial != null) Destroy(outlineMaterial);
         }
 
         public void BeginLoading()
         {
-            CaptureRestTransforms();
-            ApplyCustomFont();
+            CaptureRestScales();
+            ApplyTextOutline();
+            StopAnimations();
             UnsubscribeAnyPress();
             isReady = false;
 
@@ -79,88 +83,116 @@ namespace YokaiBlast.UI
                 clickToStartButton.interactable = false;
             }
 
-            StopAllCoroutines();
-            if (isActiveAndEnabled && simulatedLoadDuration > 0f)
-            {
-                StartCoroutine(LoadRoutine());
-            }
-            else
+            if (progressFill != null) progressFill.fillAmount = 1f;
+            if (statusLabel != null) statusLabel.text = promptText;
+
+            if (!isActiveAndEnabled)
             {
                 MarkReady();
+                return;
             }
+
+            PlayIntroChoreography();
         }
 
-        private void Update()
+        private void PlayIntroChoreography()
         {
-            float t = Time.unscaledTime;
+            // Pause parallax while PrimeTween drives the opening entrance to exact rest positions.
+            mouseParallax?.SetParallaxActive(false);
 
-            if (tanukiRect != null)
+            introSequence = Sequence.Create(useUnscaledTime: true);
+
+            if (backgroundRect != null)
             {
-                float wave = Mathf.Sin(t * floatSpeed);
-                float breathe = Mathf.Sin(t * floatSpeed * 1.1f);
-                tanukiRect.anchoredPosition = tanukiRestPos + new Vector2(0f, wave * tanukiFloatAmplitude);
-                tanukiRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * floatSpeed * 0.72f) * 3.2f);
-                tanukiRect.localScale = new Vector3(1f + (breathe * 0.025f), 1f - (breathe * 0.02f), 1f);
+                Vector3 startScale = backgroundRestScale * 1.05f;
+                backgroundRect.localScale = startScale;
+                introSequence.Insert(0f, Tween.Scale(backgroundRect, startScale, backgroundRestScale, 0.95f, Ease.OutCubic));
             }
 
-            if (leftBlocksRect != null)
-            {
-                leftBlocksRect.anchoredPosition = leftBlocksRestPos + new Vector2(0f, Mathf.Sin((t * floatSpeed * 0.85f) + 0.9f) * blockFloatAmplitude);
-                leftBlocksRect.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 1.15f) * 4.2f);
-            }
-
-            if (rightBlocksRect != null)
-            {
-                rightBlocksRect.anchoredPosition = rightBlocksRestPos + new Vector2(0f, Mathf.Sin((t * floatSpeed * 0.95f) + 2.7f) * (blockFloatAmplitude * 1.1f));
-                rightBlocksRect.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Sin((t * 1.25f) + 0.5f) * 4.2f);
-            }
+            AddCurtainLayer(cloudsBackRect, cloudsBackRestScale, 1.09f, 0f, 0.85f);
+            AddCurtainLayer(cloudsFrontRect, cloudsFrontRestScale, 1.10f, 0.06f, 0.88f);
+            AddSlideLayer(tanukiRect, new Vector2(0f, -64f), 0.10f, 0.72f);
+            AddSlideLayer(leftBlocksRect, new Vector2(-54f, 0f), 0.16f, 0.68f);
+            AddSlideLayer(rightBlocksRect, new Vector2(54f, 0f), 0.16f, 0.68f);
 
             if (titleLabel != null)
             {
-                float pulse = 1f + (Mathf.Sin(t * 1.8f) * 0.025f);
-                titleLabel.rectTransform.localScale = titleRestScale * pulse;
-                titleLabel.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 1.1f) * 1.2f);
+                RectTransform titleRect = titleLabel.rectTransform;
+                Vector2 restPos = GetRestPos(titleRect);
+                Vector2 startPos = restPos + new Vector2(0f, 28f);
+                Vector3 startScale = titleRestScale * 1.07f;
+
+                titleRect.anchoredPosition = startPos;
+                titleRect.localScale = startScale;
+                SetAlpha(titleLabel, 0f);
+
+                introSequence.Insert(0.22f, Tween.UIAnchoredPosition(titleRect, startPos, restPos, 0.50f, Ease.OutCubic));
+                introSequence.Insert(0.22f, Tween.Scale(titleRect, startScale, titleRestScale, 0.50f, Ease.OutCubic));
+                introSequence.Insert(0.22f, Tween.Alpha(titleLabel, 0f, 1f, 0.36f, Ease.OutCubic));
             }
 
-            if (isReady && statusLabel != null)
+            if (statusLabel != null)
             {
-                float blink = Mathf.Sin(t * 3.4f);
-                statusLabel.alpha = 0.72f + (0.28f * blink);
-                statusLabel.rectTransform.localScale = statusRestScale * (1f + (0.03f * blink));
+                SetAlpha(statusLabel, 0f);
+                introSequence.Insert(0.58f, Tween.Alpha(statusLabel, 0f, 1f, 0.36f, Ease.OutCubic));
+            }
+
+            introSequence.ChainCallback(this, self => self.MarkReady());
+        }
+
+        private void AddCurtainLayer(RectTransform rect, Vector3 restScale, float scaleMultiplier, float atTime, float duration)
+        {
+            if (rect == null) return;
+            Vector3 startScale = restScale * scaleMultiplier;
+            rect.anchoredPosition = GetRestPos(rect);
+            rect.localScale = startScale;
+            introSequence.Insert(atTime, Tween.Scale(rect, startScale, restScale, duration, Ease.OutCubic));
+
+            UnityEngine.UI.Graphic graphic = rect.GetComponent<UnityEngine.UI.Graphic>();
+            if (graphic != null)
+            {
+                SetAlpha(graphic, 0f);
+                introSequence.Insert(atTime, Tween.Alpha(graphic, 0f, 1f, duration * 0.65f, Ease.OutCubic));
             }
         }
 
-        private IEnumerator LoadRoutine()
+        private void AddSlideLayer(RectTransform rect, Vector2 startOffset, float atTime, float duration)
         {
-            float elapsed = 0f;
-            float duration = Mathf.Max(0.1f, simulatedLoadDuration);
+            if (rect == null) return;
+            Vector2 restPos = GetRestPos(rect);
+            Vector2 startPos = restPos + startOffset;
+            rect.anchoredPosition = startPos;
+            introSequence.Insert(atTime, Tween.UIAnchoredPosition(rect, startPos, restPos, duration, Ease.OutCubic));
 
-            if (statusLabel != null) statusLabel.alpha = 0.85f;
-            while (elapsed < duration)
+            UnityEngine.UI.Graphic graphic = rect.GetComponent<UnityEngine.UI.Graphic>();
+            if (graphic != null)
             {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                if (progressFill != null) progressFill.fillAmount = t;
-                if (statusLabel != null) statusLabel.text = $"LOADING... {Mathf.RoundToInt(t * 100f)}%";
-                yield return null;
+                SetAlpha(graphic, 0f);
+                introSequence.Insert(atTime, Tween.Alpha(graphic, 0f, 1f, duration * 0.6f, Ease.OutCubic));
             }
-
-            MarkReady();
         }
 
         private void MarkReady()
         {
             isReady = true;
-            if (progressFill != null) progressFill.fillAmount = 1f;
-            if (statusLabel != null)
-            {
-                statusLabel.text = promptText;
-                statusLabel.alpha = 1f;
-            }
+            mouseParallax?.SetParallaxActive(true);
 
             if (clickToStartButton != null && clickToStartButton.enabled)
             {
                 clickToStartButton.interactable = true;
+            }
+
+            if (statusLabel != null)
+            {
+                statusLabel.text = promptText;
+                SetAlpha(statusLabel, 1f);
+
+                // Calm Japanese-arcade hold-and-fade (no rubbery scale pulsing).
+                promptSequence = Sequence.Create(cycles: -1, cycleMode: CycleMode.Restart, useUnscaledTime: true)
+                    .ChainDelay(1.35f)
+                    .Chain(Tween.Alpha(statusLabel, 1f, 0.26f, 0.50f, Ease.InOutSine))
+                    .ChainDelay(0.15f)
+                    .Chain(Tween.Alpha(statusLabel, 0.26f, 1f, 0.50f, Ease.InOutSine));
             }
 
             UnsubscribeAnyPress();
@@ -171,8 +203,16 @@ namespace YokaiBlast.UI
         {
             if (!isReady) return;
             isReady = false;
+            StopAnimations();
             UnsubscribeAnyPress();
+            if (statusLabel != null) SetAlpha(statusLabel, 1f);
             OnStartClicked?.Invoke();
+        }
+
+        private void StopAnimations()
+        {
+            if (introSequence.isAlive) introSequence.Stop();
+            if (promptSequence.isAlive) promptSequence.Stop();
         }
 
         private void UnsubscribeAnyPress()
@@ -181,43 +221,48 @@ namespace YokaiBlast.UI
             anyPressSubscription = null;
         }
 
-        private void CaptureRestTransforms()
+        private void CaptureRestScales()
         {
-            if (restCaptured) return;
-            restCaptured = true;
+            if (scalesCaptured) return;
+            scalesCaptured = true;
 
-            if (tanukiRect != null) tanukiRestPos = tanukiRect.anchoredPosition;
-            if (leftBlocksRect != null) leftBlocksRestPos = leftBlocksRect.anchoredPosition;
-            if (rightBlocksRect != null) rightBlocksRestPos = rightBlocksRect.anchoredPosition;
+            if (backgroundRect != null) backgroundRestScale = backgroundRect.localScale;
+            if (cloudsBackRect != null) cloudsBackRestScale = cloudsBackRect.localScale;
+            if (cloudsFrontRect != null) cloudsFrontRestScale = cloudsFrontRect.localScale;
             if (titleLabel != null) titleRestScale = titleLabel.rectTransform.localScale;
-            if (statusLabel != null) statusRestScale = statusLabel.rectTransform.localScale;
         }
 
-        private void ApplyCustomFont()
+        private Vector2 GetRestPos(RectTransform rect)
         {
-            if (customFont == null || runtimeFontAsset != null) return;
+            return mouseParallax != null ? mouseParallax.GetRestPosition(rect) : rect.anchoredPosition;
+        }
 
-            runtimeFontAsset = TMP_FontAsset.CreateFontAsset(customFont);
-            if (runtimeFontAsset == null) return;
+        private void ApplyTextOutline()
+        {
+            if (outlineMaterial != null || titleLabel == null || titleLabel.fontSharedMaterial == null) return;
 
-            // Configure outline directly on the runtime font material to avoid Awake-order NREs and leaked material clones.
-            if (runtimeFontAsset.material != null)
+            // Clone one shared material so Kaph-Regular SDF stays clean for other screens.
+            ShaderUtilities.GetShaderPropertyIDs();
+            outlineMaterial = new Material(titleLabel.fontSharedMaterial);
+            outlineMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, textOutlineColor);
+            outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, textOutlineWidth);
+
+            titleLabel.fontStyle = FontStyles.Normal;
+            titleLabel.fontSharedMaterial = outlineMaterial;
+
+            if (statusLabel != null && statusLabel.font == titleLabel.font)
             {
-                ShaderUtilities.GetShaderPropertyIDs();
-                runtimeFontAsset.material.EnableKeyword(ShaderUtilities.Keyword_Outline);
-                runtimeFontAsset.material.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(38, 18, 17, 255));
-                runtimeFontAsset.material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.20f);
+                statusLabel.fontStyle = FontStyles.Normal;
+                statusLabel.fontSharedMaterial = outlineMaterial;
             }
-
-            ApplyFont(titleLabel);
-            ApplyFont(statusLabel);
         }
 
-        private void ApplyFont(TMP_Text label)
+        private static void SetAlpha(UnityEngine.UI.Graphic graphic, float alpha)
         {
-            if (label == null || runtimeFontAsset == null) return;
-            label.fontStyle = FontStyles.Normal;
-            label.font = runtimeFontAsset;
+            Color color = graphic.color;
+            color.a = alpha;
+            graphic.color = color;
         }
     }
 }
