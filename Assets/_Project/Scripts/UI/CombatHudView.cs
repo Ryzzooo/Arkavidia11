@@ -389,34 +389,39 @@ namespace YokaiBlast.UI
         {
             if (tanukiRect == null || arenaRect == null || session == null) return;
 
-            if (activeParallax != null && activeParallax.gameObject.activeSelf)
-            {
-                activeParallax.SetScrolling(session.IsInWaveTransition);
-            }
-
             if (!session.IsInWaveTransition)
             {
                 if (wasInWaveTransition) ResetTanukiPose();
                 return;
             }
 
-            if (!wasInWaveTransition && tanukiAnimator != null)
-                tanukiAnimator.SetBaseState(SpriteAnimState.Walk);
-            wasInWaveTransition = true;
-
             float progress = session.WaveTransitionProgress;
-            float centerX = arenaRect.rect.width * 0.5f;
-            float travelT = progress <= 0.5f
-                ? Mathf.SmoothStep(0f, 1f, progress * 2f)
-                : Mathf.SmoothStep(1f, 0f, (progress - 0.5f) * 2f);
+            // Ease-in -> cruise -> ease-out so world scroll reaches 0 right as Tanuki settles back to Idle.
+            float scrollFactor = progress < 0.18f
+                ? Mathf.SmoothStep(0f, 1f, progress / 0.18f)
+                : (progress <= 0.76f ? 1f : Mathf.SmoothStep(1f, 0f, Mathf.Clamp01((progress - 0.76f) / 0.19f)));
 
-            float x = Mathf.Lerp(tanukiHomeAnchoredPos.x, centerX, travelT);
-            tanukiRect.anchoredPosition = new Vector2(x, tanukiHomeAnchoredPos.y);
+            if (activeParallax != null && activeParallax.gameObject.activeSelf)
+            {
+                activeParallax.SetScrollFactor(scrollFactor);
+            }
+
+            float leadT = progress < 0.22f
+                ? Mathf.SmoothStep(0f, 1f, progress / 0.22f)
+                : Mathf.SmoothStep(1f, 0f, Mathf.Clamp01((progress - 0.22f) / 0.72f));
+            tanukiRect.anchoredPosition = new Vector2(tanukiHomeAnchoredPos.x + (leadT * 44f), tanukiHomeAnchoredPos.y);
+
+            if (tanukiAnimator != null)
+            {
+                tanukiAnimator.SetBaseState(progress < 0.94f ? SpriteAnimState.Walk : SpriteAnimState.Idle);
+            }
+            wasInWaveTransition = true;
         }
 
         private void ResetTanukiPose()
         {
             wasInWaveTransition = false;
+            if (activeParallax != null) activeParallax.SetScrolling(false);
             if (tanukiAnimator != null) tanukiAnimator.SetBaseState(SpriteAnimState.Idle);
             if (tanukiRect == null || !hasTanukiHomePos) return;
 
