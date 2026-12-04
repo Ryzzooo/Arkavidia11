@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20f74062125f38a448ad3aa973c788d0, type: 3}
   m_Name: AudioLibrary
   m_EditorClassIdentifier: YokaiBlast.Audio::YokaiBlast.Audio.AudioLibrarySO
-  menuBgm: {fileID: 0}
-  forestBgm: {fileID: 0}
-  seaBgm: {fileID: 0}
+  menuBgm: {fileID: 8300000, guid: 2bfc5f89e57cea944971d69a797ae8bc, type: 3}
+  forestBgm: {fileID: 8300000, guid: 20e7fc6be71ec974f892ff9c63695fe8, type: 3}
+  seaBgm: {fileID: 8300000, guid: 20e7fc6be71ec974f892ff9c63695fe8, type: 3}
   buttonClick: {fileID: 0}
   blockPick: {fileID: 0}
   blockPlace: {fileID: 0}

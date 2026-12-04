@@ -112,6 +112,7 @@ namespace YokaiBlast.GameFlow
         {
             CleanupActiveRun();
             SetState(GameState.Loading);
+            audioManager?.PlayMenuBgm();
             if (loadingView != null)
             {
                 loadingView.BeginLoading();
