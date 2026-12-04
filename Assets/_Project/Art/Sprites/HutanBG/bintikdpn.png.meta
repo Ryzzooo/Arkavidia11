@@ -1,0 +1,936 @@
+fileFormatVersion: 2
+guid: f4b3f0a97c57d04439c75d0599904219
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 166803398830445693
+    second: bintikdpn_0
+  - first:
+      213: -401298920323008108
+    second: bintikdpn_1
+  - first:
+      213: -4750742631666283875
+    second: bintikdpn_2
+  - first:
+      213: -3049276803607319809
+    second: bintikdpn_3
+  - first:
+      213: -1017890079043491631
+    second: bintikdpn_4
+  - first:
+      213: 2482208904689993547
+    second: bintikdpn_5
+  - first:
+      213: -2191526257090360900
+    second: bintikdpn_6
+  - first:
+      213: 4113600079562684975
+    second: bintikdpn_7
+  - first:
+      213: -7970224503238452991
+    second: bintikdpn_8
+  - first:
+      213: -2897470101575189979
+    second: bintikdpn_9
+  - first:
+      213: -2502387120121514427
+    second: bintikdpn_10
+  - first:
+      213: 3076042976094429537
+    second: bintikdpn_11
+  - first:
+      213: -6754640458370981988
+    second: bintikdpn_12
+  - first:
+      213: 8450090723228779575
+    second: bintikdpn_13
+  - first:
+      213: 2195077974931996995
+    second: bintikdpn_14
+  - first:
+      213: -4999029831420837386
+    second: bintikdpn_15
+  - first:
+      213: 2855101168544020323
+    second: bintikdpn_16
+  - first:
+      213: -1980931080060429921
+    second: bintikdpn_17
+  - first:
+      213: 1331227171932023865
+    second: bintikdpn_18
+  - first:
+      213: 304262663081211143
+    second: bintikdpn_19
+  - first:
+      213: 5105056398209966538
+    second: bintikdpn_20
+  - first:
+      213: 7649775334182094944
+    second: bintikdpn_21
+  - first:
+      213: 6174298384070382708
+    second: bintikdpn_22
+  - first:
+      213: -3722041746064041197
+    second: bintikdpn_23
+  - first:
+      213: 8978004711015661212
+    second: bintikdpn_24
+  - first:
+      213: -410556906408443789
+    second: bintikdpn_25
+  - first:
+      213: 6850231216826703114
+    second: bintikdpn_26
+  - first:
+      213: -2241816737661686725
+    second: bintikdpn_27
+  - first:
+      213: 4243827374751399918
+    second: bintikdpn_28
+  - first:
+      213: 1492583076858696142
+    second: bintikdpn_29
+  - first:
+      213: 3196049878508111517
+    second: bintikdpn_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bintikdpn_0
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 981
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d74dd96beca905200800000000000000
+      internalID: 166803398830445693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_1
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 955
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 499366512cc4e6af0800000000000000
+      internalID: -401298920323008108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_2
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 898
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9a0a3c3fb8f11eb0800000000000000
+      internalID: -4750742631666283875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_3
+      rect:
+        serializedVersion: 2
+        x: 1268
+        y: 883
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffaa52327eacea5d0800000000000000
+      internalID: -3049276803607319809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_4
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 842
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d8e73abd5abfd1f0800000000000000
+      internalID: -1017890079043491631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_5
+      rect:
+        serializedVersion: 2
+        x: 521
+        y: 823
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b47cb56f8d3927220800000000000000
+      internalID: 2482208904689993547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_6
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 829
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb9003afa722691e0800000000000000
+      internalID: -2191526257090360900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_7
+      rect:
+        serializedVersion: 2
+        x: 1781
+        y: 834
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2a3a524a71761930800000000000000
+      internalID: 4113600079562684975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_8
+      rect:
+        serializedVersion: 2
+        x: 2157
+        y: 817
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1099b58da03146190800000000000000
+      internalID: -7970224503238452991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_9
+      rect:
+        serializedVersion: 2
+        x: 2443
+        y: 809
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52abb484b4e1ac7d0800000000000000
+      internalID: -2897470101575189979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_10
+      rect:
+        serializedVersion: 2
+        x: 1809
+        y: 742
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 546f4a62c2cb54dd0800000000000000
+      internalID: -2502387120121514427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_11
+      rect:
+        serializedVersion: 2
+        x: 1027
+        y: 532
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 161a1f70acc40ba20800000000000000
+      internalID: 3076042976094429537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_12
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 508
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9fd05d6a42b242a0800000000000000
+      internalID: -6754640458370981988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_13
+      rect:
+        serializedVersion: 2
+        x: 2441
+        y: 470
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73400e50eb0c44570800000000000000
+      internalID: 8450090723228779575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_14
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 381
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3410b16c9cb767e10800000000000000
+      internalID: 2195077974931996995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_15
+      rect:
+        serializedVersion: 2
+        x: 1982
+        y: 361
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f18494bad0ef9ab0800000000000000
+      internalID: -4999029831420837386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_16
+      rect:
+        serializedVersion: 2
+        x: 1001
+        y: 309
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3677ed4c26b5f9720800000000000000
+      internalID: 2855101168544020323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_17
+      rect:
+        serializedVersion: 2
+        x: 2458
+        y: 291
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9997789da15284e0800000000000000
+      internalID: -1980931080060429921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_18
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 279
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93c2b5a4f08797210800000000000000
+      internalID: 1331227171932023865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_19
+      rect:
+        serializedVersion: 2
+        x: 1501
+        y: 276
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 705be5fa745f83400800000000000000
+      internalID: 304262663081211143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_20
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 227
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac1e3a51fbdc8d640800000000000000
+      internalID: 5105056398209966538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_21
+      rect:
+        serializedVersion: 2
+        x: 1865
+        y: 234
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 068087dd226792a60800000000000000
+      internalID: 7649775334182094944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_22
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 156
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47498cfdaa38fa550800000000000000
+      internalID: 6174298384070382708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_23
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 148
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b9dae80c6a85cc0800000000000000
+      internalID: -3722041746064041197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_24
+      rect:
+        serializedVersion: 2
+        x: 1115
+        y: 167
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9e3fd797b7489c70800000000000000
+      internalID: 8978004711015661212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_25
+      rect:
+        serializedVersion: 2
+        x: 2343
+        y: 126
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37001793ba86d4af0800000000000000
+      internalID: -410556906408443789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_26
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 99
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0d5f346ff8e01f50800000000000000
+      internalID: 6850231216826703114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_27
+      rect:
+        serializedVersion: 2
+        x: 1995
+        y: 86
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3c66240e8773e0e0800000000000000
+      internalID: -2241816737661686725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_28
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 75
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eefb228338a15ea30800000000000000
+      internalID: 4243827374751399918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_29
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 32
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec11ced7668b6b410800000000000000
+      internalID: 1492583076858696142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikdpn_30
+      rect:
+        serializedVersion: 2
+        x: 1553
+        y: 18
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9608ec5e66aa5c20800000000000000
+      internalID: 3196049878508111517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bintikdpn_0: 166803398830445693
+      bintikdpn_1: -401298920323008108
+      bintikdpn_10: -2502387120121514427
+      bintikdpn_11: 3076042976094429537
+      bintikdpn_12: -6754640458370981988
+      bintikdpn_13: 8450090723228779575
+      bintikdpn_14: 2195077974931996995
+      bintikdpn_15: -4999029831420837386
+      bintikdpn_16: 2855101168544020323
+      bintikdpn_17: -1980931080060429921
+      bintikdpn_18: 1331227171932023865
+      bintikdpn_19: 304262663081211143
+      bintikdpn_2: -4750742631666283875
+      bintikdpn_20: 5105056398209966538
+      bintikdpn_21: 7649775334182094944
+      bintikdpn_22: 6174298384070382708
+      bintikdpn_23: -3722041746064041197
+      bintikdpn_24: 8978004711015661212
+      bintikdpn_25: -410556906408443789
+      bintikdpn_26: 6850231216826703114
+      bintikdpn_27: -2241816737661686725
+      bintikdpn_28: 4243827374751399918
+      bintikdpn_29: 1492583076858696142
+      bintikdpn_3: -3049276803607319809
+      bintikdpn_30: 3196049878508111517
+      bintikdpn_4: -1017890079043491631
+      bintikdpn_5: 2482208904689993547
+      bintikdpn_6: -2191526257090360900
+      bintikdpn_7: 4113600079562684975
+      bintikdpn_8: -7970224503238452991
+      bintikdpn_9: -2897470101575189979
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

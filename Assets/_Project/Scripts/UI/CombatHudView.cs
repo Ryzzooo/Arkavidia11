@@ -20,6 +20,8 @@ namespace YokaiBlast.UI
 
         [Header("Combat Arena (Top)")]
         [SerializeField] private RectTransform arenaRect;
+        [SerializeField] private GameObject defaultArenaGround;
+        [SerializeField] private UIScrollingParallax forestParallax;
         [SerializeField] private TMP_Text waveStatusLabel;
         [SerializeField] private RectTransform tanukiRect;
         [SerializeField] private UnityEngine.UI.Image tanukiImage;
@@ -113,6 +115,7 @@ namespace YokaiBlast.UI
             session = combatSession;
             juiceConfig = config;
             spawnX = Mathf.Max(1f, arenaSpawnX);
+            ApplyStageBackground();
             if (tanukiImage != null) tanukiBaseColor = tanukiImage.color;
             if (tanukiRect != null)
             {
@@ -193,6 +196,7 @@ namespace YokaiBlast.UI
                 session = null;
             }
 
+            if (forestParallax != null) forestParallax.SetScrolling(false);
             ResetTanukiPose();
             ClearEnemyVisuals();
         }
@@ -318,6 +322,11 @@ namespace YokaiBlast.UI
         {
             if (tanukiRect == null || arenaRect == null || session == null) return;
 
+            if (forestParallax != null && forestParallax.gameObject.activeSelf)
+            {
+                forestParallax.SetScrolling(session.IsInWaveTransition);
+            }
+
             if (!session.IsInWaveTransition)
             {
                 if (wasInWaveTransition) ResetTanukiPose();
@@ -401,6 +410,7 @@ namespace YokaiBlast.UI
             GameObject go = new GameObject($"Enemy_{enemy.Stats.enemyId}_{enemy.RuntimeId}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
             RectTransform rect = go.GetComponent<RectTransform>();
             rect.SetParent(arenaRect, false);
+            if (tanukiRect != null) rect.SetSiblingIndex(tanukiRect.GetSiblingIndex());
             rect.sizeDelta = new Vector2(size, size);
             rect.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
 
@@ -575,6 +585,18 @@ namespace YokaiBlast.UI
         private void HandleSkillStarted(SkillType type)
         {
             if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
+        }
+
+        private void ApplyStageBackground()
+        {
+            bool useForest = session != null && session.Stage.StageId <= StageId.Chapter3;
+            if (forestParallax != null)
+            {
+                forestParallax.gameObject.SetActive(useForest);
+                if (useForest) forestParallax.ResetScroll();
+            }
+
+            if (defaultArenaGround != null) defaultArenaGround.SetActive(!useForest);
         }
 
         private static void WireButton(UnityEngine.UI.Button button, Action callback)

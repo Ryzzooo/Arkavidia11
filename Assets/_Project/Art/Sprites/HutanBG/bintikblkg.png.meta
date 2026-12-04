@@ -1,0 +1,1144 @@
+fileFormatVersion: 2
+guid: 6dc5d1f53cfe3354c9c401fbe90b79c2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7841074671620455695
+    second: bintikblkg_0
+  - first:
+      213: -1289763628793480176
+    second: bintikblkg_1
+  - first:
+      213: 1572086417999657854
+    second: bintikblkg_2
+  - first:
+      213: 9200041331883636425
+    second: bintikblkg_3
+  - first:
+      213: -2500860955514051775
+    second: bintikblkg_4
+  - first:
+      213: 8562369763603100151
+    second: bintikblkg_5
+  - first:
+      213: -3399207220843673639
+    second: bintikblkg_6
+  - first:
+      213: 130170682682438668
+    second: bintikblkg_7
+  - first:
+      213: 8722009643106676118
+    second: bintikblkg_8
+  - first:
+      213: 5832644718599555062
+    second: bintikblkg_9
+  - first:
+      213: 7570369622256837045
+    second: bintikblkg_10
+  - first:
+      213: -4524831450031878795
+    second: bintikblkg_11
+  - first:
+      213: -4632148534165579631
+    second: bintikblkg_12
+  - first:
+      213: 4492200635123859488
+    second: bintikblkg_13
+  - first:
+      213: 5865205208390968721
+    second: bintikblkg_14
+  - first:
+      213: -2456532953584633103
+    second: bintikblkg_15
+  - first:
+      213: -185302928480410630
+    second: bintikblkg_16
+  - first:
+      213: 3089685594168569099
+    second: bintikblkg_17
+  - first:
+      213: -7614313692669659578
+    second: bintikblkg_18
+  - first:
+      213: -6801360583453630515
+    second: bintikblkg_19
+  - first:
+      213: -8448378191649765600
+    second: bintikblkg_20
+  - first:
+      213: -8119978616123240513
+    second: bintikblkg_21
+  - first:
+      213: 3808613696096516825
+    second: bintikblkg_22
+  - first:
+      213: 3705855985257735154
+    second: bintikblkg_23
+  - first:
+      213: 8294019895652235793
+    second: bintikblkg_24
+  - first:
+      213: 5132233208242531643
+    second: bintikblkg_25
+  - first:
+      213: 381383191144512125
+    second: bintikblkg_26
+  - first:
+      213: -5741054993048588302
+    second: bintikblkg_27
+  - first:
+      213: 1113782567750514957
+    second: bintikblkg_28
+  - first:
+      213: -1697795824833240292
+    second: bintikblkg_29
+  - first:
+      213: 8167433580873179364
+    second: bintikblkg_30
+  - first:
+      213: 7734325060641485783
+    second: bintikblkg_31
+  - first:
+      213: -2912703538862600904
+    second: bintikblkg_32
+  - first:
+      213: -7271438908077692096
+    second: bintikblkg_33
+  - first:
+      213: -311013910518508689
+    second: bintikblkg_34
+  - first:
+      213: 3653855068966201739
+    second: bintikblkg_35
+  - first:
+      213: 2751281759996880503
+    second: bintikblkg_36
+  - first:
+      213: -9196410406489228751
+    second: bintikblkg_37
+  - first:
+      213: -8620756567464669614
+    second: bintikblkg_38
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bintikblkg_0
+      rect:
+        serializedVersion: 2
+        x: 1267
+        y: 876
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f200c44128ee2390800000000000000
+      internalID: -7841074671620455695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_1
+      rect:
+        serializedVersion: 2
+        x: 1362
+        y: 839
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01cbb8520d6d91ee0800000000000000
+      internalID: -1289763628793480176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_2
+      rect:
+        serializedVersion: 2
+        x: 1381
+        y: 818
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7bf515944c21d510800000000000000
+      internalID: 1572086417999657854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_3
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 782
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c6f5d1f8dc1daf70800000000000000
+      internalID: 9200041331883636425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_4
+      rect:
+        serializedVersion: 2
+        x: 1708
+        y: 794
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 143e0f906382b4dd0800000000000000
+      internalID: -2500860955514051775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_5
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 773
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f1bb134fe5a3d670800000000000000
+      internalID: 8562369763603100151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_6
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 758
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d78babda0793d0d0800000000000000
+      internalID: -3399207220843673639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_7
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 730
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04f475db857ec100800000000000000
+      internalID: 130170682682438668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_8
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 720
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69da7e82f8dca0970800000000000000
+      internalID: 8722009643106676118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_9
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 715
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f74f290877b1f050800000000000000
+      internalID: 5832644718599555062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_10
+      rect:
+        serializedVersion: 2
+        x: 2336
+        y: 712
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b1e609df0b5f0960800000000000000
+      internalID: 7570369622256837045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_11
+      rect:
+        serializedVersion: 2
+        x: 2462
+        y: 692
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57d855015c19431c0800000000000000
+      internalID: -4524831450031878795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_12
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 677
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 198d63a437d47bfb0800000000000000
+      internalID: -4632148534165579631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_13
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 662
+        width: 11
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 020875c4da0875e30800000000000000
+      internalID: 4492200635123859488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_14
+      rect:
+        serializedVersion: 2
+        x: 1947
+        y: 671
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1952ae4df05656150800000000000000
+      internalID: 5865205208390968721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_15
+      rect:
+        serializedVersion: 2
+        x: 131
+        y: 658
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fafb824b44a8edd0800000000000000
+      internalID: -2456532953584633103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_16
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 645
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af3e514e7fbad6df0800000000000000
+      internalID: -185302928480410630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_17
+      rect:
+        serializedVersion: 2
+        x: 1526
+        y: 647
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0d2f049da4c0ea20800000000000000
+      internalID: 3089685594168569099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_18
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 645
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6463804f906845690800000000000000
+      internalID: -7614313692669659578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_19
+      rect:
+        serializedVersion: 2
+        x: 2345
+        y: 643
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcf17e1a596bc91a0800000000000000
+      internalID: -6801360583453630515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_20
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 623
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0270f8ecbc451ca80800000000000000
+      internalID: -8448378191649765600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_21
+      rect:
+        serializedVersion: 2
+        x: 1749
+        y: 628
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbfc43a587a005f80800000000000000
+      internalID: -8119978616123240513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_22
+      rect:
+        serializedVersion: 2
+        x: 2181
+        y: 625
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9da358a4af9ead430800000000000000
+      internalID: 3808613696096516825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_23
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 594
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f3ea065268dd6330800000000000000
+      internalID: 3705855985257735154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_24
+      rect:
+        serializedVersion: 2
+        x: 257
+        y: 596
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11abf58c6274a1370800000000000000
+      internalID: 8294019895652235793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_25
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 581
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3d62c149ea593740800000000000000
+      internalID: 5132233208242531643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_26
+      rect:
+        serializedVersion: 2
+        x: 2003
+        y: 578
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7a397fddf1fa4500800000000000000
+      internalID: 381383191144512125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_27
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 562
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ff2b57b6eca350b0800000000000000
+      internalID: -5741054993048588302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_28
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 534
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d09bac32853f47f00800000000000000
+      internalID: 1113782567750514957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_29
+      rect:
+        serializedVersion: 2
+        x: 1370
+        y: 530
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c136caf41b73078e0800000000000000
+      internalID: -1697795824833240292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_30
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 508
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e0ea82a19d885170800000000000000
+      internalID: 8167433580873179364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_31
+      rect:
+        serializedVersion: 2
+        x: 1806
+        y: 510
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d3ffe81aa7d55b60800000000000000
+      internalID: 7734325060641485783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_32
+      rect:
+        serializedVersion: 2
+        x: 1919
+        y: 519
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83d4216409ff397d0800000000000000
+      internalID: -2912703538862600904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_33
+      rect:
+        serializedVersion: 2
+        x: 2024
+        y: 519
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04b231eb6d8a61b90800000000000000
+      internalID: -7271438908077692096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_34
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 493
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f63d6570f7e0fabf0800000000000000
+      internalID: -311013910518508689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_35
+      rect:
+        serializedVersion: 2
+        x: 2206
+        y: 502
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b89ad7683d915b230800000000000000
+      internalID: 3653855068966201739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_36
+      rect:
+        serializedVersion: 2
+        x: 2024
+        y: 470
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77620ad0f248e2620800000000000000
+      internalID: 2751281759996880503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_37
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 453
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13af080c579cf5080800000000000000
+      internalID: -9196410406489228751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bintikblkg_38
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 433
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25e072d939bec5880800000000000000
+      internalID: -8620756567464669614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bintikblkg_0: -7841074671620455695
+      bintikblkg_1: -1289763628793480176
+      bintikblkg_10: 7570369622256837045
+      bintikblkg_11: -4524831450031878795
+      bintikblkg_12: -4632148534165579631
+      bintikblkg_13: 4492200635123859488
+      bintikblkg_14: 5865205208390968721
+      bintikblkg_15: -2456532953584633103
+      bintikblkg_16: -185302928480410630
+      bintikblkg_17: 3089685594168569099
+      bintikblkg_18: -7614313692669659578
+      bintikblkg_19: -6801360583453630515
+      bintikblkg_2: 1572086417999657854
+      bintikblkg_20: -8448378191649765600
+      bintikblkg_21: -8119978616123240513
+      bintikblkg_22: 3808613696096516825
+      bintikblkg_23: 3705855985257735154
+      bintikblkg_24: 8294019895652235793
+      bintikblkg_25: 5132233208242531643
+      bintikblkg_26: 381383191144512125
+      bintikblkg_27: -5741054993048588302
+      bintikblkg_28: 1113782567750514957
+      bintikblkg_29: -1697795824833240292
+      bintikblkg_3: 9200041331883636425
+      bintikblkg_30: 8167433580873179364
+      bintikblkg_31: 7734325060641485783
+      bintikblkg_32: -2912703538862600904
+      bintikblkg_33: -7271438908077692096
+      bintikblkg_34: -311013910518508689
+      bintikblkg_35: 3653855068966201739
+      bintikblkg_36: 2751281759996880503
+      bintikblkg_37: -9196410406489228751
+      bintikblkg_38: -8620756567464669614
+      bintikblkg_4: -2500860955514051775
+      bintikblkg_5: 8562369763603100151
+      bintikblkg_6: -3399207220843673639
+      bintikblkg_7: 130170682682438668
+      bintikblkg_8: 8722009643106676118
+      bintikblkg_9: 5832644718599555062
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
