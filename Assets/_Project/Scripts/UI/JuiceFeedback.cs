@@ -83,7 +83,7 @@ namespace YokaiBlast.UI
             host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration)));
         }
 
-        public static void SpawnWindVolley(
+        public static void SpawnProjectileVolley(
             MonoBehaviour host,
             RectTransform parent,
             Vector2 startPos,
@@ -92,9 +92,16 @@ namespace YokaiBlast.UI
             int count = 6,
             float duration = 0.48f,
             float stagger = 0.035f,
-            float baseSize = 54f)
+            Vector2? spriteSize = null,
+            Color? tint = null,
+            float waveHeight = 28f,
+            float waveCycles = 2f)
         {
             if (host == null || !host.isActiveAndEnabled || parent == null || sprites == null || sprites.Length == 0) return;
+
+            Vector2 size = spriteSize ?? new Vector2(54f, 54f);
+            Color baseTint = tint ?? Color.white;
+            bool archOnly = waveCycles <= 1.1f;
 
             for (int i = 0; i < count; i++)
             {
@@ -102,11 +109,12 @@ namespace YokaiBlast.UI
                 if (sprite == null) continue;
 
                 float delay = i * stagger;
-                float waveAmp = (i % 2 == 0 ? 1f : -1f) * Random.Range(18f, 38f);
-                Vector2 spawnPos = startPos + new Vector2(Random.Range(-14f, 14f), Random.Range(-30f, 30f));
-                Vector2 hitOffset = new Vector2(Random.Range(-10f, 10f), Random.Range(-22f, 22f));
-                float size = baseSize * Random.Range(0.8f, 1.25f);
-                host.StartCoroutine(WindFeatherRoutine(parent, sprite, spawnPos, endPos + hitOffset, duration, delay, waveAmp, size));
+                float sign = archOnly ? 1f : (i % 2 == 0 ? 1f : -1f);
+                float waveAmp = sign * Random.Range(waveHeight * 0.65f, waveHeight * 1.35f);
+                Vector2 spawnPos = startPos + new Vector2(Random.Range(-10f, 10f), Random.Range(-22f, 22f));
+                Vector2 hitOffset = new Vector2(Random.Range(-10f, 10f), Random.Range(-20f, 20f));
+                Vector2 scaledSize = size * Random.Range(0.8f, 1.25f);
+                host.StartCoroutine(ProjectileRoutine(parent, sprite, spawnPos, endPos + hitOffset, duration, delay, waveAmp, waveCycles, scaledSize, baseTint));
             }
         }
 
@@ -234,7 +242,7 @@ namespace YokaiBlast.UI
             if (rect != null) Object.Destroy(rect.gameObject);
         }
 
-        private static IEnumerator WindFeatherRoutine(
+        private static IEnumerator ProjectileRoutine(
             RectTransform parent,
             Sprite sprite,
             Vector2 startPos,
@@ -242,7 +250,9 @@ namespace YokaiBlast.UI
             float duration,
             float delay,
             float waveAmp,
-            float size)
+            float waveCycles,
+            Vector2 size,
+            Color baseTint)
         {
             float wait = 0f;
             while (wait < delay && parent != null)
@@ -253,10 +263,10 @@ namespace YokaiBlast.UI
 
             if (parent == null) yield break;
 
-            UnityEngine.UI.Image img = CreateVfxImage(parent, "WindFeatherVfx", startPos, new Vector2(size, size), sprite);
+            UnityEngine.UI.Image img = CreateVfxImage(parent, "ProjectileVfx", startPos, size, sprite);
             RectTransform rect = img.rectTransform;
 
-            float baseAngle = Random.Range(-12f, 12f);
+            float baseAngle = Random.Range(-10f, 10f);
             float elapsed = 0f;
             float flight = Mathf.Max(0.05f, duration);
 
@@ -264,15 +274,15 @@ namespace YokaiBlast.UI
             {
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / flight);
-                // Accelerate along wind trajectory so impact feels sharp at the end.
+                // Accelerate along trajectory so impact feels sharp at the end.
                 float moveT = t * t * (1.5f - (0.5f * t));
                 Vector2 pos = Vector2.Lerp(startPos, endPos, moveT);
-                pos.y += Mathf.Sin(t * Mathf.PI * 2f) * waveAmp * (1f - t);
+                pos.y += Mathf.Sin(t * Mathf.PI * waveCycles) * waveAmp * (1f - (0.35f * t));
                 rect.anchoredPosition = pos;
-                rect.localRotation = Quaternion.Euler(0f, 0f, baseAngle + (Mathf.Sin(t * Mathf.PI * 3f) * 14f));
+                rect.localRotation = Quaternion.Euler(0f, 0f, baseAngle + (Mathf.Cos(t * Mathf.PI * waveCycles) * 14f));
 
                 float alpha = t < 0.15f ? (t / 0.15f) : (t > 0.8f ? (1f - t) / 0.2f : 1f);
-                img.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+                img.color = new Color(baseTint.r, baseTint.g, baseTint.b, baseTint.a * Mathf.Clamp01(alpha));
                 yield return null;
             }
 
@@ -294,7 +304,7 @@ namespace YokaiBlast.UI
 
             UnityEngine.UI.Image img = go.GetComponent<UnityEngine.UI.Image>();
             img.sprite = sprite;
-            img.preserveAspect = true;
+            img.preserveAspect = Mathf.Approximately(size.x, size.y);
             img.raycastTarget = false;
             return img;
         }

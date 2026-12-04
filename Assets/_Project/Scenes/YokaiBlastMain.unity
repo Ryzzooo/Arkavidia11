@@ -5211,6 +5211,8 @@ MonoBehaviour:
   - {fileID: -3423122357542589368, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
   - {fileID: -8736377991052833184, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
   - {fileID: -3178067960058636243, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  waterSplashVfxFrames:
+  - {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}

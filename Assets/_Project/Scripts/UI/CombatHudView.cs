@@ -19,6 +19,7 @@ namespace YokaiBlast.UI
             public Color baseColor;
             public SpriteStateAnimator animator;
             public float lastX;
+            public Vector2 formationOffset;
         }
 
         [Header("Combat Arena (Top)")]
@@ -34,6 +35,7 @@ namespace YokaiBlast.UI
         [SerializeField] private GameObject enemyUnitPrefab;
         [SerializeField] private Sprite[] meleeHitVfxFrames;
         [SerializeField] private Sprite[] windSlashVfxFrames;
+        [SerializeField] private Sprite[] waterSplashVfxFrames;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -65,7 +67,16 @@ namespace YokaiBlast.UI
         private readonly Dictionary<int, EnemyVisualHandle> enemyVisuals = new Dictionary<int, EnemyVisualHandle>();
 
         private const string WindSlashTag = "WindSlash";
+        private const string WaterSplashTag = "WaterSplash";
         private static readonly Color TanukiHitFlashColor = new Color(1f, 0.28f, 0.28f, 1f);
+        private static readonly Color WaterSplashTint = new Color(0.75f, 0.96f, 1f, 1f);
+        private static readonly Vector2[] SquadFormationOffsets =
+        {
+            Vector2.zero,
+            new Vector2(64f, 8f),
+            new Vector2(128f, 2f),
+            new Vector2(32f, -6f)
+        };
 
         private CombatSession session;
         private JuiceConfigSO juiceConfig;
@@ -288,6 +299,7 @@ namespace YokaiBlast.UI
         private void LateUpdate()
         {
             if (session == null || arenaRect == null) return;
+            if (isSeaStage) seaBobTime += Time.deltaTime;
 
             IReadOnlyList<EnemyUnit> enemies = session.ActiveEnemies;
             for (int i = 0; i < enemies.Count; i++)
@@ -295,7 +307,7 @@ namespace YokaiBlast.UI
                 EnemyUnit enemy = enemies[i];
                 if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) continue;
 
-                visual.root.anchoredPosition = MapLaneXToArena(enemy.PositionX);
+                visual.root.anchoredPosition = GetEnemyAnchoredPos(enemy, visual);
 
                 if (visual.animator != null)
                 {
@@ -425,7 +437,7 @@ namespace YokaiBlast.UI
 
             if (tanukiAnimator != null)
             {
-                tanukiAnimator.SetBaseState(progress < 0.94f ? SpriteAnimState.Walk : SpriteAnimState.Idle);
+                tanukiAnimator.SetBaseState(!isSeaStage && progress < 0.94f ? SpriteAnimState.Walk : SpriteAnimState.Idle);
             }
             wasInWaveTransition = true;
         }
@@ -450,7 +462,6 @@ namespace YokaiBlast.UI
         {
             if (!isSeaStage || tanukiRect == null || !hasTanukiHomePos) return;
 
-            seaBobTime += Time.deltaTime;
             float bobY = Mathf.Sin(seaBobTime * 1.7f) * 5.5f;
             float tiltZ = Mathf.Cos(seaBobTime * 1.7f) * 3.5f;
 
@@ -534,7 +545,10 @@ namespace YokaiBlast.UI
             {
                 rect.sizeDelta *= UnityEngine.Random.Range(enemy.Stats.minSpawnScale, enemy.Stats.maxSpawnScale);
             }
-            rect.anchoredPosition = MapLaneXToArena(enemy.PositionX);
+            Vector2 offset = enemy.IsBoss
+                ? Vector2.zero
+                : SquadFormationOffsets[Mathf.Abs(enemy.RuntimeId - 1) % SquadFormationOffsets.Length];
+            rect.anchoredPosition = MapLaneXToArena(enemy.PositionX) + offset;
 
             UnityEngine.UI.Image body = go.GetComponent<UnityEngine.UI.Image>();
             if (body != null) body.raycastTarget = false;
@@ -567,7 +581,8 @@ namespace YokaiBlast.UI
                 hpFill = fillImg,
                 baseColor = body != null ? body.color : Color.white,
                 animator = anim,
-                lastX = enemy.PositionX
+                lastX = enemy.PositionX,
+                formationOffset = offset
             };
         }
 
@@ -703,15 +718,15 @@ namespace YokaiBlast.UI
             if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) return;
             visual.animator?.PlayOneShot(SpriteAnimState.Attack);
 
-            if (enemy.Stats.attackTag == WindSlashTag && windSlashVfxFrames != null && windSlashVfxFrames.Length > 0)
+            if (enemy.Stats.attackTag == WindSlashTag || enemy.Stats.attackTag == WaterSplashTag)
             {
-                StartCoroutine(LaunchWindSlashRoutine(enemy, visual));
+                StartCoroutine(LaunchProjectileVolleyRoutine(enemy, visual));
             }
         }
 
         private void HandleEnemyAttacked(EnemyUnit enemy, float damage, string attackTag)
         {
-            bool showSlash = enemy.Stats.attackType == AttackType.Melee || attackTag == WindSlashTag;
+            bool showSlash = enemy.Stats.attackType == AttackType.Melee || attackTag == WindSlashTag || attackTag == WaterSplashTag;
             if (!showSlash || arenaRect == null || tanukiRect == null) return;
 
             Vector2 hitPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.22f, 0f);
@@ -719,11 +734,15 @@ namespace YokaiBlast.UI
             JuiceFeedback.SpawnSpriteBurst(this, GetVfxRoot(), hitPos, meleeHitVfxFrames, new Vector2(vfxSize, vfxSize), frameDuration: 0.15f);
         }
 
-        private System.Collections.IEnumerator LaunchWindSlashRoutine(EnemyUnit enemy, EnemyVisualHandle visual)
+        private System.Collections.IEnumerator LaunchProjectileVolleyRoutine(EnemyUnit enemy, EnemyVisualHandle visual)
         {
+            bool isWater = enemy.Stats.attackTag == WaterSplashTag;
+            Sprite[] frames = isWater ? waterSplashVfxFrames : windSlashVfxFrames;
+            if (frames == null || frames.Length == 0) yield break;
+
             CombatSession ownerSession = session;
             float windup = enemy.AttackWindup > 0f ? enemy.AttackWindup : 0.9f;
-            float launchDelay = windup * 0.45f;
+            float launchDelay = windup * (isWater ? 0.36f : 0.45f);
             float elapsed = 0f;
             while (elapsed < launchDelay)
             {
@@ -733,10 +752,36 @@ namespace YokaiBlast.UI
 
             if (session != ownerSession || session == null || !enemy.IsAlive || visual?.root == null || arenaRect == null || tanukiRect == null) yield break;
 
-            Vector2 startPos = visual.root.anchoredPosition + new Vector2(-visual.root.rect.width * 0.15f, visual.root.rect.height * 0.52f);
+            Vector2 muzzleOffset = isWater
+                ? new Vector2(-visual.root.rect.width * 0.30f, visual.root.rect.height * 0.62f)
+                : new Vector2(-visual.root.rect.width * 0.15f, visual.root.rect.height * 0.52f);
+            Vector2 startPos = visual.root.anchoredPosition + muzzleOffset;
             Vector2 endPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.12f, 0f);
-            float flightDuration = Mathf.Clamp(windup * 0.48f, 0.35f, 0.80f);
-            JuiceFeedback.SpawnWindVolley(this, GetVfxRoot(), startPos, endPos, windSlashVfxFrames, duration: flightDuration);
+            float flightDuration = Mathf.Clamp(windup * (isWater ? 0.54f : 0.48f), 0.35f, 0.80f);
+
+            JuiceFeedback.SpawnProjectileVolley(
+                this,
+                GetVfxRoot(),
+                startPos,
+                endPos,
+                frames,
+                count: isWater ? 7 : 6,
+                duration: flightDuration,
+                stagger: isWater ? 0.03f : 0.035f,
+                spriteSize: isWater ? new Vector2(42f, 18f) : new Vector2(54f, 54f),
+                tint: isWater ? WaterSplashTint : Color.white,
+                waveHeight: isWater ? 26f : 28f,
+                waveCycles: isWater ? 1f : 2f);
+        }
+
+        private Vector2 GetEnemyAnchoredPos(EnemyUnit enemy, EnemyVisualHandle visual)
+        {
+            Vector2 pos = MapLaneXToArena(enemy.PositionX) + visual.formationOffset;
+            if (isSeaStage)
+            {
+                pos.y += Mathf.Sin((seaBobTime * 2.1f) + (enemy.RuntimeId * 1.4f)) * 4.5f;
+            }
+            return pos;
         }
 
         private RectTransform GetVfxRoot()

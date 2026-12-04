@@ -18,17 +18,21 @@ MonoBehaviour:
     - {fileID: -5716323154191488938, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
     - {fileID: -553170645224042173, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
     - {fileID: 9084944822790415811, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
-    fps: 3
-    loop: 0
+    fps: 4
+    loop: 1
   - state: 0
     frames:
     - {fileID: 5762063480569489076, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
-    - {fileID: 6061962091305575323, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: -4838183067742855281, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    fps: 2.5
+    loop: 1
+  - state: 2
+    frames:
+    - {fileID: 6061962091305575323, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: 1150253764745284701, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: 4230400751482720885, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: -5730889871962004293, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: 4567509620884768807, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
     - {fileID: 8995816918349660466, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
-    fps: 8
+    fps: 4.5
     loop: 0
