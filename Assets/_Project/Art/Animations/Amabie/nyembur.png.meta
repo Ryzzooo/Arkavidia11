@@ -1,0 +1,378 @@
+fileFormatVersion: 2
+guid: 725f1897b16447d41a40a8e6464be791
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5762063480569489076
+    second: nyembur_0
+  - first:
+      213: 6061962091305575323
+    second: nyembur_1
+  - first:
+      213: -4838183067742855281
+    second: nyembur_2
+  - first:
+      213: 1150253764745284701
+    second: nyembur_3
+  - first:
+      213: 4230400751482720885
+    second: nyembur_4
+  - first:
+      213: -5730889871962004293
+    second: nyembur_5
+  - first:
+      213: 5737547405437133601
+    second: nyembur_6
+  - first:
+      213: 4567509620884768807
+    second: nyembur_7
+  - first:
+      213: 8995816918349660466
+    second: nyembur_8
+  - first:
+      213: -1111863492068892362
+    second: nyembur_9
+  - first:
+      213: -736594342946740649
+    second: nyembur_10
+  - first:
+      213: -1347427951649975805
+    second: nyembur_11
+  - first:
+      213: 1184302166354018263
+    second: nyembur_12
+  - first:
+      213: -5054903198317593789
+    second: nyembur_13
+  - first:
+      213: 7924244518021123391
+    second: nyembur_14
+  - first:
+      213: -2318138916910680931
+    second: nyembur_15
+  - first:
+      213: -7298376132100401334
+    second: nyembur_16
+  - first:
+      213: 277291370754976480
+    second: nyembur_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: nyembur_0
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 0
+        width: 260
+        height: 382
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b66894f436f6ff40800000000000000
+      internalID: 5762063480569489076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_1
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 2
+        width: 268
+        height: 401
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b932726876a602450800000000000000
+      internalID: 6061962091305575323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_2
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 5
+        width: 246
+        height: 390
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8f90e832225bdcb0800000000000000
+      internalID: -4838183067742855281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_3
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 2
+        width: 357
+        height: 383
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5cc23964b586ff00800000000000000
+      internalID: 1150253764745284701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_4
+      rect:
+        serializedVersion: 2
+        x: 1249
+        y: 5
+        width: 318
+        height: 387
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5725ca1e11765ba30800000000000000
+      internalID: 4230400751482720885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_5
+      rect:
+        serializedVersion: 2
+        x: 1569
+        y: 4
+        width: 344
+        height: 385
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb422d6660ac770b0800000000000000
+      internalID: -5730889871962004293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_7
+      rect:
+        serializedVersion: 2
+        x: 1919
+        y: 8
+        width: 477
+        height: 402
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 728040deccd036f30800000000000000
+      internalID: 4567509620884768807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nyembur_8
+      rect:
+        serializedVersion: 2
+        x: 2402
+        y: 4
+        width: 491
+        height: 385
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2314eaa43df87dc70800000000000000
+      internalID: 8995816918349660466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1b37cef41d41fdc45afbad6596a9efe1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      nyembur_0: 5762063480569489076
+      nyembur_1: 6061962091305575323
+      nyembur_10: -736594342946740649
+      nyembur_11: -1347427951649975805
+      nyembur_12: 1184302166354018263
+      nyembur_13: -5054903198317593789
+      nyembur_14: 7924244518021123391
+      nyembur_15: -2318138916910680931
+      nyembur_16: -7298376132100401334
+      nyembur_17: 277291370754976480
+      nyembur_2: -4838183067742855281
+      nyembur_3: 1150253764745284701
+      nyembur_4: 4230400751482720885
+      nyembur_5: -5730889871962004293
+      nyembur_6: 5737547405437133601
+      nyembur_7: 4567509620884768807
+      nyembur_8: 8995816918349660466
+      nyembur_9: -1111863492068892362
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

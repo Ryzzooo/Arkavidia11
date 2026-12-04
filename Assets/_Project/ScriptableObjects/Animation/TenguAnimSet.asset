@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c8e3bc804f850479842a52affad50a, type: 3}
+  m_Name: TenguAnimSet
+  m_EditorClassIdentifier: YokaiBlast.Animator::YokaiBlast.UI.SpriteAnimationSetSO
+  clips:
+  - state: 2
+    frames:
+    - {fileID: 2001895882416616681, guid: 62c1d246170be724b970e223c178f4ee, type: 3}
+    - {fileID: -7588836910474633822, guid: 62c1d246170be724b970e223c178f4ee, type: 3}
+    - {fileID: 5613549659661877653, guid: 62c1d246170be724b970e223c178f4ee, type: 3}
+    - {fileID: 1832893056188466171, guid: 62c1d246170be724b970e223c178f4ee, type: 3}
+    fps: 4
+    loop: 0
+  - state: 0
+    frames:
+    - {fileID: -4049947696891908522, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: -3287830257738114571, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: 1168730527412623376, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: 3692099467846031389, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: 7000425598318153666, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: -704433413497731950, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    - {fileID: 6178254078870071226, guid: f9a95af77e0b9184fb1da123ba78e0bc, type: 3}
+    fps: 6
+    loop: 1

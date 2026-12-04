@@ -1,21 +1,22 @@
 {
-  "name": "YokaiBlast.GameFlow",
-  "rootNamespace": "YokaiBlast.GameFlow",
-  "references": [
-    "YokaiBlast.Core",
-    "YokaiBlast.GridPuzzle",
-    "YokaiBlast.Combat",
-    "YokaiBlast.Progression",
-    "YokaiBlast.Audio",
-    "YokaiBlast.UI"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "YokaiBlast.GameFlow",
+    "rootNamespace": "YokaiBlast.GameFlow",
+    "references": [
+        "YokaiBlast.Core",
+        "YokaiBlast.GridPuzzle",
+        "YokaiBlast.Combat",
+        "YokaiBlast.Progression",
+        "YokaiBlast.Audio",
+        "YokaiBlast.UI",
+        "YokaiBlast.Animator"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

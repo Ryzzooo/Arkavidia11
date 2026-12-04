@@ -10,8 +10,11 @@ namespace YokaiBlast.Combat
         private float currentHp;
         private float positionX;
         private float attackTimer;
+        private bool isWindingUp;
+        private float windupTimer;
 
         public int RuntimeId { get; }
+        public float AttackWindup { get; set; }
         public EnemyStats Stats => stats;
         public float CurrentHp => currentHp;
         public float MaxHp => stats.maxHp;
@@ -23,6 +26,7 @@ namespace YokaiBlast.Combat
         public event Action<EnemyUnit, float> OnDamaged;
         public event Action<EnemyUnit, float, string> OnAttacked;
         public event Action<EnemyUnit> OnDied;
+        public event Action<EnemyUnit> OnAttackStarted;
 
         public EnemyUnit(int runtimeId, EnemyStats stats, float spawnX)
         {
@@ -61,16 +65,45 @@ namespace YokaiBlast.Combat
                 return;
             }
 
-            if (target == null || !target.IsAlive) return;
+            if (target == null || !target.IsAlive)
+            {
+                isWindingUp = false;
+                return;
+            }
 
-            // shortcut: ranged attacks resolve damage on swing rather than spawning projectile entities; upgrade if dodge mechanics are added.
+            if (isWindingUp)
+            {
+                windupTimer -= deltaTime;
+                if (windupTimer <= 0f)
+                {
+                    isWindingUp = false;
+                    ResolveAttack(target);
+                }
+                return;
+            }
+
             attackTimer += deltaTime;
             if (attackTimer >= stats.attackCooldown)
             {
                 attackTimer -= stats.attackCooldown;
-                target.TakeDamage(stats.attackDamage);
-                OnAttacked?.Invoke(this, stats.attackDamage, stats.attackTag);
+
+                if (AttackWindup <= 0f)
+                {
+                    ResolveAttack(target);
+                }
+                else
+                {
+                    isWindingUp = true;
+                    windupTimer = AttackWindup;
+                    OnAttackStarted?.Invoke(this);
+                }
             }
+        }
+
+        private void ResolveAttack(IDamageable target)
+        {
+            target.TakeDamage(stats.attackDamage);
+            OnAttacked?.Invoke(this, stats.attackDamage, stats.attackTag);
         }
     }
 }

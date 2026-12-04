@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5c8e3bc804f850479842a52affad50a, type: 3}
+  m_Name: AmabieAnimSet
+  m_EditorClassIdentifier: YokaiBlast.Animator::YokaiBlast.UI.SpriteAnimationSetSO
+  clips:
+  - state: 1
+    frames:
+    - {fileID: -5716323154191488938, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
+    - {fileID: -553170645224042173, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
+    - {fileID: 9084944822790415811, guid: ab7ab4896185ed84c8145b3b1c330073, type: 3}
+    fps: 3
+    loop: 0
+  - state: 0
+    frames:
+    - {fileID: 5762063480569489076, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: 6061962091305575323, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: -4838183067742855281, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: 1150253764745284701, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: 4230400751482720885, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: -5730889871962004293, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: 4567509620884768807, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    - {fileID: 8995816918349660466, guid: 725f1897b16447d41a40a8e6464be791, type: 3}
+    fps: 8
+    loop: 0

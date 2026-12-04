@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using YokaiBlast.Combat;
 using YokaiBlast.Core;
+using YokaiBlast.Animation;
 
 namespace YokaiBlast.UI
 {
@@ -16,6 +17,8 @@ namespace YokaiBlast.UI
             public UnityEngine.UI.Image hpFill;
             public TMP_Text label;
             public Color baseColor;
+            public SpriteStateAnimator animator;
+            public float lastX;
         }
 
         [Header("Combat Arena (Top)")]
@@ -55,6 +58,7 @@ namespace YokaiBlast.UI
         private JuiceConfigSO juiceConfig;
         private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
         private SpriteStateAnimator tanukiAnimator;
+        private SpriteStateAnimator shadowAnimator; 
         private Vector2 tanukiHomeAnchoredPos;
         private bool hasTanukiHomePos;
         private bool wasInWaveTransition;
@@ -234,6 +238,14 @@ namespace YokaiBlast.UI
                 if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) continue;
 
                 visual.root.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
+
+                if (visual.animator != null)
+                {
+                    bool moving = Mathf.Abs(enemy.PositionX - visual.lastX) > 0.0001f;
+                    visual.animator.SetBaseState(moving ? SpriteAnimState.Walk : SpriteAnimState.Idle);
+                    visual.lastX = enemy.PositionX;
+                }
+
                 if (visual.hpFill != null) visual.hpFill.fillAmount = enemy.CurrentHp / enemy.MaxHp;
 
                 if (visual.bodyImage != null)
@@ -493,13 +505,28 @@ namespace YokaiBlast.UI
 
             enemy.OnDamaged += HandleEnemyDamaged;
 
+            SpriteStateAnimator anim = null;
+            if (enemy.Stats.animationSet != null)
+            {
+                anim = go.AddComponent<SpriteStateAnimator>();
+                anim.Initialize(enemy.Stats.animationSet);
+                body.color = Color.white;        // hilangkan tint hijau/merah
+                body.preserveAspect = true;
+                color = Color.white;             // baseColor untuk hit flash & status
+                enemy.AttackWindup = anim.GetClipDuration(SpriteAnimState.Attack);
+            }
+
+            enemy.OnAttackStarted += HandleEnemyAttackStarted;
+
             enemyVisuals[enemy.RuntimeId] = new EnemyVisualHandle
             {
                 root = rect,
                 bodyImage = body,
                 hpFill = fillImg,
                 label = nameText,
-                baseColor = color
+                baseColor = color,
+                animator = anim,
+                lastX = enemy.PositionX
             };
         }
 
@@ -516,6 +543,8 @@ namespace YokaiBlast.UI
         {
             if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) return;
 
+            visual.animator?.PlayOneShot(SpriteAnimState.Hurt);
+
             float flash = juiceConfig != null ? juiceConfig.HitFlashDuration : 0.08f;
             float recoil = juiceConfig != null ? juiceConfig.HitKnockbackDistance * 80f : 14f;
             JuiceFeedback.PlayHitFlashAndRecoil(this, visual.bodyImage, visual.root, visual.baseColor, flash, recoil);
@@ -529,16 +558,31 @@ namespace YokaiBlast.UI
         private void HandleEnemyKilled(EnemyUnit enemy, int gold, int exp)
         {
             enemy.OnDamaged -= HandleEnemyDamaged;
+            enemy.OnAttackStarted -= HandleEnemyAttackStarted;
+
             if (enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual))
             {
-                if (visual.root != null) Destroy(visual.root.gameObject);
                 enemyVisuals.Remove(enemy.RuntimeId);
+                if (visual.root != null)
+                {
+                    float deathDuration = visual.animator != null
+                        ? visual.animator.GetClipDuration(SpriteAnimState.Death)
+                        : 0f;
+
+                    if (deathDuration > 0f)
+                    {
+                        visual.animator.PlayOneShot(SpriteAnimState.Death);
+                        if (visual.hpFill != null) visual.hpFill.transform.parent.gameObject.SetActive(false);
+                        Destroy(visual.root.gameObject, deathDuration + 0.3f);
+                    }
+                    else
+                    {
+                        Destroy(visual.root.gameObject);
+                    }
+                }
             }
 
-            if (enemy.IsBoss && bossBarRoot != null)
-            {
-                bossBarRoot.SetActive(false);
-            }
+            if (enemy.IsBoss && bossBarRoot != null) bossBarRoot.SetActive(false);
         }
 
         private void HandleBasicAttack(EnemyUnit target, float damage, int clearedLines)
@@ -572,7 +616,27 @@ namespace YokaiBlast.UI
 
         private void HandleSoulReversalActivated(AlliedShadow shadow)
         {
-            if (shadowRect != null) shadowRect.gameObject.SetActive(true);
+            if (shadowRect != null)
+            {
+                shadowRect.gameObject.SetActive(true);
+
+                if (shadow.CopiedAnimationSet != null)
+                {
+                    if (shadowAnimator == null)
+                        shadowAnimator = shadowRect.GetComponent<SpriteStateAnimator>()
+                                        ?? shadowRect.gameObject.AddComponent<SpriteStateAnimator>();
+
+                    shadowAnimator.Initialize(shadow.CopiedAnimationSet);
+
+                    var img = shadowRect.GetComponent<UnityEngine.UI.Image>();
+                    if (img != null)
+                    {
+                        img.color = new Color(0.55f, 0.35f, 0.85f, 0.75f); // tint ungu transparan
+                        img.preserveAspect = true;
+                    }
+                }
+            }
+
             if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
             if (arenaRect != null)
             {
@@ -582,13 +646,19 @@ namespace YokaiBlast.UI
 
         private void HandleShadowAttacked(AlliedShadow shadow, EnemyUnit target, float damage)
         {
-            if (shadowRect != null) JuiceFeedback.PlayScalePunch(this, shadowRect, 1.2f, 0.12f);
+            shadowAnimator?.PlayOneShot(SpriteAnimState.Attack);
             if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
         }
 
         private void HandleSoulReversalEnded(AlliedShadow shadow)
         {
             if (shadowRect != null) shadowRect.gameObject.SetActive(false);
+        }
+
+        private void HandleEnemyAttackStarted(EnemyUnit enemy)
+        {
+            if (enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual))
+                visual.animator?.PlayOneShot(SpriteAnimState.Attack);
         }
 
         private Vector2 MapLaneXToArena(float laneX, float yOffset)
