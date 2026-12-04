@@ -5207,6 +5207,10 @@ MonoBehaviour:
   meleeHitVfxFrames:
   - {fileID: -918027574312919460, guid: a0a4e763700377949b89074aad10df1e, type: 3}
   - {fileID: 40444894447868206, guid: 4686a6f4d373d7e49b31d669b2e348cb, type: 3}
+  windSlashVfxFrames:
+  - {fileID: -3423122357542589368, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  - {fileID: -8736377991052833184, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  - {fileID: -3178067960058636243, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}

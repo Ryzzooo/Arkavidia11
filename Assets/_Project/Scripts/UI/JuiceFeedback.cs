@@ -75,22 +75,39 @@ namespace YokaiBlast.UI
             Vector2 anchoredPosition,
             Sprite[] frames,
             Vector2 size,
-            float frameDuration = 0.07f)
+            float frameDuration = 0.15f)
         {
             if (host == null || !host.isActiveAndEnabled || parent == null || frames == null || frames.Length == 0) return;
 
-            GameObject go = new GameObject("HitVfx", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            RectTransform rect = go.GetComponent<RectTransform>();
-            rect.SetParent(parent, false);
-            rect.anchoredPosition = anchoredPosition;
-            rect.sizeDelta = size;
-            rect.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-18f, 18f));
+            UnityEngine.UI.Image img = CreateVfxImage(parent, "HitVfx", anchoredPosition, size);
+            host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration)));
+        }
 
-            UnityEngine.UI.Image img = go.GetComponent<UnityEngine.UI.Image>();
-            img.preserveAspect = true;
-            img.raycastTarget = false;
+        public static void SpawnWindVolley(
+            MonoBehaviour host,
+            RectTransform parent,
+            Vector2 startPos,
+            Vector2 endPos,
+            Sprite[] sprites,
+            int count = 6,
+            float duration = 0.48f,
+            float stagger = 0.035f,
+            float baseSize = 54f)
+        {
+            if (host == null || !host.isActiveAndEnabled || parent == null || sprites == null || sprites.Length == 0) return;
 
-            host.StartCoroutine(SpriteBurstRoutine(rect, img, frames, Mathf.Max(0.02f, frameDuration)));
+            for (int i = 0; i < count; i++)
+            {
+                Sprite sprite = sprites[i % sprites.Length];
+                if (sprite == null) continue;
+
+                float delay = i * stagger;
+                float waveAmp = (i % 2 == 0 ? 1f : -1f) * Random.Range(18f, 38f);
+                Vector2 spawnPos = startPos + new Vector2(Random.Range(-14f, 14f), Random.Range(-30f, 30f));
+                Vector2 hitOffset = new Vector2(Random.Range(-10f, 10f), Random.Range(-22f, 22f));
+                float size = baseSize * Random.Range(0.8f, 1.25f);
+                host.StartCoroutine(WindFeatherRoutine(parent, sprite, spawnPos, endPos + hitOffset, duration, delay, waveAmp, size));
+            }
         }
 
         private static IEnumerator ScalePunchRoutine(Transform target, float peakScale, float duration)
@@ -215,6 +232,71 @@ namespace YokaiBlast.UI
             }
 
             if (rect != null) Object.Destroy(rect.gameObject);
+        }
+
+        private static IEnumerator WindFeatherRoutine(
+            RectTransform parent,
+            Sprite sprite,
+            Vector2 startPos,
+            Vector2 endPos,
+            float duration,
+            float delay,
+            float waveAmp,
+            float size)
+        {
+            float wait = 0f;
+            while (wait < delay && parent != null)
+            {
+                wait += Time.deltaTime;
+                yield return null;
+            }
+
+            if (parent == null) yield break;
+
+            UnityEngine.UI.Image img = CreateVfxImage(parent, "WindFeatherVfx", startPos, new Vector2(size, size), sprite);
+            RectTransform rect = img.rectTransform;
+
+            float baseAngle = Random.Range(-12f, 12f);
+            float elapsed = 0f;
+            float flight = Mathf.Max(0.05f, duration);
+
+            while (elapsed < flight && rect != null && img != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / flight);
+                // Accelerate along wind trajectory so impact feels sharp at the end.
+                float moveT = t * t * (1.5f - (0.5f * t));
+                Vector2 pos = Vector2.Lerp(startPos, endPos, moveT);
+                pos.y += Mathf.Sin(t * Mathf.PI * 2f) * waveAmp * (1f - t);
+                rect.anchoredPosition = pos;
+                rect.localRotation = Quaternion.Euler(0f, 0f, baseAngle + (Mathf.Sin(t * Mathf.PI * 3f) * 14f));
+
+                float alpha = t < 0.15f ? (t / 0.15f) : (t > 0.8f ? (1f - t) / 0.2f : 1f);
+                img.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+                yield return null;
+            }
+
+            if (rect != null) Object.Destroy(rect.gameObject);
+        }
+
+        private static UnityEngine.UI.Image CreateVfxImage(
+            RectTransform parent,
+            string name,
+            Vector2 anchoredPosition,
+            Vector2 size,
+            Sprite sprite = null)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
+
+            UnityEngine.UI.Image img = go.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            return img;
         }
     }
 }

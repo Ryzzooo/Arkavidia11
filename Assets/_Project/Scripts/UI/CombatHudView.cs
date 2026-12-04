@@ -33,6 +33,7 @@ namespace YokaiBlast.UI
         [SerializeField] private UnityEngine.UI.Image tanukiImage;
         [SerializeField] private GameObject enemyUnitPrefab;
         [SerializeField] private Sprite[] meleeHitVfxFrames;
+        [SerializeField] private Sprite[] windSlashVfxFrames;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -63,6 +64,7 @@ namespace YokaiBlast.UI
 
         private readonly Dictionary<int, EnemyVisualHandle> enemyVisuals = new Dictionary<int, EnemyVisualHandle>();
 
+        private const string WindSlashTag = "WindSlash";
         private static readonly Color TanukiHitFlashColor = new Color(1f, 0.28f, 0.28f, 1f);
 
         private CombatSession session;
@@ -70,6 +72,7 @@ namespace YokaiBlast.UI
         private Color tanukiBaseColor = Color.white;
         private bool hasTanukiBaseColor;
         private Coroutine tanukiHitRoutine;
+        private RectTransform vfxRoot;
         private SpriteStateAnimator tanukiAnimator;
         private SpriteStateAnimator shadowAnimator; 
         private Vector2 tanukiHomeAnchoredPos;
@@ -234,10 +237,19 @@ namespace YokaiBlast.UI
             if (activeParallax != null) activeParallax.SetScrolling(false);
             activeParallax = null;
             isSeaStage = false;
-            if (tanukiHitRoutine != null)
+            tanukiHitRoutine = null;
+            if (this == null)
             {
-                StopCoroutine(tanukiHitRoutine);
-                tanukiHitRoutine = null;
+                enemyVisuals.Clear();
+                vfxRoot = null;
+                return;
+            }
+
+            StopAllCoroutines();
+            if (vfxRoot != null)
+            {
+                Destroy(vfxRoot.gameObject);
+                vfxRoot = null;
             }
             if (hasTanukiBaseColor && tanukiImage != null) tanukiImage.color = tanukiBaseColor;
             SetPauseOverlayVisible(false);
@@ -376,7 +388,7 @@ namespace YokaiBlast.UI
             Color color = isNextBoss
                 ? new Color(1f, 0.55f, 0.25f)
                 : new Color(0.45f, 0.95f, 0.72f);
-            JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 52f), banner, color, 26f, 1.3f);
+            JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 52f), banner, color, 26f, 1.3f);
         }
 
         private void HandleWaveTransitionEnded()
@@ -486,7 +498,7 @@ namespace YokaiBlast.UI
             if (arenaRect != null && tanukiRect != null)
             {
                 Vector2 tanukiPopupPos = new Vector2((-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x, (-arenaRect.rect.height * 0.22f) + 120f);
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, tanukiPopupPos, $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.35f, 0.35f));
+                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), tanukiPopupPos, $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.35f, 0.35f));
             }
         }
 
@@ -496,7 +508,7 @@ namespace YokaiBlast.UI
             if (arenaRect != null && tanukiRect != null)
             {
                 Vector2 tanukiPopupPos = new Vector2((-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x, (-arenaRect.rect.height * 0.22f) + 125f);
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, tanukiPopupPos, $"+{Mathf.CeilToInt(amount)} HP", new Color(0.35f, 1f, 0.55f));
+                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), tanukiPopupPos, $"+{Mathf.CeilToInt(amount)} HP", new Color(0.35f, 1f, 0.55f));
             }
         }
 
@@ -564,7 +576,7 @@ namespace YokaiBlast.UI
             if (bossBarRoot != null) bossBarRoot.SetActive(true);
             if (arenaRect != null)
             {
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 35f), $"BOSS: {boss.Stats.displayName.ToUpper()}", new Color(1f, 0.4f, 0.3f), 30f, 1.1f);
+                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 35f), $"BOSS: {boss.Stats.displayName.ToUpper()}", new Color(1f, 0.4f, 0.3f), 30f, 1.1f);
             }
         }
 
@@ -581,7 +593,7 @@ namespace YokaiBlast.UI
             if (arenaRect != null)
             {
                 float popupOffsetY = visual.root.rect.height > 0f ? visual.root.rect.height + 16f : 120f;
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, visual.root.anchoredPosition + new Vector2(0f, popupOffsetY), $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.88f, 0.35f));
+                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), visual.root.anchoredPosition + new Vector2(0f, popupOffsetY), $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.88f, 0.35f));
             }
         }
 
@@ -642,7 +654,7 @@ namespace YokaiBlast.UI
                 _ => Color.white
             };
 
-            JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 68f), banner, color, 28f, 0.9f);
+            JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 68f), banner, color, 28f, 0.9f);
         }
 
         private void HandleSoulReversalActivated(AlliedShadow shadow)
@@ -671,7 +683,7 @@ namespace YokaiBlast.UI
             if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
             if (arenaRect != null)
             {
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, new Vector2(0f, 82f), "SOUL REVERSAL!", new Color(0.75f, 0.45f, 1f), 32f, 1.0f);
+                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 82f), "SOUL REVERSAL!", new Color(0.75f, 0.45f, 1f), 32f, 1.0f);
             }
         }
 
@@ -688,18 +700,65 @@ namespace YokaiBlast.UI
 
         private void HandleEnemyAttackStarted(EnemyUnit enemy)
         {
-            if (enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual))
-                visual.animator?.PlayOneShot(SpriteAnimState.Attack);
+            if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) return;
+            visual.animator?.PlayOneShot(SpriteAnimState.Attack);
+
+            if (enemy.Stats.attackTag == WindSlashTag && windSlashVfxFrames != null && windSlashVfxFrames.Length > 0)
+            {
+                StartCoroutine(LaunchWindSlashRoutine(enemy, visual));
+            }
         }
 
         private void HandleEnemyAttacked(EnemyUnit enemy, float damage, string attackTag)
         {
-            if (enemy.Stats.attackType != AttackType.Melee || arenaRect == null || tanukiRect == null) return;
+            bool showSlash = enemy.Stats.attackType == AttackType.Melee || attackTag == WindSlashTag;
+            if (!showSlash || arenaRect == null || tanukiRect == null) return;
 
-            Vector2 hitPos = new Vector2(
-                (-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x + (tanukiRect.rect.width * 0.22f),
-                (-arenaRect.rect.height * 0.22f) + (tanukiRect.rect.height * 0.52f));
-            JuiceFeedback.SpawnSpriteBurst(this, arenaRect, hitPos, meleeHitVfxFrames, new Vector2(150f, 150f));
+            Vector2 hitPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.22f, 0f);
+            float vfxSize = attackTag == WindSlashTag ? 175f : 150f;
+            JuiceFeedback.SpawnSpriteBurst(this, GetVfxRoot(), hitPos, meleeHitVfxFrames, new Vector2(vfxSize, vfxSize), frameDuration: 0.15f);
+        }
+
+        private System.Collections.IEnumerator LaunchWindSlashRoutine(EnemyUnit enemy, EnemyVisualHandle visual)
+        {
+            CombatSession ownerSession = session;
+            float windup = enemy.AttackWindup > 0f ? enemy.AttackWindup : 0.9f;
+            float launchDelay = windup * 0.45f;
+            float elapsed = 0f;
+            while (elapsed < launchDelay)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (session != ownerSession || session == null || !enemy.IsAlive || visual?.root == null || arenaRect == null || tanukiRect == null) yield break;
+
+            Vector2 startPos = visual.root.anchoredPosition + new Vector2(-visual.root.rect.width * 0.15f, visual.root.rect.height * 0.52f);
+            Vector2 endPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.12f, 0f);
+            float flightDuration = Mathf.Clamp(windup * 0.48f, 0.35f, 0.80f);
+            JuiceFeedback.SpawnWindVolley(this, GetVfxRoot(), startPos, endPos, windSlashVfxFrames, duration: flightDuration);
+        }
+
+        private RectTransform GetVfxRoot()
+        {
+            if (arenaRect == null) return null;
+            if (vfxRoot != null) return vfxRoot;
+
+            GameObject go = new GameObject("RuntimeVfx", typeof(RectTransform));
+            vfxRoot = go.GetComponent<RectTransform>();
+            vfxRoot.SetParent(arenaRect, false);
+            vfxRoot.anchorMin = Vector2.zero;
+            vfxRoot.anchorMax = Vector2.one;
+            vfxRoot.offsetMin = Vector2.zero;
+            vfxRoot.offsetMax = Vector2.zero;
+            return vfxRoot;
+        }
+
+        private Vector2 GetTanukiCenterInArena()
+        {
+            return new Vector2(
+                (-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x,
+                (-arenaRect.rect.height * 0.22f) + (tanukiRect.rect.height * 0.5f));
         }
 
         private Vector2 MapLaneXToArena(float laneX)

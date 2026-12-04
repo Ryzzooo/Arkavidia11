@@ -20,7 +20,7 @@ MonoBehaviour:
   maxHp: 300
   attackDamage: 18
   moveSpeed: 1.2
-  attackRange: 5.8
+  attackRange: 8.27
   attackCooldown: 1.9
   goldReward: 45
   expReward: 30

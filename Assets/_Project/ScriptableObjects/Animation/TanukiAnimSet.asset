@@ -39,7 +39,7 @@ MonoBehaviour:
     - {fileID: 2115386894387784773, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
     - {fileID: -3907355987731110262, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
     - {fileID: -4864279294147812342, guid: 8096105d2a2ad394ebee2e0680a1881c, type: 3}
-    fps: 8
+    fps: 5
     loop: 0
   - state: 3
     frames:
