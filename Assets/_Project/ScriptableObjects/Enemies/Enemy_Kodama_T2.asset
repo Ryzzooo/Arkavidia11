@@ -19,9 +19,12 @@ MonoBehaviour:
   attackTag: Headbutt
   maxHp: 36
   attackDamage: 6
-  moveSpeed: 1.45
-  attackRange: 1.2
+  moveSpeed: 0.93
+  attackRange: 0.2
   attackCooldown: 1.6
   goldReward: 6
   expReward: 4
   animationSet: {fileID: 11400000, guid: 229df027b2fb30942858f9031e409caf, type: 2}
+  unitPrefab: {fileID: 100001, guid: a14f90c2e83b4a17b502e4d91c7a6001, type: 3}
+  minSpawnScale: 0.84
+  maxSpawnScale: 2.3

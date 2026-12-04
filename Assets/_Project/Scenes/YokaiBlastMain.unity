@@ -1972,8 +1972,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.28}
   m_AnchorMax: {x: 0, y: 0.28}
-  m_AnchoredPosition: {x: 140, y: 0}
-  m_SizeDelta: {x: 170, y: 55}
+  m_AnchoredPosition: {x: 232, y: 18}
+  m_SizeDelta: {x: 236.8, y: 96.11}
   m_Pivot: {x: 0.5, y: 0.62}
 --- !u!222 &7200092
 CanvasRenderer:
@@ -5154,7 +5154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &291147147
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5203,6 +5203,10 @@ MonoBehaviour:
   waveStatusLabel: {fileID: 1068728962}
   tanukiRect: {fileID: 380243315}
   tanukiImage: {fileID: 380243317}
+  enemyUnitPrefab: {fileID: 100001, guid: a14f90c2e83b4a17b502e4d91c7a6001, type: 3}
+  meleeHitVfxFrames:
+  - {fileID: -918027574312919460, guid: a0a4e763700377949b89074aad10df1e, type: 3}
+  - {fileID: 40444894447868206, guid: 4686a6f4d373d7e49b31d669b2e348cb, type: 3}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}
@@ -6662,8 +6666,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.28}
   m_AnchorMax: {x: 0, y: 0.28}
-  m_AnchoredPosition: {x: 140, y: 0}
-  m_SizeDelta: {x: 104, y: 104}
+  m_AnchoredPosition: {x: 225.86, y: 0}
+  m_SizeDelta: {x: 146.74, y: 173.85}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &380243316
 MonoBehaviour:
@@ -9091,9 +9095,9 @@ RectTransform:
   m_Father: {fileID: 598577073}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -228.32886, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &644400560
 MonoBehaviour:
@@ -9204,7 +9208,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &659424706
 RectTransform:
   m_ObjectHideFlags: 0
