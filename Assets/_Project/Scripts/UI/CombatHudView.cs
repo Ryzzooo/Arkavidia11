@@ -503,7 +503,7 @@ namespace YokaiBlast.UI
         private void HandleUltiChanged(float current, float max, bool isReady)
         {
             if (ultiGaugeFill != null) ultiGaugeFill.fillAmount = Mathf.Clamp01(current / Mathf.Max(1f, max));
-            if (ultiGaugeLabel != null) ultiGaugeLabel.text = isReady ? "SOUL REVERSAL READY!" : $"ULTI {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
+            if (ultiGaugeLabel != null) ultiGaugeLabel.text = isReady ? "SOUL REVERSAL READY!" : $"SOUL REVERSAL {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
             if (soulReversalButton != null) soulReversalButton.interactable = isReady;
         }
 
