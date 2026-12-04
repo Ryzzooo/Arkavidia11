@@ -158,13 +158,15 @@ namespace YokaiBlast.Combat
             EvaluateCombatOutcome();
         }
 
+        private const float UltiChargePerClearedLine = 6f;
+
         public void HandleLineClear(int clearedLineCount, int clearedCellCount, int triggeredShardCount)
         {
             if (state != CombatState.Active) return;
 
-            if (clearedCellCount > 0)
+            if (clearedLineCount > 0)
             {
-                tanuki.AddUltiEnergy(clearedCellCount);
+                tanuki.AddUltiEnergy(clearedLineCount * UltiChargePerClearedLine);
             }
 
             if (clearedLineCount > 0 && FindFrontEnemy() != null)

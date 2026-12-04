@@ -75,12 +75,15 @@ namespace YokaiBlast.UI
             Vector2 anchoredPosition,
             Sprite[] frames,
             Vector2 size,
-            float frameDuration = 0.15f)
+            float frameDuration = 0.15f,
+            Vector2? pivot = null,
+            bool pulseScale = true)
         {
             if (host == null || !host.isActiveAndEnabled || parent == null || frames == null || frames.Length == 0) return;
 
             UnityEngine.UI.Image img = CreateVfxImage(parent, "HitVfx", anchoredPosition, size);
-            host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration)));
+            if (pivot.HasValue) img.rectTransform.pivot = pivot.Value;
+            host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration), pulseScale));
         }
 
         public static void SpawnProjectileVolley(
@@ -219,7 +222,7 @@ namespace YokaiBlast.UI
             if (rect != null) Object.Destroy(rect.gameObject);
         }
 
-        private static IEnumerator SpriteBurstRoutine(RectTransform rect, UnityEngine.UI.Image img, Sprite[] frames, float frameDuration)
+        private static IEnumerator SpriteBurstRoutine(RectTransform rect, UnityEngine.UI.Image img, Sprite[] frames, float frameDuration, bool pulseScale)
         {
             int count = frames.Length;
             for (int i = 0; i < count && rect != null && img != null; i++)
@@ -232,8 +235,11 @@ namespace YokaiBlast.UI
                 {
                     elapsed += Time.deltaTime;
                     float t = Mathf.Clamp01(elapsed / frameDuration);
-                    float overallT = (i + t) / count;
-                    rect.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.15f, overallT);
+                    if (pulseScale)
+                    {
+                        float overallT = (i + t) / count;
+                        rect.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.15f, overallT);
+                    }
                     if (isLast) img.color = new Color(1f, 1f, 1f, 1f - t);
                     yield return null;
                 }

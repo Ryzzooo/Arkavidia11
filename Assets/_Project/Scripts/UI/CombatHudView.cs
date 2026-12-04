@@ -20,6 +20,8 @@ namespace YokaiBlast.UI
             public SpriteStateAnimator animator;
             public float lastX;
             public Vector2 formationOffset;
+            public Vector2 attackOffset;
+            public Coroutine attackRoutine;
         }
 
         [Header("Combat Arena (Top)")]
@@ -36,6 +38,7 @@ namespace YokaiBlast.UI
         [SerializeField] private Sprite[] meleeHitVfxFrames;
         [SerializeField] private Sprite[] windSlashVfxFrames;
         [SerializeField] private Sprite[] waterSplashVfxFrames;
+        [SerializeField] private Sprite[] tentacleSlamVfxFrames;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -68,8 +71,14 @@ namespace YokaiBlast.UI
 
         private const string WindSlashTag = "WindSlash";
         private const string WaterSplashTag = "WaterSplash";
+        private const string TentacleSlamTag = "TentacleSlam";
         private static readonly Color TanukiHitFlashColor = new Color(1f, 0.28f, 0.28f, 1f);
         private static readonly Color WaterSplashTint = new Color(0.75f, 0.96f, 1f, 1f);
+        private static readonly Color UltiReadyGlowColor = new Color(1f, 0.84f, 0.24f, 1f);
+        private static readonly Color UltiActiveGlowColor = new Color(0.75f, 0.35f, 1f, 1f);
+        private static readonly Color UltiChargingBorderColor = new Color(0.65f, 0.65f, 0.65f, 1f);
+        private static readonly Color UltiReadyLabelColor = new Color(0.78f, 0.40f, 0.04f, 1f);
+        private static readonly Color UltiActiveLabelColor = new Color(0.45f, 0.16f, 0.85f, 1f);
         private static readonly Vector2[] SquadFormationOffsets =
         {
             Vector2.zero,
@@ -98,6 +107,12 @@ namespace YokaiBlast.UI
         private bool lastDisplayedBossState;
         private bool lastDisplayedTransitionState;
         private int lastDisplayedTransitionSecond = -1;
+        private UnityEngine.UI.Image ultiBorderImage;
+        private UnityEngine.UI.Image ultiGlowRing;
+        private Color ultiLabelBaseColor = Color.white;
+        private bool hasUltiLabelBaseColor;
+        private bool isUltiReady;
+        private bool isUltiActive;
 
         public event Action OnSoulReversalRequested;
         public event Action OnRetryRequested;
@@ -173,6 +188,7 @@ namespace YokaiBlast.UI
             }
 
             WireButton(soulReversalButton, () => OnSoulReversalRequested?.Invoke());
+            EnsureUltiFeedbackVisuals();
             WireButton(retryButton, () => OnRetryRequested?.Invoke());
             WireButton(nextStageButton, () => OnNextStageRequested?.Invoke());
             WireButton(menuButton, () => OnReturnToMenuRequested?.Invoke());
@@ -263,6 +279,10 @@ namespace YokaiBlast.UI
                 vfxRoot = null;
             }
             if (hasTanukiBaseColor && tanukiImage != null) tanukiImage.color = tanukiBaseColor;
+            isUltiReady = false;
+            isUltiActive = false;
+            if (ultiGlowRing != null) ultiGlowRing.enabled = false;
+            if (soulReversalButton != null) soulReversalButton.transform.localScale = Vector3.one;
             SetPauseOverlayVisible(false);
             ResetTanukiPose();
             ClearEnemyVisuals();
@@ -337,6 +357,7 @@ namespace YokaiBlast.UI
 
             UpdateTanukiExploreAnimation();
             UpdateTanukiBoatBob();
+            UpdateUltiGlowPulse();
             RefreshWaveLabel();
 
             if (session.ActiveBoss != null && bossHpFill != null)
@@ -525,9 +546,103 @@ namespace YokaiBlast.UI
 
         private void HandleUltiChanged(float current, float max, bool isReady)
         {
-            if (ultiGaugeFill != null) ultiGaugeFill.fillAmount = Mathf.Clamp01(current / Mathf.Max(1f, max));
-            if (ultiGaugeLabel != null) ultiGaugeLabel.text = isReady ? "SOUL REVERSAL READY!" : $"ULTI {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
-            if (soulReversalButton != null) soulReversalButton.interactable = isReady;
+            RefreshUltiVisuals();
+        }
+
+        private void EnsureUltiFeedbackVisuals()
+        {
+            if (!hasUltiLabelBaseColor && ultiGaugeLabel != null)
+            {
+                ultiLabelBaseColor = ultiGaugeLabel.color;
+                hasUltiLabelBaseColor = true;
+            }
+            if (soulReversalButton == null) return;
+
+            if (ultiBorderImage == null)
+            {
+                Transform borderTf = soulReversalButton.transform.Find("Border");
+                if (borderTf != null) ultiBorderImage = borderTf.GetComponent<UnityEngine.UI.Image>();
+            }
+
+            if (ultiGlowRing == null && ultiGaugeFill != null && ultiGaugeFill.sprite != null && soulReversalButton.transform.parent != null)
+            {
+                RectTransform btnRect = soulReversalButton.GetComponent<RectTransform>();
+                GameObject go = new GameObject("UltiGlowOutline", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                RectTransform rect = go.GetComponent<RectTransform>();
+                rect.SetParent(soulReversalButton.transform.parent, false);
+                rect.SetSiblingIndex(soulReversalButton.transform.GetSiblingIndex());
+                rect.anchorMin = btnRect.anchorMin;
+                rect.anchorMax = btnRect.anchorMax;
+                rect.pivot = btnRect.pivot;
+                rect.anchoredPosition = btnRect.anchoredPosition;
+                rect.sizeDelta = btnRect.sizeDelta + new Vector2(24f, 24f);
+
+                ultiGlowRing = go.GetComponent<UnityEngine.UI.Image>();
+                ultiGlowRing.sprite = ultiGaugeFill.sprite;
+                ultiGlowRing.raycastTarget = false;
+                ultiGlowRing.enabled = false;
+            }
+        }
+
+        private void RefreshUltiVisuals()
+        {
+            if (session == null) return;
+
+            float current = session.Tanuki.UltiEnergy;
+            float max = session.Tanuki.MaxUltiEnergy;
+            float progress = Mathf.Clamp01(current / Mathf.Max(1f, max));
+            isUltiActive = session.ActiveShadow != null && session.ActiveShadow.IsActive;
+            isUltiReady = session.Tanuki.IsUltiReady && !isUltiActive;
+
+            // Fill is a dark cooldown veil over the icon: sweep 1 -> 0 so ready reveals the bright icon.
+            if (ultiGaugeFill != null) ultiGaugeFill.fillAmount = isUltiReady ? 0f : (1f - progress);
+            if (soulReversalButton != null) soulReversalButton.interactable = isUltiReady;
+            if (ultiBorderImage != null)
+            {
+                ultiBorderImage.color = isUltiActive
+                    ? new Color(0.85f, 0.58f, 1f, 1f)
+                    : (isUltiReady ? Color.white : UltiChargingBorderColor);
+            }
+            if (ultiGlowRing != null) ultiGlowRing.enabled = isUltiReady || isUltiActive;
+            if (!isUltiReady && !isUltiActive)
+            {
+                if (soulReversalButton != null) soulReversalButton.transform.localScale = Vector3.one;
+                if (ultiGlowRing != null) ultiGlowRing.rectTransform.localScale = Vector3.one;
+            }
+
+            if (ultiGaugeLabel != null)
+            {
+                if (isUltiActive)
+                {
+                    ultiGaugeLabel.text = $"SOUL ACTIVE! ({session.ActiveShadow.RemainingAttacks}x)";
+                    ultiGaugeLabel.color = UltiActiveLabelColor;
+                }
+                else if (isUltiReady)
+                {
+                    ultiGaugeLabel.text = "SOUL REVERSAL READY!";
+                    ultiGaugeLabel.color = UltiReadyLabelColor;
+                }
+                else
+                {
+                    ultiGaugeLabel.text = $"ULTI {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
+                    if (hasUltiLabelBaseColor) ultiGaugeLabel.color = ultiLabelBaseColor;
+                }
+            }
+        }
+
+        private void UpdateUltiGlowPulse()
+        {
+            if (ultiGlowRing == null || (!isUltiReady && !isUltiActive)) return;
+
+            float speed = isUltiActive ? 6f : 5f;
+            float pulse = 0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * speed));
+            Color baseGlow = isUltiActive ? UltiActiveGlowColor : UltiReadyGlowColor;
+            baseGlow.a = Mathf.Lerp(isUltiActive ? 0.72f : 0.65f, 1f, pulse);
+            ultiGlowRing.color = baseGlow;
+
+            Vector3 btnScale = isUltiReady ? Vector3.one * Mathf.Lerp(1f, 1.06f, pulse) : Vector3.one;
+            if (soulReversalButton != null) soulReversalButton.transform.localScale = btnScale;
+            ultiGlowRing.rectTransform.localScale = btnScale * Mathf.Lerp(1f, 1.04f, pulse);
         }
 
         private void HandleEnemySpawned(EnemyUnit enemy)
@@ -548,6 +663,7 @@ namespace YokaiBlast.UI
             Vector2 offset = enemy.IsBoss
                 ? Vector2.zero
                 : SquadFormationOffsets[Mathf.Abs(enemy.RuntimeId - 1) % SquadFormationOffsets.Length];
+            offset.y += rect.anchoredPosition.y;
             rect.anchoredPosition = MapLaneXToArena(enemy.PositionX) + offset;
 
             UnityEngine.UI.Image body = go.GetComponent<UnityEngine.UI.Image>();
@@ -569,6 +685,11 @@ namespace YokaiBlast.UI
                     body.preserveAspect = true;
                 }
                 enemy.AttackWindup = anim.GetClipDuration(SpriteAnimState.Attack);
+            }
+
+            if (enemy.Stats.attackTag == TentacleSlamTag && enemy.AttackWindup <= 0f && tentacleSlamVfxFrames != null && tentacleSlamVfxFrames.Length > 0)
+            {
+                enemy.AttackWindup = 0.55f;
             }
 
             enemy.OnAttackStarted += HandleEnemyAttackStarted;
@@ -677,6 +798,8 @@ namespace YokaiBlast.UI
             if (shadowRect != null)
             {
                 shadowRect.gameObject.SetActive(true);
+                // Enemy sprites face left; flip horizontally so the summoned ally faces the enemy lane.
+                shadowRect.localScale = new Vector3(-1f, 1f, 1f);
 
                 if (shadow.CopiedAnimationSet != null)
                 {
@@ -695,22 +818,32 @@ namespace YokaiBlast.UI
                 }
             }
 
-            if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
+            if (shadowLabel != null)
+            {
+                if (shadowRect != null && shadowLabel.rectTransform.parent == shadowRect)
+                {
+                    shadowLabel.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                }
+                shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
+            }
             if (arenaRect != null)
             {
                 JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 82f), "SOUL REVERSAL!", new Color(0.75f, 0.45f, 1f), 32f, 1.0f);
             }
+            RefreshUltiVisuals();
         }
 
         private void HandleShadowAttacked(AlliedShadow shadow, EnemyUnit target, float damage)
         {
             shadowAnimator?.PlayOneShot(SpriteAnimState.Attack);
             if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
+            RefreshUltiVisuals();
         }
 
         private void HandleSoulReversalEnded(AlliedShadow shadow)
         {
             if (shadowRect != null) shadowRect.gameObject.SetActive(false);
+            RefreshUltiVisuals();
         }
 
         private void HandleEnemyAttackStarted(EnemyUnit enemy)
@@ -722,15 +855,39 @@ namespace YokaiBlast.UI
             {
                 StartCoroutine(LaunchProjectileVolleyRoutine(enemy, visual));
             }
+            else if (enemy.Stats.attackTag == TentacleSlamTag && arenaRect != null && tanukiRect != null)
+            {
+                if (visual.attackRoutine != null) StopCoroutine(visual.attackRoutine);
+                visual.attackRoutine = StartCoroutine(AnimateTentacleCasterRoutine(enemy, visual));
+
+                if (tentacleSlamVfxFrames != null && tentacleSlamVfxFrames.Length > 0)
+                {
+                    Vector2 tentaclePos = new Vector2(
+                        (-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x + (tanukiRect.rect.width * 0.52f),
+                        (-arenaRect.rect.height * 0.22f) - 10f);
+                    JuiceFeedback.SpawnSpriteBurst(
+                        this,
+                        GetVfxRoot(),
+                        tentaclePos,
+                        tentacleSlamVfxFrames,
+                        new Vector2(250f, 250f),
+                        frameDuration: 0.16f,
+                        pivot: new Vector2(0.5f, 0f),
+                        pulseScale: false);
+                }
+            }
         }
 
         private void HandleEnemyAttacked(EnemyUnit enemy, float damage, string attackTag)
         {
-            bool showSlash = enemy.Stats.attackType == AttackType.Melee || attackTag == WindSlashTag || attackTag == WaterSplashTag;
+            bool showSlash = enemy.Stats.attackType == AttackType.Melee
+                || attackTag == WindSlashTag
+                || attackTag == WaterSplashTag
+                || attackTag == TentacleSlamTag;
             if (!showSlash || arenaRect == null || tanukiRect == null) return;
 
             Vector2 hitPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.22f, 0f);
-            float vfxSize = attackTag == WindSlashTag ? 175f : 150f;
+            float vfxSize = (attackTag == WindSlashTag || attackTag == TentacleSlamTag) ? 180f : 150f;
             JuiceFeedback.SpawnSpriteBurst(this, GetVfxRoot(), hitPos, meleeHitVfxFrames, new Vector2(vfxSize, vfxSize), frameDuration: 0.15f);
         }
 
@@ -774,9 +931,67 @@ namespace YokaiBlast.UI
                 waveCycles: isWater ? 1f : 2f);
         }
 
+        private System.Collections.IEnumerator AnimateTentacleCasterRoutine(EnemyUnit enemy, EnemyVisualHandle visual)
+        {
+            float windup = enemy.AttackWindup > 0f ? enemy.AttackWindup : 0.55f;
+            float coilEnd = windup * 0.48f;
+            const float recoverDur = 0.34f;
+            float totalDur = windup + recoverDur;
+
+            Vector2 coilOffset = new Vector2(18f, -20f);
+            Vector3 coilScale = new Vector3(1.10f, 0.85f, 1f);
+            Vector2 surgeOffset = new Vector2(-34f, 4f);
+            Vector3 surgeScale = new Vector3(0.95f, 1.07f, 1f);
+
+            float elapsed = 0f;
+            while (elapsed < totalDur && visual.root != null && enemy.IsAlive)
+            {
+                elapsed += Time.deltaTime;
+                Vector2 fromOff, toOff;
+                Vector3 fromScale, toScale;
+                float fromRot, toRot, phaseT;
+
+                if (elapsed < coilEnd)
+                {
+                    fromOff = Vector2.zero; toOff = coilOffset;
+                    fromScale = Vector3.one; toScale = coilScale;
+                    fromRot = 0f; toRot = -6f;
+                    phaseT = elapsed / Mathf.Max(0.01f, coilEnd);
+                }
+                else if (elapsed < windup)
+                {
+                    fromOff = coilOffset; toOff = surgeOffset;
+                    fromScale = coilScale; toScale = surgeScale;
+                    fromRot = -6f; toRot = 9f;
+                    phaseT = (elapsed - coilEnd) / Mathf.Max(0.01f, windup - coilEnd);
+                }
+                else
+                {
+                    fromOff = surgeOffset; toOff = Vector2.zero;
+                    fromScale = surgeScale; toScale = Vector3.one;
+                    fromRot = 9f; toRot = 0f;
+                    phaseT = (elapsed - windup) / recoverDur;
+                }
+
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(phaseT));
+                visual.attackOffset = Vector2.Lerp(fromOff, toOff, t);
+                visual.root.localScale = Vector3.Lerp(fromScale, toScale, t);
+                visual.root.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(fromRot, toRot, t));
+                yield return null;
+            }
+
+            if (visual.root != null)
+            {
+                visual.attackOffset = Vector2.zero;
+                visual.root.localScale = Vector3.one;
+                visual.root.localRotation = Quaternion.identity;
+            }
+            visual.attackRoutine = null;
+        }
+
         private Vector2 GetEnemyAnchoredPos(EnemyUnit enemy, EnemyVisualHandle visual)
         {
-            Vector2 pos = MapLaneXToArena(enemy.PositionX) + visual.formationOffset;
+            Vector2 pos = MapLaneXToArena(enemy.PositionX) + visual.formationOffset + visual.attackOffset;
             if (isSeaStage)
             {
                 pos.y += Mathf.Sin((seaBobTime * 2.1f) + (enemy.RuntimeId * 1.4f)) * 4.5f;

@@ -46,7 +46,7 @@ namespace YokaiBlast.Combat.Tests
             session.HandleLineClear(clearedLineCount: 2, clearedCellCount: 14, triggeredShardCount: 0);
 
             Assert.AreEqual(30f, frontEnemy.CurrentHp, 0.01f);
-            Assert.AreEqual(14f, tanuki.UltiEnergy, 0.01f);
+            Assert.AreEqual(12f, tanuki.UltiEnergy, 0.01f);
             Assert.IsFalse(tanuki.IsUltiReady);
         }
 

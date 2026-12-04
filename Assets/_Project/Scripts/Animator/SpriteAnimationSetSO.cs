@@ -25,7 +25,11 @@ namespace YokaiBlast.Animation
             {
                 for (int i = 0; i < clips.Length; i++)
                 {
-                    if (clips[i].state == state) { clip = clips[i]; return true; }
+                    if (clips[i].state == state && clips[i].frames != null && clips[i].frames.Length > 0)
+                    {
+                        clip = clips[i];
+                        return true;
+                    }
                 }
             }
             clip = null;
