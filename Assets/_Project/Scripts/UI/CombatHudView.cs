@@ -357,13 +357,13 @@ namespace YokaiBlast.UI
                 string nextTarget = session.IsNextTransitionBoss
                     ? "BOSS"
                     : $"Wave {currentWave}/{session.TotalWaves}";
-                waveStatusLabel.text = $"{session.Stage.StageName} | Next: {nextTarget} ({transitionSecond}s)";
+                waveStatusLabel.text = $"{session.Stage.StageName}\nNext: {nextTarget} ({transitionSecond}s)";
                 return;
             }
 
             waveStatusLabel.text = isBossActive && session.ActiveBoss != null
-                ? $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}"
-                : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
+                ? $"{session.Stage.StageName}\nBOSS: {session.ActiveBoss.Stats.displayName}"
+                : $"{session.Stage.StageName}\nWave {currentWave}/{session.TotalWaves}";
         }
 
         private void HandleWaveTransitionStarted(int nextWaveNumber, bool isNextBoss, float duration)
