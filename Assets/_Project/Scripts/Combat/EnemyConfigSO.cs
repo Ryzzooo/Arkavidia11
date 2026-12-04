@@ -19,6 +19,9 @@ namespace YokaiBlast.Combat
         public readonly int goldReward;
         public readonly int expReward;
         public readonly SpriteAnimationSetSO animationSet;
+        public readonly GameObject unitPrefab;
+        public readonly float minSpawnScale;
+        public readonly float maxSpawnScale;
 
         public EnemyStats(
             string enemyId,
@@ -33,7 +36,10 @@ namespace YokaiBlast.Combat
             float attackCooldown,
             int goldReward,
             int expReward,
-            SpriteAnimationSetSO animationSet = null)
+            SpriteAnimationSetSO animationSet = null,
+            GameObject unitPrefab = null,
+            float minSpawnScale = 1f,
+            float maxSpawnScale = 1f)
         {
             this.enemyId = string.IsNullOrWhiteSpace(enemyId) ? "UnknownEnemy" : enemyId;
             this.displayName = string.IsNullOrWhiteSpace(displayName) ? this.enemyId : displayName;
@@ -48,6 +54,11 @@ namespace YokaiBlast.Combat
             this.goldReward = Mathf.Max(0, goldReward);
             this.expReward = Mathf.Max(0, expReward);
             this.animationSet = animationSet;
+            this.unitPrefab = unitPrefab;
+            float clampedMin = Mathf.Max(0.1f, minSpawnScale);
+            float clampedMax = Mathf.Max(0.1f, maxSpawnScale);
+            this.minSpawnScale = Mathf.Min(clampedMin, clampedMax);
+            this.maxSpawnScale = Mathf.Max(clampedMin, clampedMax);
         }
     }
 
@@ -67,6 +78,9 @@ namespace YokaiBlast.Combat
         [SerializeField, Min(0)] private int goldReward = 10;
         [SerializeField, Min(0)] private int expReward = 8;
         [SerializeField] private SpriteAnimationSetSO animationSet;
+        [SerializeField] private GameObject unitPrefab;
+        [SerializeField, Min(0.1f)] private float minSpawnScale = 1f;
+        [SerializeField, Min(0.1f)] private float maxSpawnScale = 1f;
 
         public EnemyStats ToStats()
         {
@@ -83,7 +97,10 @@ namespace YokaiBlast.Combat
                 attackCooldown,
                 goldReward,
                 expReward,
-                animationSet);
+                animationSet,
+                unitPrefab,
+                minSpawnScale,
+                maxSpawnScale);
         }
     }
 }

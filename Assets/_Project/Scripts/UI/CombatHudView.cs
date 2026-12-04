@@ -16,7 +16,6 @@ namespace YokaiBlast.UI
             public RectTransform root;
             public UnityEngine.UI.Image bodyImage;
             public UnityEngine.UI.Image hpFill;
-            public TMP_Text label;
             public Color baseColor;
             public SpriteStateAnimator animator;
             public float lastX;
@@ -32,6 +31,8 @@ namespace YokaiBlast.UI
         [SerializeField] private TMP_Text waveStatusLabel;
         [SerializeField] private RectTransform tanukiRect;
         [SerializeField] private UnityEngine.UI.Image tanukiImage;
+        [SerializeField] private GameObject enemyUnitPrefab;
+        [SerializeField] private Sprite[] meleeHitVfxFrames;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -62,9 +63,13 @@ namespace YokaiBlast.UI
 
         private readonly Dictionary<int, EnemyVisualHandle> enemyVisuals = new Dictionary<int, EnemyVisualHandle>();
 
+        private static readonly Color TanukiHitFlashColor = new Color(1f, 0.28f, 0.28f, 1f);
+
         private CombatSession session;
         private JuiceConfigSO juiceConfig;
-        private Color tanukiBaseColor = new Color(0.95f, 0.68f, 0.32f, 1f);
+        private Color tanukiBaseColor = Color.white;
+        private bool hasTanukiBaseColor;
+        private Coroutine tanukiHitRoutine;
         private SpriteStateAnimator tanukiAnimator;
         private SpriteStateAnimator shadowAnimator; 
         private Vector2 tanukiHomeAnchoredPos;
@@ -131,13 +136,17 @@ namespace YokaiBlast.UI
 
         public void Bind(CombatSession combatSession, JuiceConfigSO config, float arenaSpawnX = 10f)
         {
+            if (!hasTanukiBaseColor && tanukiImage != null)
+            {
+                tanukiBaseColor = tanukiImage.color;
+                hasTanukiBaseColor = true;
+            }
             Unbind();
 
             session = combatSession;
             juiceConfig = config;
             spawnX = Mathf.Max(1f, arenaSpawnX);
             ApplyStageBackground();
-            if (tanukiImage != null) tanukiBaseColor = tanukiImage.color;
             if (tanukiRect != null)
             {
                 if (tanukiAnimator == null) tanukiAnimator = tanukiRect.GetComponent<SpriteStateAnimator>();
@@ -225,6 +234,12 @@ namespace YokaiBlast.UI
             if (activeParallax != null) activeParallax.SetScrolling(false);
             activeParallax = null;
             isSeaStage = false;
+            if (tanukiHitRoutine != null)
+            {
+                StopCoroutine(tanukiHitRoutine);
+                tanukiHitRoutine = null;
+            }
+            if (hasTanukiBaseColor && tanukiImage != null) tanukiImage.color = tanukiBaseColor;
             SetPauseOverlayVisible(false);
             ResetTanukiPose();
             ClearEnemyVisuals();
@@ -268,7 +283,7 @@ namespace YokaiBlast.UI
                 EnemyUnit enemy = enemies[i];
                 if (!enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual)) continue;
 
-                visual.root.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
+                visual.root.anchoredPosition = MapLaneXToArena(enemy.PositionX);
 
                 if (visual.animator != null)
                 {
@@ -374,34 +389,39 @@ namespace YokaiBlast.UI
         {
             if (tanukiRect == null || arenaRect == null || session == null) return;
 
-            if (activeParallax != null && activeParallax.gameObject.activeSelf)
-            {
-                activeParallax.SetScrolling(session.IsInWaveTransition);
-            }
-
             if (!session.IsInWaveTransition)
             {
                 if (wasInWaveTransition) ResetTanukiPose();
                 return;
             }
 
-            if (!wasInWaveTransition && tanukiAnimator != null)
-                tanukiAnimator.SetBaseState(SpriteAnimState.Walk);
-            wasInWaveTransition = true;
-
             float progress = session.WaveTransitionProgress;
-            float centerX = arenaRect.rect.width * 0.5f;
-            float travelT = progress <= 0.5f
-                ? Mathf.SmoothStep(0f, 1f, progress * 2f)
-                : Mathf.SmoothStep(1f, 0f, (progress - 0.5f) * 2f);
+            // Ease-in -> cruise -> ease-out so world scroll reaches 0 right as Tanuki settles back to Idle.
+            float scrollFactor = progress < 0.18f
+                ? Mathf.SmoothStep(0f, 1f, progress / 0.18f)
+                : (progress <= 0.76f ? 1f : Mathf.SmoothStep(1f, 0f, Mathf.Clamp01((progress - 0.76f) / 0.19f)));
 
-            float x = Mathf.Lerp(tanukiHomeAnchoredPos.x, centerX, travelT);
-            tanukiRect.anchoredPosition = new Vector2(x, tanukiHomeAnchoredPos.y);
+            if (activeParallax != null && activeParallax.gameObject.activeSelf)
+            {
+                activeParallax.SetScrollFactor(scrollFactor);
+            }
+
+            float leadT = progress < 0.22f
+                ? Mathf.SmoothStep(0f, 1f, progress / 0.22f)
+                : Mathf.SmoothStep(1f, 0f, Mathf.Clamp01((progress - 0.22f) / 0.72f));
+            tanukiRect.anchoredPosition = new Vector2(tanukiHomeAnchoredPos.x + (leadT * 44f), tanukiHomeAnchoredPos.y);
+
+            if (tanukiAnimator != null)
+            {
+                tanukiAnimator.SetBaseState(progress < 0.94f ? SpriteAnimState.Walk : SpriteAnimState.Idle);
+            }
+            wasInWaveTransition = true;
         }
 
         private void ResetTanukiPose()
         {
             wasInWaveTransition = false;
+            if (activeParallax != null) activeParallax.SetScrolling(false);
             if (tanukiAnimator != null) tanukiAnimator.SetBaseState(SpriteAnimState.Idle);
             if (tanukiRect == null || !hasTanukiHomePos) return;
 
@@ -446,10 +466,23 @@ namespace YokaiBlast.UI
         private void HandleTanukiDamaged(float amount, float currentHp, float maxHp)
         {
             RefreshTanukiBars();
+            tanukiAnimator?.PlayOneShot(SpriteAnimState.Hurt);
+
+            // Reset any in-flight recoil so rapid multi-enemy hits cannot drift Tanuki off home X.
+            if (tanukiHitRoutine != null)
+            {
+                StopCoroutine(tanukiHitRoutine);
+                if (hasTanukiBaseColor && tanukiImage != null) tanukiImage.color = tanukiBaseColor;
+                if (tanukiRect != null && hasTanukiHomePos)
+                {
+                    tanukiRect.anchoredPosition = new Vector2(tanukiHomeAnchoredPos.x, tanukiRect.anchoredPosition.y);
+                }
+            }
+
             float flash = juiceConfig != null ? juiceConfig.HitFlashDuration : 0.08f;
             float recoil = juiceConfig != null ? -juiceConfig.HitKnockbackDistance * 80f : -14f;
+            tanukiHitRoutine = JuiceFeedback.PlayHitFlashAndRecoil(this, tanukiImage, tanukiRect, tanukiBaseColor, Mathf.Max(flash, 0.25f), recoil, TanukiHitFlashColor);
 
-            JuiceFeedback.PlayHitFlashAndRecoil(this, tanukiImage, tanukiRect, tanukiBaseColor, flash, recoil);
             if (arenaRect != null && tanukiRect != null)
             {
                 Vector2 tanukiPopupPos = new Vector2((-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x, (-arenaRect.rect.height * 0.22f) + 120f);
@@ -476,86 +509,51 @@ namespace YokaiBlast.UI
 
         private void HandleEnemySpawned(EnemyUnit enemy)
         {
-            if (arenaRect == null) return;
+            GameObject prefab = enemy.Stats.unitPrefab != null ? enemy.Stats.unitPrefab : enemyUnitPrefab;
+            if (arenaRect == null || prefab == null) return;
 
-            float size = enemy.IsBoss ? 104f : 68f;
-            Color color = enemy.IsBoss
-                ? new Color(0.82f, 0.22f, 0.34f, 1f)
-                : new Color(0.45f, 0.78f, 0.42f, 1f);
+            GameObject go = Instantiate(prefab, arenaRect, false);
+            go.name = $"Enemy_{enemy.Stats.enemyId}_{enemy.RuntimeId}";
 
-            GameObject go = new GameObject($"Enemy_{enemy.Stats.enemyId}_{enemy.RuntimeId}", typeof(RectTransform), typeof(UnityEngine.UI.Image));
             RectTransform rect = go.GetComponent<RectTransform>();
-            rect.SetParent(arenaRect, false);
             if (tanukiRect != null) rect.SetSiblingIndex(tanukiRect.GetSiblingIndex());
-            rect.sizeDelta = new Vector2(size, size);
-            rect.anchoredPosition = MapLaneXToArena(enemy.PositionX, enemy.IsBoss ? 14f : 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            if (!Mathf.Approximately(enemy.Stats.minSpawnScale, 1f) || !Mathf.Approximately(enemy.Stats.maxSpawnScale, 1f))
+            {
+                rect.sizeDelta *= UnityEngine.Random.Range(enemy.Stats.minSpawnScale, enemy.Stats.maxSpawnScale);
+            }
+            rect.anchoredPosition = MapLaneXToArena(enemy.PositionX);
 
             UnityEngine.UI.Image body = go.GetComponent<UnityEngine.UI.Image>();
-            body.color = color;
-            body.raycastTarget = false;
+            if (body != null) body.raycastTarget = false;
 
-            GameObject barBgGo = new GameObject("HpBarBg", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            RectTransform barBgRect = barBgGo.GetComponent<RectTransform>();
-            barBgRect.SetParent(rect, false);
-            barBgRect.anchorMin = new Vector2(0f, 1f);
-            barBgRect.anchorMax = new Vector2(1f, 1f);
-            barBgRect.pivot = new Vector2(0.5f, 0f);
-            barBgRect.anchoredPosition = new Vector2(0f, 6f);
-            barBgRect.sizeDelta = new Vector2(0f, 10f);
-            UnityEngine.UI.Image barBgImage = barBgGo.GetComponent<UnityEngine.UI.Image>();
-            barBgImage.color = new Color(0.1f, 0.1f, 0.12f, 0.9f);
-            barBgImage.raycastTarget = false;
-
-            GameObject fillGo = new GameObject("HpFill", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-            RectTransform fillRect = fillGo.GetComponent<RectTransform>();
-            fillRect.SetParent(barBgRect, false);
-            fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = Vector2.zero;
-            fillRect.offsetMax = Vector2.zero;
-            UnityEngine.UI.Image fillImg = fillGo.GetComponent<UnityEngine.UI.Image>();
-            fillImg.color = new Color(0.95f, 0.28f, 0.28f, 1f);
-            fillImg.type = UnityEngine.UI.Image.Type.Filled;
-            fillImg.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
-            fillImg.raycastTarget = false;
-
-            GameObject labelGo = new GameObject("Name", typeof(RectTransform), typeof(TextMeshProUGUI));
-            RectTransform labelRect = labelGo.GetComponent<RectTransform>();
-            labelRect.SetParent(rect, false);
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            TextMeshProUGUI nameText = labelGo.GetComponent<TextMeshProUGUI>();
-            nameText.text = enemy.Stats.displayName;
-            nameText.fontSize = enemy.IsBoss ? 18f : 14f;
-            nameText.fontStyle = FontStyles.Bold;
-            nameText.alignment = TextAlignmentOptions.Center;
-            nameText.color = Color.white;
-            nameText.raycastTarget = false;
+            Transform fillTf = rect.Find("HpBarBg/HpFill");
+            UnityEngine.UI.Image fillImg = fillTf != null ? fillTf.GetComponent<UnityEngine.UI.Image>() : null;
 
             enemy.OnDamaged += HandleEnemyDamaged;
 
-            SpriteStateAnimator anim = null;
+            SpriteStateAnimator anim = go.GetComponent<SpriteStateAnimator>();
             if (enemy.Stats.animationSet != null)
             {
-                anim = go.AddComponent<SpriteStateAnimator>();
+                if (anim == null) anim = go.AddComponent<SpriteStateAnimator>();
                 anim.Initialize(enemy.Stats.animationSet);
-                body.color = Color.white;        // hilangkan tint hijau/merah
-                body.preserveAspect = true;
-                color = Color.white;             // baseColor untuk hit flash & status
+                if (body != null)
+                {
+                    body.color = Color.white;
+                    body.preserveAspect = true;
+                }
                 enemy.AttackWindup = anim.GetClipDuration(SpriteAnimState.Attack);
             }
 
             enemy.OnAttackStarted += HandleEnemyAttackStarted;
+            enemy.OnAttacked += HandleEnemyAttacked;
 
             enemyVisuals[enemy.RuntimeId] = new EnemyVisualHandle
             {
                 root = rect,
                 bodyImage = body,
                 hpFill = fillImg,
-                label = nameText,
-                baseColor = color,
+                baseColor = body != null ? body.color : Color.white,
                 animator = anim,
                 lastX = enemy.PositionX
             };
@@ -582,7 +580,8 @@ namespace YokaiBlast.UI
 
             if (arenaRect != null)
             {
-                JuiceFeedback.SpawnFloatingText(this, arenaRect, visual.root.anchoredPosition + new Vector2(0f, 45f), $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.88f, 0.35f));
+                float popupOffsetY = visual.root.rect.height > 0f ? visual.root.rect.height + 16f : 120f;
+                JuiceFeedback.SpawnFloatingText(this, arenaRect, visual.root.anchoredPosition + new Vector2(0f, popupOffsetY), $"-{Mathf.CeilToInt(amount)}", new Color(1f, 0.88f, 0.35f));
             }
         }
 
@@ -590,6 +589,7 @@ namespace YokaiBlast.UI
         {
             enemy.OnDamaged -= HandleEnemyDamaged;
             enemy.OnAttackStarted -= HandleEnemyAttackStarted;
+            enemy.OnAttacked -= HandleEnemyAttacked;
 
             if (enemyVisuals.TryGetValue(enemy.RuntimeId, out EnemyVisualHandle visual))
             {
@@ -692,13 +692,27 @@ namespace YokaiBlast.UI
                 visual.animator?.PlayOneShot(SpriteAnimState.Attack);
         }
 
-        private Vector2 MapLaneXToArena(float laneX, float yOffset)
+        private void HandleEnemyAttacked(EnemyUnit enemy, float damage, string attackTag)
+        {
+            if (enemy.Stats.attackType != AttackType.Melee || arenaRect == null || tanukiRect == null) return;
+
+            Vector2 hitPos = new Vector2(
+                (-arenaRect.rect.width * 0.5f) + tanukiRect.anchoredPosition.x + (tanukiRect.rect.width * 0.22f),
+                (-arenaRect.rect.height * 0.22f) + (tanukiRect.rect.height * 0.52f));
+            JuiceFeedback.SpawnSpriteBurst(this, arenaRect, hitPos, meleeHitVfxFrames, new Vector2(150f, 150f));
+        }
+
+        private Vector2 MapLaneXToArena(float laneX)
         {
             float normalized = Mathf.Clamp01(laneX / spawnX);
-            float halfWidth = arenaRect.rect.width * 0.42f;
-            float xPos = Mathf.Lerp(-halfWidth + 120f, halfWidth, normalized);
-            float groundY = (-arenaRect.rect.height * 0.22f) + 34f;
-            return new Vector2(xPos, groundY + yOffset);
+            float tanukiRightEdgeX = hasTanukiHomePos
+                ? (-arenaRect.rect.width * 0.5f) + tanukiHomeAnchoredPos.x + (tanukiRect.rect.width * 0.5f)
+                : -arenaRect.rect.width * 0.35f;
+            float leftEdgeX = tanukiRightEdgeX + 12f;
+            float rightEdgeX = arenaRect.rect.width * 0.45f;
+            float xPos = Mathf.Lerp(leftEdgeX, rightEdgeX, normalized);
+            float groundY = -arenaRect.rect.height * 0.22f;
+            return new Vector2(xPos, groundY);
         }
 
         private void ClearEnemyVisuals()

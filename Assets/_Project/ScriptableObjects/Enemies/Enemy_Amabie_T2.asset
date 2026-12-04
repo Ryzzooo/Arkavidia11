@@ -25,3 +25,6 @@ MonoBehaviour:
   goldReward: 10
   expReward: 7
   animationSet: {fileID: 11400000, guid: 1b08a6237c3586d468b2660d7033daef, type: 2}
+  unitPrefab: {fileID: 100001, guid: a14f90c2e83b4a17b502e4d91c7a6002, type: 3}
+  minSpawnScale: 1
+  maxSpawnScale: 1

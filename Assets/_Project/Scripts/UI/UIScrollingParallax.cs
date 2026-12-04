@@ -51,6 +51,12 @@ namespace YokaiBlast.UI
 
         public void SetScrolling(bool scrolling) => targetScrollFactor = scrolling ? 1f : 0f;
 
+        public void SetScrollFactor(float factor)
+        {
+            currentScrollFactor = Mathf.Clamp01(factor);
+            targetScrollFactor = currentScrollFactor;
+        }
+
         public void ResetScroll()
         {
             currentScrollFactor = 0f;

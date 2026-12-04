@@ -317,5 +317,13 @@ namespace YokaiBlast.Combat.Tests
             Assert.IsTrue(session.IsBossSpawned);
             Assert.IsNotNull(session.ActiveBoss);
         }
+
+        [Test]
+        public void EnemyStats_ClampsAndOrdersSpawnScaleRange()
+        {
+            EnemyStats flipped = new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 30f, 5f, 1.4f, 0.2f, 1.6f, 5, 3, minSpawnScale: 1.25f, maxSpawnScale: 0f);
+            Assert.AreEqual(0.1f, flipped.minSpawnScale, 0.0001f);
+            Assert.AreEqual(1.25f, flipped.maxSpawnScale, 0.0001f);
+        }
     }
 }
