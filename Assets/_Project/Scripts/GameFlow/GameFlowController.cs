@@ -29,6 +29,7 @@ namespace YokaiBlast.GameFlow
         private ProgressionService progression;
         private GameState currentState = GameState.Loading;
         private StageId activeStageId = StageId.Chapter1;
+        private bool isPaused;
 
         private PuzzleGrid puzzleGrid;
         private BlockQueueController queueController;
@@ -90,7 +91,7 @@ namespace YokaiBlast.GameFlow
 
         private void Update()
         {
-            if (currentState == GameState.Playing && combatSession != null)
+            if (currentState == GameState.Playing && !isPaused && combatSession != null)
             {
                 combatSession.Tick(Time.deltaTime);
             }
@@ -235,6 +236,10 @@ namespace YokaiBlast.GameFlow
                 combatHudView.OnNextStageRequested += HandleNextStageRequested;
                 combatHudView.OnReturnToMenuRequested -= EnterMainMenu;
                 combatHudView.OnReturnToMenuRequested += EnterMainMenu;
+                combatHudView.OnPauseRequested -= HandlePauseRequested;
+                combatHudView.OnPauseRequested += HandlePauseRequested;
+                combatHudView.OnResumeRequested -= HandleResumeRequested;
+                combatHudView.OnResumeRequested += HandleResumeRequested;
             }
         }
 
@@ -251,6 +256,8 @@ namespace YokaiBlast.GameFlow
 
         private void CleanupActiveRun()
         {
+            isPaused = false;
+            Time.timeScale = 1f;
             if (puzzleGrid != null) puzzleGrid.OnLinesCleared -= HandleLinesClearedFeedback;
             if (queueController != null) queueController.OnRerolled -= HandleRerolledFeedback;
 
@@ -300,6 +307,19 @@ namespace YokaiBlast.GameFlow
         private void HandleRerolledFeedback(int remaining) => audioManager?.PlaySfx(SfxId.RerollGacha);
         private void HandleSoulReversalInput() => combatSession?.TryActivateSoulReversal();
         private void HandleRetryRequested() => StartStage(activeStageId);
+        private void HandlePauseRequested() => SetPaused(true);
+        private void HandleResumeRequested() => SetPaused(false);
+
+        private void SetPaused(bool paused)
+        {
+            if (paused && currentState != GameState.Playing) return;
+            if (isPaused == paused) return;
+
+            isPaused = paused;
+            Time.timeScale = paused ? 0f : 1f;
+            audioManager?.PlaySfx(SfxId.ButtonClick);
+            combatHudView?.SetPauseOverlayVisible(paused);
+        }
 
         private void HandleNextStageRequested()
         {
@@ -348,6 +368,8 @@ namespace YokaiBlast.GameFlow
 
         private void HandleCombatEndedView(bool isVictory, int clearGold, int clearExp)
         {
+            isPaused = false;
+            Time.timeScale = 1f;
             SetState(isVictory ? GameState.StageClear : GameState.GameOver);
             audioManager?.PlaySfx(isVictory ? SfxId.StageClear : SfxId.GameOver);
 

@@ -143,7 +143,8 @@ namespace YokaiBlast.UI
 
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(Mathf.Min(duration, 0.08f));
-            Time.timeScale = previousScale;
+            // Do not unpause if the player opened the pause menu during hitstop.
+            if (Time.timeScale > 0f) Time.timeScale = previousScale;
         }
 
         private static IEnumerator FloatAndFadeRoutine(RectTransform rect, TextMeshProUGUI text, float lifetime)

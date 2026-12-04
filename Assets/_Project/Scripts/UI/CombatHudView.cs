@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using YokaiBlast.Combat;
@@ -49,6 +50,13 @@ namespace YokaiBlast.UI
         [SerializeField] private UnityEngine.UI.Button nextStageButton;
         [SerializeField] private UnityEngine.UI.Button menuButton;
 
+        [Header("Pause Overlay")]
+        [SerializeField] private UnityEngine.UI.Button pauseButton;
+        [SerializeField] private GameObject pauseOverlayRoot;
+        [SerializeField] private RectTransform pauseCardRect;
+        [SerializeField] private UnityEngine.UI.Button pauseContinueButton;
+        [SerializeField] private UnityEngine.UI.Button pauseMenuButton;
+
         private readonly Dictionary<int, EnemyVisualHandle> enemyVisuals = new Dictionary<int, EnemyVisualHandle>();
 
         private CombatSession session;
@@ -61,6 +69,7 @@ namespace YokaiBlast.UI
         private UIScrollingParallax activeParallax;
         private bool isSeaStage;
         private float seaBobTime;
+        private Tween pauseCardTween;
         private float spawnX = 10f;
         private int lastDisplayedWave = -1;
         private bool lastDisplayedBossState;
@@ -71,6 +80,8 @@ namespace YokaiBlast.UI
         public event Action OnRetryRequested;
         public event Action OnNextStageRequested;
         public event Action OnReturnToMenuRequested;
+        public event Action OnPauseRequested;
+        public event Action OnResumeRequested;
 
         public void ConfigureReferences(
             RectTransform arena,
@@ -138,10 +149,15 @@ namespace YokaiBlast.UI
             WireButton(retryButton, () => OnRetryRequested?.Invoke());
             WireButton(nextStageButton, () => OnNextStageRequested?.Invoke());
             WireButton(menuButton, () => OnReturnToMenuRequested?.Invoke());
+            WireButton(pauseButton, () => OnPauseRequested?.Invoke());
+            WireButton(pauseContinueButton, () => OnResumeRequested?.Invoke());
+            WireButton(pauseMenuButton, () => OnReturnToMenuRequested?.Invoke());
 
             if (bossBarRoot != null) bossBarRoot.SetActive(false);
             if (shadowRect != null) shadowRect.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(false);
+            if (pauseButton != null) pauseButton.gameObject.SetActive(true);
+            SetPauseOverlayVisible(false);
 
             if (session != null)
             {
@@ -205,12 +221,27 @@ namespace YokaiBlast.UI
             if (activeParallax != null) activeParallax.SetScrolling(false);
             activeParallax = null;
             isSeaStage = false;
+            SetPauseOverlayVisible(false);
             ResetTanukiPose();
             ClearEnemyVisuals();
         }
 
+        public void SetPauseOverlayVisible(bool visible)
+        {
+            if (pauseCardTween.isAlive) pauseCardTween.Stop();
+            if (pauseOverlayRoot != null) pauseOverlayRoot.SetActive(visible);
+            if (visible && pauseCardRect != null)
+            {
+                Vector3 start = Vector3.one * 0.92f;
+                pauseCardRect.localScale = start;
+                pauseCardTween = Tween.Scale(pauseCardRect, start, Vector3.one, 0.16f, Ease.OutCubic, useUnscaledTime: true);
+            }
+        }
+
         public void ShowResult(bool isVictory, int stageGold, int stageExp, bool hasNextStage)
         {
+            SetPauseOverlayVisible(false);
+            if (pauseButton != null) pauseButton.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
             if (resultTitleLabel != null) resultTitleLabel.text = isVictory ? "STAGE CLEAR!" : "DEFEAT";
             if (resultRewardLabel != null)
