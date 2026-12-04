@@ -15,10 +15,10 @@ MonoBehaviour:
   menuBgm: {fileID: 8300000, guid: 2bfc5f89e57cea944971d69a797ae8bc, type: 3}
   forestBgm: {fileID: 8300000, guid: 20e7fc6be71ec974f892ff9c63695fe8, type: 3}
   seaBgm: {fileID: 8300000, guid: 20e7fc6be71ec974f892ff9c63695fe8, type: 3}
-  buttonClick: {fileID: 0}
-  blockPick: {fileID: 0}
-  blockPlace: {fileID: 0}
-  lineClear: {fileID: 0}
+  buttonClick: {fileID: 8300000, guid: 91f3c84a7b2e4d16a5c90f3e84d1b602, type: 3}
+  blockPick: {fileID: 8300000, guid: 4c8a2d91e6f047b392e15a7c0b4f83d9, type: 3}
+  blockPlace: {fileID: 8300000, guid: 7e51b93c2a8446f0b3d71c9e52a604f8, type: 3}
+  lineClear: {fileID: 8300000, guid: 3a9d6f20c4e841b587a32f6d91c5e0b4, type: 3}
   mysterySkill: {fileID: 0}
   soulReversal: {fileID: 0}
   rerollGacha: {fileID: 0}
