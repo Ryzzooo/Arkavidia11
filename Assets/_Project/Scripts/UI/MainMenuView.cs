@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using YokaiBlast.Core;
 using YokaiBlast.Progression;
 
@@ -35,7 +36,9 @@ namespace YokaiBlast.UI
         };
 
         [Header("Header Summary")]
-        [SerializeField] private TMP_Text currencySummaryLabel;
+        [SerializeField] private TMP_Text goldSummaryLabel;
+        [SerializeField] private Image expFillImage;
+        [SerializeField] private TMP_Text expSummaryLabel; // Opsional: tampilkan angka EXP / Lv
         [SerializeField] private TMP_Text tanukiSummaryLabel;
 
         [Header("Tab Panels")]
@@ -45,38 +48,38 @@ namespace YokaiBlast.UI
         [SerializeField] private GameObject settingsPanel;
 
         [Header("Bottom Tab Buttons")]
-        [SerializeField] private UnityEngine.UI.Button homeTabButton;
-        [SerializeField] private UnityEngine.UI.Button mapTabButton;
-        [SerializeField] private UnityEngine.UI.Button upgradeTabButton;
-        [SerializeField] private UnityEngine.UI.Button settingsTabButton;
+        [SerializeField] private Button homeTabButton;
+        [SerializeField] private Button mapTabButton;
+        [SerializeField] private Button upgradeTabButton;
+        [SerializeField] private Button settingsTabButton;
 
         [Header("Home & Continuous Chapter Map")]
-        [SerializeField] private UnityEngine.UI.Button quickPlayButton;
+        [SerializeField] private Button quickPlayButton;
         [SerializeField] private TMP_Text quickPlayLabel;
-        [SerializeField] private UnityEngine.UI.Button[] chapterButtons;
+        [SerializeField] private Button[] chapterButtons;
         [SerializeField] private TMP_Text[] chapterLabels;
 
         [Header("Upgrade Actions")]
         [SerializeField] private TMP_Text statPointsHeadingLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeHpButton;
+        [SerializeField] private Button upgradeHpButton;
         [SerializeField] private TMP_Text upgradeHpLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeAtkButton;
+        [SerializeField] private Button upgradeAtkButton;
         [SerializeField] private TMP_Text upgradeAtkLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeFireClawButton;
+        [SerializeField] private Button upgradeFireClawButton;
         [SerializeField] private TMP_Text upgradeFireClawLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeGooeyBoomButton;
+        [SerializeField] private Button upgradeGooeyBoomButton;
         [SerializeField] private TMP_Text upgradeGooeyBoomLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeHealButton;
+        [SerializeField] private Button upgradeHealButton;
         [SerializeField] private TMP_Text upgradeHealLabel;
-        [SerializeField] private UnityEngine.UI.Button upgradeUltiButton;
+        [SerializeField] private Button upgradeUltiButton;
         [SerializeField] private TMP_Text upgradeUltiLabel;
 
         [Header("Settings Controls")]
         [SerializeField] private TMP_Dropdown resolutionDropdown;
-        [SerializeField] private UnityEngine.UI.Toggle fullscreenToggle;
-        [SerializeField] private UnityEngine.UI.Slider bgmSlider;
-        [SerializeField] private UnityEngine.UI.Slider sfxSlider;
-        [SerializeField] private UnityEngine.UI.Toggle muteToggle;
+        [SerializeField] private Toggle fullscreenToggle;
+        [SerializeField] private Slider bgmSlider;
+        [SerializeField] private Slider sfxSlider;
+        [SerializeField] private Toggle muteToggle;
 
         private ProgressionService progression;
         private int selectedResolutionIndex;
@@ -89,7 +92,8 @@ namespace YokaiBlast.UI
 
         private static readonly Color SelectedTabColor = new Color(0.08f, 0.09f, 0.12f, 0.9f);
         private static readonly Color UnselectedTabColor = new Color(0f, 0f, 0f, 0f);
-        public void ConfigureChapterMap(UnityEngine.UI.Button[] buttons, TMP_Text[] labels)
+
+        public void ConfigureChapterMap(Button[] buttons, TMP_Text[] labels)
         {
             chapterButtons = buttons;
             chapterLabels = labels;
@@ -164,17 +168,29 @@ namespace YokaiBlast.UI
         {
             if (progression == null) return;
 
-            if (currencySummaryLabel != null)
+            if (goldSummaryLabel != null)
             {
-                string expProgress = progression.IsMaxPlayerLevel
-                    ? "MAX"
-                    : $"{progression.Exp}/{progression.ExpToNextLevel} EXP";
-                currencySummaryLabel.text = $"Gold: {progression.Gold}   |   Lv.{progression.PlayerLevel} ({expProgress})";
+                goldSummaryLabel.text = $"{progression.Gold}";
+            }
+
+            float targetExpFill = GetExpFillAmount();
+            if (expFillImage != null)
+            {
+                expFillImage.fillAmount = targetExpFill;
+            }
+
+            if (expSummaryLabel != null)
+            {
+                expSummaryLabel.text = $"{progression.Exp}/{progression.ExpToNextLevel}";
             }
 
             if (tanukiSummaryLabel != null)
             {
-                tanukiSummaryLabel.text = $"Tanuki Lv.{progression.PlayerLevel}  —  HP: {Mathf.CeilToInt(progression.CurrentMaxHp)}   ATK: {Mathf.CeilToInt(progression.CurrentAttackPower)}   |   Points: {progression.StatPoints}";
+                tanukiSummaryLabel.text =
+                    $"TANUKI LV.{progression.PlayerLevel}\n" +
+                    $"HP: {Mathf.CeilToInt(progression.CurrentMaxHp)}\n" +
+                    $"ATK: {Mathf.CeilToInt(progression.CurrentAttackPower)}\n" +
+                    $"POINTS: {progression.StatPoints}";
             }
 
             if (statPointsHeadingLabel != null)
@@ -196,6 +212,15 @@ namespace YokaiBlast.UI
             UpdateSkillButton(upgradeGooeyBoomButton, upgradeGooeyBoomLabel, "Gooey Boom", SkillUpgradeType.GooeyBoom);
             UpdateSkillButton(upgradeHealButton, upgradeHealLabel, "Heal", SkillUpgradeType.Heal);
             UpdateSkillButton(upgradeUltiButton, upgradeUltiLabel, "Soul Reversal", SkillUpgradeType.SoulReversal);
+        }
+
+        private float GetExpFillAmount()
+        {
+            if (progression == null) return 0f;
+            if (progression.IsMaxPlayerLevel) return 1f;
+            if (progression.ExpToNextLevel <= 0f) return 0f;
+
+            return Mathf.Clamp01(progression.Exp / progression.ExpToNextLevel);
         }
 
         private void OnDestroy()
@@ -226,7 +251,7 @@ namespace YokaiBlast.UI
             }
         }
 
-        private static void SetTabHighlight(UnityEngine.UI.Button tabButton, bool isSelected)
+        private static void SetTabHighlight(Button tabButton, bool isSelected)
         {
             if (tabButton == null || tabButton.targetGraphic == null) return;
 
@@ -290,7 +315,7 @@ namespace YokaiBlast.UI
             Screen.SetResolution(res.x, res.y, fullscreen);
         }
 
-        private void UpdateStatButton(UnityEngine.UI.Button button, TMP_Text label, string title, StatUpgradeType statType)
+        private void UpdateStatButton(Button button, TMP_Text label, string title, StatUpgradeType statType)
         {
             int level = progression.GetStatLevel(statType);
             int cost = progression.GetStatUpgradeCost(statType);
@@ -298,7 +323,7 @@ namespace YokaiBlast.UI
             if (label != null) label.text = $"{title} Lv.{level} -> {level + 1} ({cost} Pt)";
         }
 
-        private void UpdateSkillButton(UnityEngine.UI.Button button, TMP_Text label, string title, SkillUpgradeType skillType)
+        private void UpdateSkillButton(Button button, TMP_Text label, string title, SkillUpgradeType skillType)
         {
             int level = progression.GetSkillLevel(skillType);
             int cost = progression.GetSkillUpgradeCost(skillType);
@@ -306,7 +331,7 @@ namespace YokaiBlast.UI
             if (label != null) label.text = $"{title} Lv.{level} -> {level + 1} ({cost} Gold)";
         }
 
-        private void WireButton(UnityEngine.UI.Button button, Action callback)
+        private void WireButton(Button button, Action callback)
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
