@@ -22,6 +22,9 @@ namespace YokaiBlast.UI
         [SerializeField] private RectTransform arenaRect;
         [SerializeField] private GameObject defaultArenaGround;
         [SerializeField] private UIScrollingParallax forestParallax;
+        [SerializeField] private UIScrollingParallax seaParallax;
+        [SerializeField] private RectTransform tanukiBoatRect;
+        [SerializeField] private Vector2 tanukiBoatOffset = Vector2.zero;
         [SerializeField] private TMP_Text waveStatusLabel;
         [SerializeField] private RectTransform tanukiRect;
         [SerializeField] private UnityEngine.UI.Image tanukiImage;
@@ -55,6 +58,9 @@ namespace YokaiBlast.UI
         private Vector2 tanukiHomeAnchoredPos;
         private bool hasTanukiHomePos;
         private bool wasInWaveTransition;
+        private UIScrollingParallax activeParallax;
+        private bool isSeaStage;
+        private float seaBobTime;
         private float spawnX = 10f;
         private int lastDisplayedWave = -1;
         private bool lastDisplayedBossState;
@@ -196,7 +202,9 @@ namespace YokaiBlast.UI
                 session = null;
             }
 
-            if (forestParallax != null) forestParallax.SetScrolling(false);
+            if (activeParallax != null) activeParallax.SetScrolling(false);
+            activeParallax = null;
+            isSeaStage = false;
             ResetTanukiPose();
             ClearEnemyVisuals();
         }
@@ -246,6 +254,7 @@ namespace YokaiBlast.UI
             }
 
             UpdateTanukiExploreAnimation();
+            UpdateTanukiBoatBob();
             RefreshWaveLabel();
 
             if (session.ActiveBoss != null && bossHpFill != null)
@@ -322,9 +331,9 @@ namespace YokaiBlast.UI
         {
             if (tanukiRect == null || arenaRect == null || session == null) return;
 
-            if (forestParallax != null && forestParallax.gameObject.activeSelf)
+            if (activeParallax != null && activeParallax.gameObject.activeSelf)
             {
-                forestParallax.SetScrolling(session.IsInWaveTransition);
+                activeParallax.SetScrolling(session.IsInWaveTransition);
             }
 
             if (!session.IsInWaveTransition)
@@ -355,6 +364,30 @@ namespace YokaiBlast.UI
 
             tanukiRect.anchoredPosition = tanukiHomeAnchoredPos;
             tanukiRect.localRotation = Quaternion.identity;
+            if (tanukiBoatRect != null && isSeaStage)
+            {
+                tanukiBoatRect.anchoredPosition = tanukiHomeAnchoredPos + tanukiBoatOffset;
+                tanukiBoatRect.localRotation = Quaternion.identity;
+            }
+        }
+
+        private void UpdateTanukiBoatBob()
+        {
+            if (!isSeaStage || tanukiRect == null || !hasTanukiHomePos) return;
+
+            seaBobTime += Time.deltaTime;
+            float bobY = Mathf.Sin(seaBobTime * 1.7f) * 5.5f;
+            float tiltZ = Mathf.Cos(seaBobTime * 1.7f) * 3.5f;
+
+            // Preserve X from hit recoil or wave walk while bobbing vertically with the sea waves.
+            tanukiRect.anchoredPosition = new Vector2(tanukiRect.anchoredPosition.x, tanukiHomeAnchoredPos.y + bobY);
+            tanukiRect.localRotation = Quaternion.Euler(0f, 0f, tiltZ);
+
+            if (tanukiBoatRect != null)
+            {
+                tanukiBoatRect.anchoredPosition = tanukiRect.anchoredPosition + tanukiBoatOffset;
+                tanukiBoatRect.localRotation = tanukiRect.localRotation;
+            }
         }
 
         private void RefreshTanukiBars()
@@ -589,14 +622,26 @@ namespace YokaiBlast.UI
 
         private void ApplyStageBackground()
         {
-            bool useForest = session != null && session.Stage.StageId <= StageId.Chapter3;
+            isSeaStage = session != null && session.Stage.StageId >= StageId.Chapter4;
+            bool useForest = session != null && !isSeaStage;
+            seaBobTime = 0f;
+
             if (forestParallax != null)
             {
                 forestParallax.gameObject.SetActive(useForest);
                 if (useForest) forestParallax.ResetScroll();
             }
 
-            if (defaultArenaGround != null) defaultArenaGround.SetActive(!useForest);
+            if (seaParallax != null)
+            {
+                seaParallax.gameObject.SetActive(isSeaStage);
+                if (isSeaStage) seaParallax.ResetScroll();
+            }
+
+            activeParallax = isSeaStage ? seaParallax : (useForest ? forestParallax : null);
+
+            if (tanukiBoatRect != null) tanukiBoatRect.gameObject.SetActive(isSeaStage);
+            if (defaultArenaGround != null) defaultArenaGround.SetActive(activeParallax == null);
         }
 
         private static void WireButton(UnityEngine.UI.Button button, Action callback)
