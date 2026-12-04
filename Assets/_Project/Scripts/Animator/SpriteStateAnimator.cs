@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using YokaiBlast.Animation;
 
-namespace YokaiBlast.UI
+namespace YokaiBlast.Animation
 {
     [RequireComponent(typeof(Image))]
     public sealed class SpriteStateAnimator : MonoBehaviour

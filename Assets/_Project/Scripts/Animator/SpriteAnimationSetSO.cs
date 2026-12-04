@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace YokaiBlast.UI
+namespace YokaiBlast.Animation
 {
     public enum SpriteAnimState { Idle, Walk, Attack, Hurt, Death }
 

@@ -2,7 +2,8 @@
     "name": "YokaiBlast.Combat",
     "rootNamespace": "YokaiBlast.Combat",
     "references": [
-        "YokaiBlast.Core"
+        "YokaiBlast.Core",
+        "YokaiBlast.Animator"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -24,3 +24,4 @@ MonoBehaviour:
   attackCooldown: 1.65
   goldReward: 5
   expReward: 3
+  animationSet: {fileID: 11400000, guid: 229df027b2fb30942858f9031e409caf, type: 2}

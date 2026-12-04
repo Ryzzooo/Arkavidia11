@@ -1,5 +1,6 @@
 using UnityEngine;
 using YokaiBlast.Core;
+using YokaiBlast.Animation;
 
 namespace YokaiBlast.Combat
 {
@@ -17,6 +18,7 @@ namespace YokaiBlast.Combat
         public readonly float attackCooldown;
         public readonly int goldReward;
         public readonly int expReward;
+        public readonly SpriteAnimationSetSO animationSet;
 
         public EnemyStats(
             string enemyId,
@@ -30,7 +32,8 @@ namespace YokaiBlast.Combat
             float attackRange,
             float attackCooldown,
             int goldReward,
-            int expReward)
+            int expReward,
+            SpriteAnimationSetSO animationSet = null)
         {
             this.enemyId = string.IsNullOrWhiteSpace(enemyId) ? "UnknownEnemy" : enemyId;
             this.displayName = string.IsNullOrWhiteSpace(displayName) ? this.enemyId : displayName;
@@ -44,6 +47,7 @@ namespace YokaiBlast.Combat
             this.attackCooldown = Mathf.Max(0.2f, attackCooldown);
             this.goldReward = Mathf.Max(0, goldReward);
             this.expReward = Mathf.Max(0, expReward);
+            this.animationSet = animationSet;
         }
     }
 
@@ -62,6 +66,7 @@ namespace YokaiBlast.Combat
         [SerializeField, Min(0.2f)] private float attackCooldown = 1.6f;
         [SerializeField, Min(0)] private int goldReward = 10;
         [SerializeField, Min(0)] private int expReward = 8;
+        [SerializeField] private SpriteAnimationSetSO animationSet;
 
         public EnemyStats ToStats()
         {
@@ -77,7 +82,8 @@ namespace YokaiBlast.Combat
                 attackRange,
                 attackCooldown,
                 goldReward,
-                expReward);
+                expReward,
+                animationSet);
         }
     }
 }
