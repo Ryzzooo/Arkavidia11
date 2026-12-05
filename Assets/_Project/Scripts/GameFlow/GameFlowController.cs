@@ -241,6 +241,8 @@ namespace YokaiBlast.GameFlow
                 combatHudView.OnPauseRequested += HandlePauseRequested;
                 combatHudView.OnResumeRequested -= HandleResumeRequested;
                 combatHudView.OnResumeRequested += HandleResumeRequested;
+                combatHudView.OnUpgradeRequested -= HandleUpgradeRequested;
+                combatHudView.OnUpgradeRequested += HandleUpgradeRequested;
             }
         }
 
@@ -377,6 +379,12 @@ namespace YokaiBlast.GameFlow
             int nextIndex = (int)activeStageId + 1;
             bool hasNextStage = nextIndex < Enum.GetValues(typeof(StageId)).Length;
             combatHudView?.ShowResult(isVictory, clearGold, clearExp, hasNextStage);
+        }
+
+        private void HandleUpgradeRequested()
+        {
+            EnterMainMenu();
+            mainMenuView?.SelectTab(MenuTab.Upgrade);
         }
 
         private void TriggerMicroShake(float scale)

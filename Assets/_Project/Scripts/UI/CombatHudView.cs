@@ -113,6 +113,7 @@ namespace YokaiBlast.UI
         private bool hasUltiLabelBaseColor;
         private bool isUltiReady;
         private bool isUltiActive;
+        private string menuButtonDefaultText;
 
         public event Action OnSoulReversalRequested;
         public event Action OnRetryRequested;
@@ -120,6 +121,7 @@ namespace YokaiBlast.UI
         public event Action OnReturnToMenuRequested;
         public event Action OnPauseRequested;
         public event Action OnResumeRequested;
+        public event Action OnUpgradeRequested;
 
         public void ConfigureReferences(
             RectTransform arena,
@@ -314,6 +316,21 @@ namespace YokaiBlast.UI
             }
 
             if (nextStageButton != null) nextStageButton.gameObject.SetActive(isVictory && hasNextStage);
+
+            if (menuButton != null)
+            {
+                TMP_Text menuLabel = menuButton.GetComponentInChildren<TMP_Text>(true);
+                if (menuLabel != null)
+                {
+                    if (menuButtonDefaultText == null) menuButtonDefaultText = menuLabel.text;
+                    menuLabel.text = isVictory ? menuButtonDefaultText : "UPGRADE";
+                }
+
+                if (isVictory)
+                    WireButton(menuButton, () => OnReturnToMenuRequested?.Invoke());
+                else
+                    WireButton(menuButton, () => OnUpgradeRequested?.Invoke());
+            }
         }
 
         private void LateUpdate()
