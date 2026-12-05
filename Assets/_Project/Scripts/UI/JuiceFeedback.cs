@@ -6,6 +6,7 @@ namespace YokaiBlast.UI
 {
     public static class JuiceFeedback
     {
+        private static bool hitstopActive;
         public static Coroutine PlayScalePunch(MonoBehaviour host, Transform target, float peakScale, float duration)
         {
             if (host == null || !host.isActiveAndEnabled || target == null || duration <= 0f) return null;
@@ -230,13 +231,26 @@ namespace YokaiBlast.UI
 
         private static IEnumerator HitstopRoutine(float duration)
         {
-            float previousScale = Time.timeScale;
-            if (previousScale <= 0f) yield break;
+            // Hitstop lain sedang berjalan: abaikan, supaya previousScale tidak pernah menangkap 0.05.
+            if (hitstopActive) yield break;
 
-            Time.timeScale = 0.05f;
-            yield return new WaitForSecondsRealtime(Mathf.Min(duration, 0.08f));
-            // Do not unpause if the player opened the pause menu during hitstop.
-            if (Time.timeScale > 0f) Time.timeScale = previousScale;
+            float previousScale = Time.timeScale;
+            if (previousScale <= 0f) yield break;   // sedang pause
+
+            hitstopActive = true;
+            try
+            {
+                Time.timeScale = 0.05f;
+                yield return new WaitForSecondsRealtime(Mathf.Min(duration, 0.08f));
+
+                // Jangan membatalkan pause kalau pemain membuka menu saat hitstop.
+                if (Time.timeScale > 0f) Time.timeScale = previousScale;
+            }
+            finally
+            {
+                // Tetap jalan walau coroutine dihentikan (pindah stage, host dinonaktifkan).
+                hitstopActive = false;
+            }
         }
 
         private static IEnumerator FloatAndFadeRoutine(RectTransform rect, TextMeshProUGUI text, float lifetime)

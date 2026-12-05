@@ -106,6 +106,11 @@ namespace YokaiBlast.GridPuzzle
             }
         }
 
+        public void RecheckPlayableMoves()
+        {
+            CheckPlayableMoves();
+        }
+
         public bool TryPlaceFromSlot(int slotIndex, Vector2Int origin, out PlacementResult result)
         {
             result = PlacementResult.Failed;

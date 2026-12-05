@@ -475,14 +475,14 @@ namespace YokaiBlast.UI
             if (isBossActive && session.ActiveBoss != null)
             {
                 waveStatusLabel.text = session.IsEndless
-                    ? $"{session.Stage.StageName}   |   Wave {currentWave} BOSS: {session.ActiveBoss.Stats.displayName}"
-                    : $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}";
+                    ? $"{session.Stage.StageName}\nWave {currentWave} BOSS: {session.ActiveBoss.Stats.displayName}"
+                    : $"{session.Stage.StageName}\nBOSS: {session.ActiveBoss.Stats.displayName}";
                 return;
             }
 
             waveStatusLabel.text = session.IsEndless
-                ? $"{session.Stage.StageName}   |   Wave {currentWave}"
-                : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
+                ? $"{session.Stage.StageName}\nWave {currentWave}"
+                : $"{session.Stage.StageName}\nWave {currentWave}/{session.TotalWaves}";
         }
 
         private void HandleWaveTransitionStarted(int nextWaveNumber, bool isNextBoss, float duration)

@@ -493,7 +493,10 @@ namespace YokaiBlast.GameFlow
 
         private void HandleEnemySpawnedResolveGrid(EnemyUnit enemy)
         {
-            puzzleGrid?.ResolvePendingLines();
+            if (puzzleGrid != null && puzzleGrid.ResolvePendingLines())
+            {
+                queueController?.RecheckPlayableMoves();
+            }
         }
 
         private bool HasVisibleEnemyForTutorial()
