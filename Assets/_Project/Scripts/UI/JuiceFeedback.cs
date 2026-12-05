@@ -135,7 +135,8 @@ namespace YokaiBlast.UI
             Vector2? spriteSize = null,
             Color? tint = null,
             float waveHeight = 28f,
-            float waveCycles = 2f)
+            float waveCycles = 2f,
+            bool flipX = false)
         {
             if (host == null || !host.isActiveAndEnabled || parent == null || sprites == null || sprites.Length == 0) return;
 
@@ -154,7 +155,7 @@ namespace YokaiBlast.UI
                 Vector2 spawnPos = startPos + new Vector2(Random.Range(-10f, 10f), Random.Range(-22f, 22f));
                 Vector2 hitOffset = new Vector2(Random.Range(-10f, 10f), Random.Range(-20f, 20f));
                 Vector2 scaledSize = size * Random.Range(0.8f, 1.25f);
-                host.StartCoroutine(ProjectileRoutine(parent, sprite, spawnPos, endPos + hitOffset, duration, delay, waveAmp, waveCycles, scaledSize, baseTint));
+                host.StartCoroutine(ProjectileRoutine(parent, sprite, spawnPos, endPos + hitOffset, duration, delay, waveAmp, waveCycles, scaledSize, baseTint, flipX));
             }
         }
 
@@ -340,7 +341,8 @@ namespace YokaiBlast.UI
             float waveAmp,
             float waveCycles,
             Vector2 size,
-            Color baseTint)
+            Color baseTint,
+            bool flipX)
         {
             float wait = 0f;
             while (wait < delay && parent != null)
@@ -353,6 +355,7 @@ namespace YokaiBlast.UI
 
             UnityEngine.UI.Image img = CreateVfxImage(parent, "ProjectileVfx", startPos, size, sprite);
             RectTransform rect = img.rectTransform;
+            if (flipX) rect.localScale = new Vector3(-1f, 1f, 1f);
 
             float baseAngle = Random.Range(-10f, 10f);
             float elapsed = 0f;

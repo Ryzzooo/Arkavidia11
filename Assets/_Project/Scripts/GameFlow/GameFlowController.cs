@@ -261,6 +261,7 @@ namespace YokaiBlast.GameFlow
             combatSession.OnBasicAttackExecuted += HandleBasicAttackFeedback;
             combatSession.OnSkillTriggered += HandleSkillFeedback;
             combatSession.OnSoulReversalActivated += HandleSoulReversalFeedback;
+            combatSession.OnShadowAttacked += HandleShadowAttackedFeedback;
             combatSession.OnCombatEnded += HandleCombatEndedView;
         }
 
@@ -278,6 +279,7 @@ namespace YokaiBlast.GameFlow
                 combatSession.OnBasicAttackExecuted -= HandleBasicAttackFeedback;
                 combatSession.OnSkillTriggered -= HandleSkillFeedback;
                 combatSession.OnSoulReversalActivated -= HandleSoulReversalFeedback;
+                combatSession.OnShadowAttacked -= HandleShadowAttackedFeedback;
                 combatSession.OnCombatEnded -= HandleCombatEndedView;
                 combatSession.OnEnemySpawned -= HandleEnemySpawnedResolveGrid;
             }
@@ -381,6 +383,13 @@ namespace YokaiBlast.GameFlow
                 ? configRegistry.JuiceConfig.HitstopDuration
                 : 0.03f;
             JuiceFeedback.PlayHitstop(this, hitstop);
+        }
+
+        private void HandleShadowAttackedFeedback(AlliedShadow shadow, EnemyUnit target, float damage)
+        {
+            string tag = shadow.HasCopiedStats ? shadow.CopiedStats.attackTag : null;
+            audioManager?.PlaySfx(AudioLibrarySO.GetEnemyAttackSfx(tag));
+            TriggerMicroShake(0.55f);
         }
 
         private void HandleCombatEndedView(bool isVictory, int clearGold, int clearExp)

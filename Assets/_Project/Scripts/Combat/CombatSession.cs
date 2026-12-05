@@ -264,7 +264,8 @@ namespace YokaiBlast.Combat
                 boostedDamage,
                 skillSettings.soulReversalAttackCount,
                 skillSettings.soulReversalAttackInterval,
-                sourceEnemy.Stats.animationSet);
+                sourceEnemy.Stats.animationSet,
+                sourceEnemy.Stats);
 
             shadow.OnAttackExecuted += (s, target, damage) => OnShadowAttacked?.Invoke(s, target, damage);
             shadow.OnExpired += s => OnSoulReversalEnded?.Invoke(s);

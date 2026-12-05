@@ -5973,6 +5973,7 @@ GameObject:
   - component: {fileID: 291147149}
   - component: {fileID: 291147148}
   - component: {fileID: 291147151}
+  - component: {fileID: 291147152}
   m_Layer: 0
   m_Name: GameplayScreen
   m_TagString: Untagged
@@ -6046,6 +6047,7 @@ MonoBehaviour:
   - {fileID: 141667066697425091, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   - {fileID: 5874655238880708050, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   tanukiVfx: {fileID: 291147151}
+  soulReversalVfx: {fileID: 291147152}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}
@@ -6129,6 +6131,18 @@ MonoBehaviour:
   tomatoSplatSize: 220
   healPlusSprite: {fileID: 8776154387303644264, guid: 66f85408aa5fe9f45ab6cc1e09485e74, type: 3}
   healPlusSize: 44
+--- !u!114 &291147152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291147146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0097422bb47d113429b7b8473cd12442, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: YokaiBlast.UI::YokaiBlast.UI.SoulReversalVfx
 --- !u!1 &315233316
 GameObject:
   m_ObjectHideFlags: 0

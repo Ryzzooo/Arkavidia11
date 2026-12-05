@@ -151,6 +151,9 @@ namespace YokaiBlast.Combat.Tests
             Assert.AreEqual(0f, tanuki.UltiEnergy, 0.01f);
             Assert.IsNotNull(session.ActiveShadow);
             Assert.AreEqual("Kodama", session.ActiveShadow.CopiedEnemyId);
+            Assert.IsTrue(session.ActiveShadow.HasCopiedStats);
+            Assert.AreEqual("Headbutt", session.ActiveShadow.CopiedStats.attackTag);
+            Assert.AreEqual(AttackType.Melee, session.ActiveShadow.CopiedStats.attackType);
 
             // First tick triggers immediate 1st strike, then 2 more strikes at interval 0.4s.
             session.Tick(0.05f);

@@ -21,11 +21,20 @@ namespace YokaiBlast.Combat
         public bool IsActive => remainingAttacks > 0;
 
         public SpriteAnimationSetSO CopiedAnimationSet { get; }
+        public EnemyStats CopiedStats { get; }
+        public bool HasCopiedStats { get; }
 
         public event Action<AlliedShadow, EnemyUnit, float> OnAttackExecuted;
         public event Action<AlliedShadow> OnExpired;
 
-        public AlliedShadow(string copiedEnemyId, string copiedDisplayName, float attackDamage, int attackCount = 3, float attackInterval = 0.4f, SpriteAnimationSetSO animationSet = null)
+        public AlliedShadow(
+            string copiedEnemyId,
+            string copiedDisplayName,
+            float attackDamage,
+            int attackCount = 3,
+            float attackInterval = 0.4f,
+            SpriteAnimationSetSO animationSet = null,
+            EnemyStats? copiedStats = null)
         {
             this.copiedEnemyId = copiedEnemyId;
             this.copiedDisplayName = copiedDisplayName;
@@ -35,6 +44,8 @@ namespace YokaiBlast.Combat
             // Fire the first shadow strike right away so Soul Reversal feels responsive.
             attackTimer = this.attackInterval;
             CopiedAnimationSet = animationSet;
+            HasCopiedStats = copiedStats.HasValue;
+            CopiedStats = copiedStats ?? default;
         }
 
         public bool Tick(float deltaTime, EnemyUnit target)
