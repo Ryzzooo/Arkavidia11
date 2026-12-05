@@ -257,6 +257,7 @@ namespace YokaiBlast.GameFlow
             puzzleGrid.OnLinesCleared += HandleLinesClearedFeedback;
             queueController.OnRerolled += HandleRerolledFeedback;
             combatSession.Tanuki.OnDamaged += HandleTanukiDamagedFeedback;
+            combatSession.OnEnemyAttacked += HandleEnemyAttackedFeedback;
             combatSession.OnBasicAttackExecuted += HandleBasicAttackFeedback;
             combatSession.OnSkillTriggered += HandleSkillFeedback;
             combatSession.OnSoulReversalActivated += HandleSoulReversalFeedback;
@@ -273,6 +274,7 @@ namespace YokaiBlast.GameFlow
             if (combatSession != null)
             {
                 combatSession.Tanuki.OnDamaged -= HandleTanukiDamagedFeedback;
+                combatSession.OnEnemyAttacked -= HandleEnemyAttackedFeedback;
                 combatSession.OnBasicAttackExecuted -= HandleBasicAttackFeedback;
                 combatSession.OnSkillTriggered -= HandleSkillFeedback;
                 combatSession.OnSoulReversalActivated -= HandleSoulReversalFeedback;
@@ -350,8 +352,12 @@ namespace YokaiBlast.GameFlow
 
         private void HandleTanukiDamagedFeedback(float amount, float currentHp, float maxHp)
         {
-            audioManager?.PlaySfx(SfxId.HitImpact);
             TriggerMicroShake(0.85f);
+        }
+
+        private void HandleEnemyAttackedFeedback(EnemyUnit enemy, float damage, string attackTag)
+        {
+            audioManager?.PlaySfx(AudioLibrarySO.GetEnemyAttackSfx(attackTag));
         }
 
         private void HandleBasicAttackFeedback(EnemyUnit target, float damage, int clearedLines)
@@ -362,7 +368,7 @@ namespace YokaiBlast.GameFlow
 
         private void HandleSkillFeedback(SkillTriggerInfo info)
         {
-            audioManager?.PlaySfx(info.skillType == SkillType.Heal ? SfxId.Heal : SfxId.MysterySkill);
+            audioManager?.PlaySfx(AudioLibrarySO.GetSkillSfx(info.skillType));
             if (info.skillType != SkillType.Heal) TriggerMicroShake(0.9f);
         }
 

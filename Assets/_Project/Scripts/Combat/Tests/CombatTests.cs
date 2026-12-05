@@ -325,5 +325,31 @@ namespace YokaiBlast.Combat.Tests
             Assert.AreEqual(0.1f, flipped.minSpawnScale, 0.0001f);
             Assert.AreEqual(1.25f, flipped.maxSpawnScale, 0.0001f);
         }
+
+        [Test]
+        public void EnemyAttack_ForwardsEnemyAttackTagThroughCombatSession()
+        {
+            TanukiCombatant tanuki = new TanukiCombatant(100f, 10f, 50f);
+            List<WaveDefinition> waves = new List<WaveDefinition>
+            {
+                new WaveDefinition(CreateKodama(hp: 40f, atk: 8f, speed: 20f), 1, 0.5f, 0f)
+            };
+            StageData stage = new StageData(StageId.Chapter1, "Chapter 1", waves, bossStats: null, 10, 10);
+            CombatSession session = new CombatSession(stage, tanuki, SkillSettings.Default, SkillLevels.Default, tanukiX: 0f, enemySpawnX: 1f);
+
+            string receivedTag = null;
+            float receivedDamage = 0f;
+            session.OnEnemyAttacked += (_, dmg, tag) =>
+            {
+                receivedDamage = dmg;
+                receivedTag = tag;
+            };
+
+            session.Tick(0.1f); // spawns Kodama already in attack range (stopX = 1f)
+            session.Tick(1.6f); // exceeds attackCooldown (1.5s) -> strikes Tanuki
+
+            Assert.AreEqual("Headbutt", receivedTag);
+            Assert.AreEqual(8f, receivedDamage, 0.01f);
+        }
     }
 }

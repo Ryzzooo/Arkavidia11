@@ -22,7 +22,13 @@ MonoBehaviour:
   mysterySkill: {fileID: 0}
   soulReversal: {fileID: 0}
   rerollGacha: {fileID: 0}
-  hitImpact: {fileID: 0}
-  heal: {fileID: 0}
+  hitImpact: {fileID: 8300000, guid: b6312586d2fc82449b5b6215dd9244b1, type: 3}
+  heal: {fileID: 8300000, guid: a200d2ab0f07f654791837a30d6e15f1, type: 3}
   stageClear: {fileID: 0}
   gameOver: {fileID: 0}
+  fireClaw: {fileID: 8300000, guid: 125d1f35d7b6b964482cd9d715037260, type: 3}
+  gooeyBoom: {fileID: 8300000, guid: 6d50f09e6e333ef4bb97d8a50d6cab26, type: 3}
+  kodamaHeadbutt: {fileID: 8300000, guid: 2f2e63d76a616cc41ab79bf2fc0a481a, type: 3}
+  tenguWindSlash: {fileID: 8300000, guid: 3618d4faa168e83438514903046f4226, type: 3}
+  amabieWaterSplash: {fileID: 8300000, guid: e53f44996de797440a52fa89c6206331, type: 3}
+  umibozuTentacleSlam: {fileID: 8300000, guid: 64396615b079fc24db9a4c6be25b5150, type: 3}
