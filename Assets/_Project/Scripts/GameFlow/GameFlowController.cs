@@ -273,8 +273,8 @@ namespace YokaiBlast.GameFlow
 
             runBinding?.Dispose();
             runBinding = null;
-            combatHudView?.Unbind();
-            blockQueueView?.Unbind();
+            if (combatHudView != null) combatHudView.Unbind();
+            if (blockQueueView != null) blockQueueView.Unbind();
 
             puzzleGrid = null;
             queueController = null;

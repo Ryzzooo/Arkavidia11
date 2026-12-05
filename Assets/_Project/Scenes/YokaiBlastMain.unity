@@ -4606,16 +4606,16 @@ RectTransform:
   m_GameObject: {fileID: 182047911}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 405178834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -8, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: 8}
+  m_SizeDelta: {x: 180, y: 40}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &182047913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5587,7 +5587,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.7075472, g: 0.7075472, b: 0.7075472, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -5757,6 +5757,19 @@ MonoBehaviour:
   meleeHitVfxFrames:
   - {fileID: -918027574312919460, guid: a0a4e763700377949b89074aad10df1e, type: 3}
   - {fileID: 40444894447868206, guid: 4686a6f4d373d7e49b31d669b2e348cb, type: 3}
+  windSlashVfxFrames:
+  - {fileID: -3423122357542589368, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  - {fileID: -8736377991052833184, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  - {fileID: -3178067960058636243, guid: 224a912fa560eac4996f57f25dbdba83, type: 3}
+  waterSplashVfxFrames:
+  - {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  tentacleSlamVfxFrames:
+  - {fileID: -5445968963389836530, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  - {fileID: 5529849300605134297, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  - {fileID: 3263197391480152571, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  - {fileID: -6043098482096381371, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  - {fileID: 141667066697425091, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  - {fileID: 5874655238880708050, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}
@@ -7651,7 +7664,7 @@ RectTransform:
   m_GameObject: {fileID: 405178833}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 182047912}
@@ -7659,8 +7672,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.28}
   m_AnchorMax: {x: 0, y: 0.28}
-  m_AnchoredPosition: {x: 275, y: 18}
-  m_SizeDelta: {x: 92, y: 92}
+  m_AnchoredPosition: {x: 430, y: 8}
+  m_SizeDelta: {x: 145, y: 145}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &405178835
 MonoBehaviour:
@@ -7674,8 +7687,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.95, g: 0.72, b: 0.19, a: 0.35}
-  m_EffectDistance: {x: 2, y: -2}
+  m_EffectColor: {r: 0.78, g: 0.42, b: 1, a: 0.9}
+  m_EffectDistance: {x: 3, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &405178836
 MonoBehaviour:
@@ -16697,9 +16710,9 @@ RectTransform:
   - {fileID: 512573119}
   - {fileID: 7100001}
   - {fileID: 7200001}
-  - {fileID: 405178834}
   - {fileID: 7200091}
   - {fileID: 380243315}
+  - {fileID: 405178834}
   - {fileID: 7100061}
   - {fileID: 7100071}
   - {fileID: 7200071}
