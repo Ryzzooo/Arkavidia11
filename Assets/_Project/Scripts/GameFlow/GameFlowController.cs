@@ -261,6 +261,7 @@ namespace YokaiBlast.GameFlow
             combatSession.OnBasicAttackExecuted += HandleBasicAttackFeedback;
             combatSession.OnSkillTriggered += HandleSkillFeedback;
             combatSession.OnSoulReversalActivated += HandleSoulReversalFeedback;
+            combatSession.OnShadowAttacked += HandleShadowAttackedFeedback;
             combatSession.OnCombatEnded += HandleCombatEndedView;
         }
 
@@ -278,6 +279,7 @@ namespace YokaiBlast.GameFlow
                 combatSession.OnBasicAttackExecuted -= HandleBasicAttackFeedback;
                 combatSession.OnSkillTriggered -= HandleSkillFeedback;
                 combatSession.OnSoulReversalActivated -= HandleSoulReversalFeedback;
+                combatSession.OnShadowAttacked -= HandleShadowAttackedFeedback;
                 combatSession.OnCombatEnded -= HandleCombatEndedView;
                 combatSession.OnEnemySpawned -= HandleEnemySpawnedResolveGrid;
             }
@@ -335,8 +337,9 @@ namespace YokaiBlast.GameFlow
 
         private void HandleNextStageRequested()
         {
+            if (activeStageId.IsEndless()) return;
             int nextIndex = (int)activeStageId + 1;
-            int maxIndex = Enum.GetValues(typeof(StageId)).Length - 1;
+            int maxIndex = (int)StageId.Chapter6;
             StageId nextStage = (StageId)Mathf.Min(nextIndex, maxIndex);
             StartStage(nextStage);
         }
@@ -382,6 +385,13 @@ namespace YokaiBlast.GameFlow
             JuiceFeedback.PlayHitstop(this, hitstop);
         }
 
+        private void HandleShadowAttackedFeedback(AlliedShadow shadow, EnemyUnit target, float damage)
+        {
+            string tag = shadow.HasCopiedStats ? shadow.CopiedStats.attackTag : null;
+            audioManager?.PlaySfx(AudioLibrarySO.GetEnemyAttackSfx(tag));
+            TriggerMicroShake(0.55f);
+        }
+
         private void HandleCombatEndedView(bool isVictory, int clearGold, int clearExp)
         {
             isPaused = false;
@@ -389,8 +399,21 @@ namespace YokaiBlast.GameFlow
             SetState(isVictory ? GameState.StageClear : GameState.GameOver);
             audioManager?.PlaySfx(isVictory ? SfxId.StageClear : SfxId.GameOver);
 
-            int nextIndex = (int)activeStageId + 1;
-            bool hasNextStage = nextIndex < Enum.GetValues(typeof(StageId)).Length;
+            if (activeStageId.IsEndless())
+            {
+                int waveReached = combatSession != null ? combatSession.DisplayWaveNumber : 1;
+                int bestWave = progression != null ? Mathf.Max(waveReached, progression.GetEndlessBestWave(activeStageId)) : waveReached;
+                combatHudView?.ShowResult(
+                    false,
+                    0,
+                    0,
+                    hasNextStage: false,
+                    customTitle: "ENDLESS OVER",
+                    customSubtitle: $"Wave Reached: {waveReached}   |   Best: Wave {bestWave}");
+                return;
+            }
+
+            bool hasNextStage = activeStageId < StageId.Chapter6;
             combatHudView?.ShowResult(isVictory, clearGold, clearExp, hasNextStage);
         }
 
@@ -429,16 +452,23 @@ namespace YokaiBlast.GameFlow
 
         private static StageData CreateFallbackStage(StageId stageId)
         {
-            bool isSea = stageId >= StageId.Chapter4;
-            bool isBossChapter = stageId == StageId.Chapter3 || stageId == StageId.Chapter6;
+            bool isSea = stageId.IsSeaStage();
             EnemyStats creep = isSea
-                ? new EnemyStats("Amabie", "Amabie", false, AttackType.Ranged, "WaterSplash", 55f, 9f, 1.25f, 4.5f, 1.9f, 9, 6)
-                : new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 30f, 6f, 1.4f, 1.2f, 1.6f, 5, 3);
-            EnemyStats? boss = isBossChapter
-                ? (isSea
-                    ? new EnemyStats("Umibozu", "Umibozu", true, AttackType.Ranged, "TentacleSlam", 340f, 18f, 0.9f, 5.8f, 2.5f, 80, 50)
-                    : new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 190f, 14f, 1.1f, 5.2f, 2.2f, 45, 30))
-                : (EnemyStats?)null;
+                ? new EnemyStats("Amabie", "Amabie", false, AttackType.Ranged, "WaterSplash", 64f, 9f, 1.32f, 4.8f, 2.2f, 10, 7)
+                : new EnemyStats("Kodama", "Kodama", false, AttackType.Melee, "Headbutt", 36f, 6f, 1.45f, 1.2f, 1.6f, 6, 4);
+            EnemyStats regionBoss = isSea
+                ? new EnemyStats("Umibozu", "Umibozu", true, AttackType.Ranged, "TentacleSlam", 560f, 24f, 1.1f, 7.0f, 1.8f, 80, 50)
+                : new EnemyStats("Tengu", "Tengu", true, AttackType.Ranged, "WindSlash", 300f, 18f, 1.2f, 5.8f, 1.9f, 45, 30);
+
+            if (stageId.IsEndless())
+            {
+                string title = isSea ? "Endless: Sea" : "Endless: Forest";
+                EndlessWaveConfig endlessConfig = new EndlessWaveConfig(creep, regionBoss);
+                return new StageData(stageId, title, Array.Empty<WaveDefinition>(), regionBoss, 0, 0, bossDelayBeforeSpawn: 3f, isEndless: true, endlessConfig: endlessConfig);
+            }
+
+            bool isBossChapter = stageId == StageId.Chapter3 || stageId == StageId.Chapter6;
+            EnemyStats? boss = isBossChapter ? (EnemyStats?)regionBoss : null;
 
             WaveDefinition[] waves =
             {

@@ -167,5 +167,42 @@ namespace YokaiBlast.Progression.Tests
             Assert.AreEqual(1, recovered.HpLevel);
             Assert.AreEqual(StageId.Chapter1, recovered.HighestUnlockedStage);
         }
+
+        [Test]
+        public void EndlessUnlocksAndBestWave_UnlockPerRegionBossAndPersistRecord()
+        {
+            string storage = string.Empty;
+            ProgressionService service = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
+
+            Assert.IsFalse(service.IsStageUnlocked(StageId.EndlessForest));
+            Assert.IsFalse(service.IsStageUnlocked(StageId.EndlessSea));
+
+            service.MarkStageCleared(StageId.Chapter1);
+            service.MarkStageCleared(StageId.Chapter2);
+            Assert.IsFalse(service.IsStageUnlocked(StageId.EndlessForest));
+
+            service.MarkStageCleared(StageId.Chapter3);
+            Assert.IsTrue(service.IsStageUnlocked(StageId.EndlessForest));
+            Assert.IsFalse(service.IsStageUnlocked(StageId.EndlessSea));
+            Assert.AreEqual(StageId.Chapter4, service.GetQuickPlayStage());
+
+            service.MarkStageCleared(StageId.Chapter4);
+            service.MarkStageCleared(StageId.Chapter5);
+            Assert.IsFalse(service.IsStageUnlocked(StageId.EndlessSea));
+
+            service.MarkStageCleared(StageId.Chapter6);
+            Assert.IsTrue(service.IsStageUnlocked(StageId.EndlessSea));
+            Assert.AreEqual(StageId.Chapter6, service.GetQuickPlayStage());
+
+            Assert.IsTrue(service.TryRecordEndlessWave(StageId.EndlessForest, 7));
+            Assert.IsFalse(service.TryRecordEndlessWave(StageId.EndlessForest, 5));
+            Assert.IsTrue(service.TryRecordEndlessWave(StageId.EndlessSea, 12));
+
+            ProgressionService reloaded = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
+            Assert.IsTrue(reloaded.IsStageUnlocked(StageId.EndlessForest));
+            Assert.IsTrue(reloaded.IsStageUnlocked(StageId.EndlessSea));
+            Assert.AreEqual(7, reloaded.GetEndlessBestWave(StageId.EndlessForest));
+            Assert.AreEqual(12, reloaded.GetEndlessBestWave(StageId.EndlessSea));
+        }
     }
 }

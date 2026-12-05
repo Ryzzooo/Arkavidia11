@@ -27,4 +27,4 @@ MonoBehaviour:
   soulReversalDamageMultiplier: 1.75
   soulReversalPerLevel: 0.3
   soulReversalAttackCount: 3
-  soulReversalAttackInterval: 0.4
+  soulReversalAttackInterval: 0.85

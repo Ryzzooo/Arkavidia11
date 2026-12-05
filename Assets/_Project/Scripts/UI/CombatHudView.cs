@@ -40,6 +40,7 @@ namespace YokaiBlast.UI
         [SerializeField] private Sprite[] waterSplashVfxFrames;
         [SerializeField] private Sprite[] tentacleSlamVfxFrames;
         [SerializeField] private TanukiCombatVfx tanukiVfx;
+        [SerializeField] private SoulReversalVfx soulReversalVfx;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -104,8 +105,7 @@ namespace YokaiBlast.UI
         private bool hasTanukiBaseColor;
         private Coroutine tanukiHitRoutine;
         private RectTransform vfxRoot;
-        private SpriteStateAnimator tanukiAnimator;
-        private SpriteStateAnimator shadowAnimator; 
+        private SpriteStateAnimator tanukiAnimator; 
         private Vector2 tanukiHomeAnchoredPos;
         private bool hasTanukiHomePos;
         private bool wasInWaveTransition;
@@ -242,6 +242,19 @@ namespace YokaiBlast.UI
             if (tanukiVfx == null) tanukiVfx = GetComponent<TanukiCombatVfx>();
             tanukiVfx?.Bind(session, tanukiAnimator, tanukiRect, GetVfxRoot, GetTanukiCenterInArena, GetEnemyImpactPos);
 
+            if (soulReversalVfx == null) soulReversalVfx = GetComponent<SoulReversalVfx>();
+            soulReversalVfx?.Bind(
+                session,
+                arenaRect,
+                shadowRect,
+                shadowLabel,
+                GetVfxRoot,
+                GetEnemyImpactPos,
+                windSlashVfxFrames,
+                waterSplashVfxFrames,
+                tentacleSlamVfxFrames,
+                meleeHitVfxFrames);
+
             RefreshTanukiBars();
             lastDisplayedWave = -1;
             lastDisplayedBossState = false;
@@ -255,6 +268,7 @@ namespace YokaiBlast.UI
         public void Unbind()
         {
             tanukiVfx?.Unbind();
+            soulReversalVfx?.Unbind();
             if (session != null)
             {
                 session.Tanuki.OnDamaged -= HandleTanukiDamaged;
@@ -313,19 +327,25 @@ namespace YokaiBlast.UI
             }
         }
 
-        public void ShowResult(bool isVictory, int stageGold, int stageExp, bool hasNextStage)
+        public void ShowResult(
+            bool isVictory,
+            int stageGold,
+            int stageExp,
+            bool hasNextStage,
+            string customTitle = null,
+            string customSubtitle = null)
         {
             isLowHp = false;
             if (lowHpVignette != null) lowHpVignette.enabled = false;
             SetPauseOverlayVisible(false);
             if (pauseButton != null) pauseButton.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
-            if (resultTitleLabel != null) resultTitleLabel.text = isVictory ? "STAGE CLEAR!" : "DEFEAT";
+            if (resultTitleLabel != null) resultTitleLabel.text = customTitle ?? (isVictory ? "STAGE CLEAR!" : "DEFEAT");
             if (resultRewardLabel != null)
             {
-                resultRewardLabel.text = isVictory
+                resultRewardLabel.text = customSubtitle ?? (isVictory
                     ? $"Clear Bonus: +{stageGold} Gold  |  +{stageExp} EXP"
-                    : "Upgrade your stats or skills and try again!";
+                    : "Upgrade your stats or skills and try again!");
             }
 
             if (nextStageButton != null) nextStageButton.gameObject.SetActive(isVictory && hasNextStage);
@@ -431,14 +451,22 @@ namespace YokaiBlast.UI
             if (inTransition)
             {
                 string nextTarget = session.IsNextTransitionBoss
-                    ? "BOSS"
-                    : $"Wave {currentWave}/{session.TotalWaves}";
+                    ? (session.IsEndless ? $"BOSS (Wave {currentWave})" : "BOSS")
+                    : (session.IsEndless ? $"Wave {currentWave}" : $"Wave {currentWave}/{session.TotalWaves}");
                 waveStatusLabel.text = $"{session.Stage.StageName}\n Next: {nextTarget} ({transitionSecond}s)";
                 return;
             }
 
-            waveStatusLabel.text = isBossActive && session.ActiveBoss != null
-                ? $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}"
+            if (isBossActive && session.ActiveBoss != null)
+            {
+                waveStatusLabel.text = session.IsEndless
+                    ? $"{session.Stage.StageName}   |   Wave {currentWave} BOSS: {session.ActiveBoss.Stats.displayName}"
+                    : $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}";
+                return;
+            }
+
+            waveStatusLabel.text = session.IsEndless
+                ? $"{session.Stage.StageName}   |   Wave {currentWave}"
                 : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
         }
 
@@ -819,58 +847,11 @@ namespace YokaiBlast.UI
             JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 68f), banner, color, 28f, 0.9f);
         }
 
-        private void HandleSoulReversalActivated(AlliedShadow shadow)
-        {
-            if (shadowRect != null)
-            {
-                shadowRect.gameObject.SetActive(true);
-                // Enemy sprites face left; flip horizontally so the summoned ally faces the enemy lane.
-                shadowRect.localScale = new Vector3(-1f, 1f, 1f);
+        private void HandleSoulReversalActivated(AlliedShadow shadow) => RefreshUltiVisuals();
 
-                if (shadow.CopiedAnimationSet != null)
-                {
-                    if (shadowAnimator == null)
-                        shadowAnimator = shadowRect.GetComponent<SpriteStateAnimator>()
-                                        ?? shadowRect.gameObject.AddComponent<SpriteStateAnimator>();
+        private void HandleShadowAttacked(AlliedShadow shadow, EnemyUnit target, float damage) => RefreshUltiVisuals();
 
-                    shadowAnimator.Initialize(shadow.CopiedAnimationSet);
-
-                    var img = shadowRect.GetComponent<UnityEngine.UI.Image>();
-                    if (img != null)
-                    {
-                        img.color = new Color(0.55f, 0.35f, 0.85f, 0.75f); // tint ungu transparan
-                        img.preserveAspect = true;
-                    }
-                }
-            }
-
-            if (shadowLabel != null)
-            {
-                if (shadowRect != null && shadowLabel.rectTransform.parent == shadowRect)
-                {
-                    shadowLabel.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
-                }
-                shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
-            }
-            if (arenaRect != null)
-            {
-                JuiceFeedback.SpawnFloatingText(this, GetVfxRoot(), new Vector2(0f, 82f), "SOUL REVERSAL!", new Color(0.75f, 0.45f, 1f), 32f, 1.0f);
-            }
-            RefreshUltiVisuals();
-        }
-
-        private void HandleShadowAttacked(AlliedShadow shadow, EnemyUnit target, float damage)
-        {
-            shadowAnimator?.PlayOneShot(SpriteAnimState.Attack);
-            if (shadowLabel != null) shadowLabel.text = $"Shadow\n{shadow.CopiedDisplayName} ({shadow.RemainingAttacks}x)";
-            RefreshUltiVisuals();
-        }
-
-        private void HandleSoulReversalEnded(AlliedShadow shadow)
-        {
-            if (shadowRect != null) shadowRect.gameObject.SetActive(false);
-            RefreshUltiVisuals();
-        }
+        private void HandleSoulReversalEnded(AlliedShadow shadow) => RefreshUltiVisuals();
 
         private void HandleEnemyAttackStarted(EnemyUnit enemy)
         {
@@ -1084,7 +1065,7 @@ namespace YokaiBlast.UI
 
         private void ApplyStageBackground()
         {
-            isSeaStage = session != null && session.Stage.StageId >= StageId.Chapter4;
+            isSeaStage = session != null && session.Stage.StageId.IsSeaStage();
             bool useForest = session != null && !isSeaStage;
             seaBobTime = 0f;
 

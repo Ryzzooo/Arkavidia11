@@ -59,6 +59,12 @@ namespace YokaiBlast.UI
         [SerializeField] private Button[] chapterButtons;
         [SerializeField] private TMP_Text[] chapterLabels;
 
+        [Header("Endless Mode Map Buttons")]
+        [SerializeField] private Button endlessForestButton;
+        [SerializeField] private TMP_Text endlessForestLabel;
+        [SerializeField] private Button endlessSeaButton;
+        [SerializeField] private TMP_Text endlessSeaLabel;
+
         [Header("Upgrade Actions")]
         [SerializeField] private TMP_Text statPointsHeadingLabel;
         [SerializeField] private Button upgradeHpButton;
@@ -118,13 +124,16 @@ namespace YokaiBlast.UI
 
             if (chapterButtons != null)
             {
-                int stageCount = Enum.GetValues(typeof(StageId)).Length;
+                int stageCount = StageIdExtensions.CampaignStageCount;
                 for (int i = 0; i < chapterButtons.Length && i < stageCount; i++)
                 {
                     StageId capturedStage = (StageId)i;
                     WireButton(chapterButtons[i], () => OnPlayStageRequested?.Invoke(capturedStage));
                 }
             }
+
+            WireButton(endlessForestButton, () => OnPlayStageRequested?.Invoke(StageId.EndlessForest));
+            WireButton(endlessSeaButton, () => OnPlayStageRequested?.Invoke(StageId.EndlessSea));
 
             WireButton(upgradeHpButton, () => progression?.TryUpgradeStat(StatUpgradeType.Hp));
             WireButton(upgradeAtkButton, () => progression?.TryUpgradeStat(StatUpgradeType.Attack));
@@ -236,23 +245,45 @@ namespace YokaiBlast.UI
 
         private void RefreshChapterMap(StageId currentFrontier)
         {
-            if (chapterButtons == null) return;
-
-            int stageCount = Enum.GetValues(typeof(StageId)).Length;
-            for (int i = 0; i < chapterButtons.Length && i < stageCount; i++)
+            if (chapterButtons != null)
             {
-                StageId stageId = (StageId)i;
-                bool unlocked = progression.IsStageUnlocked(stageId);
-                bool isCurrent = stageId == currentFrontier;
-
-                if (chapterButtons[i] != null)
+                int stageCount = StageIdExtensions.CampaignStageCount;
+                for (int i = 0; i < chapterButtons.Length && i < stageCount; i++)
                 {
-                    chapterButtons[i].interactable = unlocked;
+                    StageId stageId = (StageId)i;
+                    bool unlocked = progression.IsStageUnlocked(stageId);
+
+                    if (chapterButtons[i] != null)
+                    {
+                        chapterButtons[i].interactable = unlocked;
+                    }
+
+                    if (chapterLabels != null && i < chapterLabels.Length && chapterLabels[i] != null)
+                    {
+                        chapterLabels[i].text = unlocked ? $"{i + 1}" : "?";
+                    }
                 }
+            }
 
-                if (chapterLabels != null && i < chapterLabels.Length && chapterLabels[i] != null)
+            RefreshEndlessButton(endlessForestButton, endlessForestLabel, StageId.EndlessForest, "Clear Ch.3");
+            RefreshEndlessButton(endlessSeaButton, endlessSeaLabel, StageId.EndlessSea, "Clear Ch.6");
+        }
+
+        private void RefreshEndlessButton(Button button, TMP_Text label, StageId stageId, string lockHint)
+        {
+            bool unlocked = progression.IsStageUnlocked(stageId);
+            if (button != null) button.interactable = unlocked;
+
+            if (label != null)
+            {
+                if (!unlocked)
                 {
-                    chapterLabels[i].text = unlocked ? $"{i + 1}" : "?";
+                    label.text = lockHint;
+                }
+                else
+                {
+                    int best = progression.GetEndlessBestWave(stageId);
+                    label.text = best > 0 ? $"ENDLESS\nBest W.{best}" : "ENDLESS";
                 }
             }
         }

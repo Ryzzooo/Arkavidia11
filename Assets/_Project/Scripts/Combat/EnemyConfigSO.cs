@@ -60,6 +60,30 @@ namespace YokaiBlast.Combat
             this.minSpawnScale = Mathf.Min(clampedMin, clampedMax);
             this.maxSpawnScale = Mathf.Max(clampedMin, clampedMax);
         }
+
+        public EnemyStats WithScale(float hpMultiplier, float damageMultiplier, float rewardMultiplier)
+        {
+            float hpScale = Mathf.Max(0.1f, hpMultiplier);
+            float dmgScale = Mathf.Max(0.1f, damageMultiplier);
+            float rewScale = Mathf.Max(0.1f, rewardMultiplier);
+            return new EnemyStats(
+                enemyId,
+                displayName,
+                isBoss,
+                attackType,
+                attackTag,
+                Mathf.Round(maxHp * hpScale),
+                Mathf.Round(attackDamage * dmgScale),
+                moveSpeed,
+                attackRange,
+                attackCooldown,
+                Mathf.RoundToInt(goldReward * rewScale),
+                Mathf.RoundToInt(expReward * rewScale),
+                animationSet,
+                unitPrefab,
+                minSpawnScale,
+                maxSpawnScale);
+        }
     }
 
     [CreateAssetMenu(fileName = "EnemyConfig", menuName = "YokaiBlast/Combat/Enemy Config")]

@@ -40,6 +40,8 @@ namespace YokaiBlast.Combat
         public float BossDelayBeforeSpawn { get; }
         public int ClearGoldReward { get; }
         public int ClearExpReward { get; }
+        public bool IsEndless { get; }
+        public EndlessWaveConfig EndlessConfig { get; }
 
         public StageData(
             StageId stageId,
@@ -48,7 +50,9 @@ namespace YokaiBlast.Combat
             EnemyStats? bossStats,
             int clearGoldReward,
             int clearExpReward,
-            float bossDelayBeforeSpawn = 0f)
+            float bossDelayBeforeSpawn = 0f,
+            bool isEndless = false,
+            EndlessWaveConfig endlessConfig = default)
         {
             StageId = stageId;
             StageName = string.IsNullOrWhiteSpace(stageName) ? stageId.ToString() : stageName;
@@ -58,6 +62,8 @@ namespace YokaiBlast.Combat
             BossDelayBeforeSpawn = Mathf.Max(0f, bossDelayBeforeSpawn);
             ClearGoldReward = Mathf.Max(0, clearGoldReward);
             ClearExpReward = Mathf.Max(0, clearExpReward);
+            IsEndless = isEndless;
+            EndlessConfig = endlessConfig;
         }
     }
 
@@ -72,9 +78,19 @@ namespace YokaiBlast.Combat
         [SerializeField, Min(0)] private int clearGoldReward = 35;
         [SerializeField, Min(0)] private int clearExpReward = 24;
 
+        [Header("Endless Mode")]
+        [SerializeField] private bool isEndless;
+        [SerializeField, Min(1)] private int endlessBossEveryNWaves = 3;
+        [SerializeField, Min(1)] private int endlessBaseCreepCount = 3;
+        [SerializeField, Min(1)] private int endlessMaxCreepCount = 10;
+        [SerializeField, Min(0.2f)] private float endlessBaseSpawnInterval = 2.0f;
+        [SerializeField, Min(0.2f)] private float endlessMinSpawnInterval = 0.75f;
+        [SerializeField, Min(0f)] private float endlessWaveDelay = 3f;
+
         public StageId StageId => stageId;
         public string StageName => string.IsNullOrWhiteSpace(stageName) ? name : stageName;
         public bool HasBoss => bossConfig != null;
+        public bool IsEndless => isEndless;
 
         public StageData ToStageData()
         {
@@ -93,7 +109,22 @@ namespace YokaiBlast.Combat
             }
 
             EnemyStats? boss = bossConfig != null ? (EnemyStats?)bossConfig.ToStats() : null;
-            return new StageData(stageId, StageName, waveList, boss, clearGoldReward, clearExpReward, bossDelayBeforeSpawn);
+            EndlessWaveConfig endlessConfig = default;
+            if (isEndless && waveList.Count > 0)
+            {
+                endlessConfig = new EndlessWaveConfig(
+                    waveList[0].enemyStats,
+                    boss,
+                    endlessBaseCreepCount,
+                    endlessMaxCreepCount,
+                    endlessBaseSpawnInterval,
+                    endlessMinSpawnInterval,
+                    waveList[0].delayBeforeWave,
+                    endlessWaveDelay,
+                    endlessBossEveryNWaves);
+            }
+
+            return new StageData(stageId, StageName, waveList, boss, clearGoldReward, clearExpReward, bossDelayBeforeSpawn, isEndless, endlessConfig);
         }
     }
 }
