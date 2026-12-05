@@ -166,6 +166,31 @@ namespace YokaiBlast.UI
             return true;
         }
 
+        public bool HasAnyPlacement(IReadOnlyList<QueuedBlock> blocks)
+        {
+            if (grid == null || blocks == null) return true;
+
+            bool anyBlock = false;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                QueuedBlock block = blocks[i];
+                if (block.IsEmpty) continue;
+                anyBlock = true;
+
+                int maxX = grid.Width - block.shape.Width;
+                int maxY = grid.Height - block.shape.Height;
+                for (int y = 0; y <= maxY; y++)
+                {
+                    for (int x = 0; x <= maxX; x++)
+                    {
+                        if (grid.PreviewPlacement(block, new Vector2Int(x, y)).isValid) return true;
+                    }
+                }
+            }
+
+            return !anyBlock;
+        }
+
         public void ShowPreview(QueuedBlock block, Vector2Int origin)
         {
             if (grid == null || cellImages == null || block.IsEmpty) return;

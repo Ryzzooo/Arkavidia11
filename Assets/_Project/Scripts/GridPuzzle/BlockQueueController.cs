@@ -13,6 +13,7 @@ namespace YokaiBlast.GridPuzzle
 
         private int remainingRerolls;
         private bool isInputAllowed = true;
+        private bool lastStuckState;
 
         public IReadOnlyList<QueuedBlock> Slots => slots;
         public int RemainingRerolls => remainingRerolls;
@@ -25,6 +26,7 @@ namespace YokaiBlast.GridPuzzle
         public event Action<bool> OnRerollAvailabilityChanged;
         public event Action<int> OnRerolled;
         public event Action OnNoMovesAvailable;
+        public event Action<bool> OnStuckStateChanged;
 
         public BlockQueueController(PuzzleGrid grid, SmartPolyominoGenerator generator, GridSettings settings)
         {
@@ -170,9 +172,14 @@ namespace YokaiBlast.GridPuzzle
 
         private void CheckPlayableMoves()
         {
-            if (HasAnyQueuedBlock() && !HasAnyPlayableMove())
+            bool stuck = HasAnyQueuedBlock() && !HasAnyPlayableMove();
+            if (stuck) OnNoMovesAvailable?.Invoke();
+
+            bool shouldHint = stuck && CanReroll;
+            if (shouldHint != lastStuckState)
             {
-                OnNoMovesAvailable?.Invoke();
+                lastStuckState = shouldHint;
+                OnStuckStateChanged?.Invoke(shouldHint);
             }
         }
     }

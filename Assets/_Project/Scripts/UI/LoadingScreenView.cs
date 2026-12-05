@@ -187,7 +187,6 @@ namespace YokaiBlast.UI
                 statusLabel.text = promptText;
                 SetAlpha(statusLabel, 1f);
 
-                // Calm Japanese-arcade hold-and-fade (no rubbery scale pulsing).
                 promptSequence = Sequence.Create(cycles: -1, cycleMode: CycleMode.Restart, useUnscaledTime: true)
                     .ChainDelay(1.35f)
                     .Chain(Tween.Alpha(statusLabel, 1f, 0.26f, 0.50f, Ease.InOutSine))

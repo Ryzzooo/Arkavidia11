@@ -16,9 +16,76 @@ namespace YokaiBlast.UI
         private BlockQueueController queueController;
         private PuzzleGridView gridView;
         private JuiceConfigSO juiceConfig;
+        private UnityEngine.UI.Image rerollGlowRing;
+        private bool isStuck;
 
         public event Action OnBlockPicked;
         public event Action<PlacementResult, PolyominoShape> OnBlockPlaced;
+
+        private static readonly Color RerollGlowColor = new Color(1f, 0.84f, 0.24f, 1f);
+
+        private void Update()
+        {
+            UpdateRerollGlow();
+        }
+
+        private void HandleStuckStateChanged(bool stuck)
+        {
+            isStuck = stuck;
+        }
+
+        private void EnsureRerollGlow()
+        {
+            if (rerollGlowRing != null || rerollButton == null || rerollButton.transform.parent == null) return;
+
+            UnityEngine.UI.Image source = rerollButton.targetGraphic as UnityEngine.UI.Image;
+            RectTransform btnRect = rerollButton.GetComponent<RectTransform>();
+
+            GameObject go = new GameObject("RerollGlowOutline", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.SetParent(rerollButton.transform.parent, false);
+            rect.SetSiblingIndex(rerollButton.transform.GetSiblingIndex()); // di belakang tombol
+            rect.anchorMin = btnRect.anchorMin;
+            rect.anchorMax = btnRect.anchorMax;
+            rect.pivot = btnRect.pivot;
+            rect.anchoredPosition = btnRect.anchoredPosition;
+            rect.sizeDelta = btnRect.sizeDelta + new Vector2(24f, 24f);
+
+            rerollGlowRing = go.GetComponent<UnityEngine.UI.Image>();
+            if (source != null)
+            {
+                rerollGlowRing.sprite = source.sprite;
+                rerollGlowRing.type = source.type;
+            }
+            rerollGlowRing.raycastTarget = false;
+            rerollGlowRing.enabled = false;
+        }
+
+        private void UpdateRerollGlow()
+        {
+            EnsureRerollGlow();
+            if (rerollGlowRing == null) return;
+
+            if (!isStuck)
+            {
+                if (rerollGlowRing.enabled)
+                {
+                    rerollGlowRing.enabled = false;
+                    rerollButton.transform.localScale = Vector3.one;
+                }
+                return;
+            }
+
+            rerollGlowRing.enabled = true;
+            float pulse = 0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * 5f));
+            Color glow = RerollGlowColor;
+            glow.a = Mathf.Lerp(0.65f, 1f, pulse);
+            rerollGlowRing.color = glow;
+
+            Vector3 scale = Vector3.one * Mathf.Lerp(1f, 1.06f, pulse);
+            rerollButton.transform.localScale = scale;
+            rerollGlowRing.rectTransform.localScale = scale * Mathf.Lerp(1f, 1.04f, pulse);
+        }
 
         public void ConfigureReferences(DraggableBlockSlot[] slots, UnityEngine.UI.Button rerollBtn, TMP_Text rerollLabel)
         {
@@ -58,10 +125,12 @@ namespace YokaiBlast.UI
                 queueController.OnRerollCountChanged += HandleRerollCountChanged;
                 queueController.OnRerollAvailabilityChanged += HandleRerollAvailabilityChanged;
                 queueController.OnRerolled += HandleRerolled;
+                queueController.OnStuckStateChanged += HandleStuckStateChanged;
 
                 HandleQueueChanged(queueController.Slots);
                 HandleRerollCountChanged(queueController.RemainingRerolls, queueController.MaxRerolls);
                 HandleRerollAvailabilityChanged(queueController.CanReroll);
+                isStuck = false;
             }
         }
 
@@ -83,8 +152,12 @@ namespace YokaiBlast.UI
                 queueController.OnRerollCountChanged -= HandleRerollCountChanged;
                 queueController.OnRerollAvailabilityChanged -= HandleRerollAvailabilityChanged;
                 queueController.OnRerolled -= HandleRerolled;
+                queueController.OnStuckStateChanged -= HandleStuckStateChanged;
                 queueController = null;
             }
+            isStuck = false;
+            if (rerollGlowRing != null) rerollGlowRing.enabled = false;
+            if (rerollButton != null) rerollButton.transform.localScale = Vector3.one;
         }
 
         private void OnDestroy()
