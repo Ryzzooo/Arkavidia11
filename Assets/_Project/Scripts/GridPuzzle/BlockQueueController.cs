@@ -115,15 +115,7 @@ namespace YokaiBlast.GridPuzzle
             bool previousCanReroll = CanReroll;
             remainingRerolls--;
 
-            HashSet<string> usedInBatch = new HashSet<string>();
-            for (int i = 0; i < slots.Length; i++)
-            {
-                if (!slots[i].IsEmpty)
-                {
-                    slots[i] = generator.GenerateBlock(grid, isGacha: true, avoidShapeIds: usedInBatch);
-                    if (!slots[i].IsEmpty) usedInBatch.Add(slots[i].shape.ShapeId);
-                }
-            }
+            FillAllSlots(isGacha: true);
 
             OnRerolled?.Invoke(remainingRerolls);
             OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);
