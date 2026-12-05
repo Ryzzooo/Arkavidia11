@@ -94,6 +94,7 @@ namespace YokaiBlast.Combat
             ? Mathf.Max(0f, SoulReversalAutoDelay - ultiReadyTimer)
             : 0f;
         public bool IsBossSpawned => bossSpawned;
+        public bool DefeatedByNoMoves { get; private set; }
 
         public event Action<EnemyUnit> OnEnemySpawned;
         public event Action<EnemyUnit> OnBossSpawned;
@@ -239,6 +240,15 @@ namespace YokaiBlast.Combat
 
             CleanupDeadEnemies();
             EvaluateCombatOutcome();
+        }
+
+        public void ForceDefeat()
+        {
+            if (state != CombatState.Active) return;
+
+            DefeatedByNoMoves = true;
+            state = CombatState.Defeat;
+            OnCombatEnded?.Invoke(false, 0, 0);
         }
 
         public bool TryActivateSoulReversal()

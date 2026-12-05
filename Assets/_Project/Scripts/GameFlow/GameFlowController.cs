@@ -26,6 +26,7 @@ namespace YokaiBlast.GameFlow
         [SerializeField] private BlockQueueView blockQueueView;
         [SerializeField] private TutorialOverlayView tutorialOverlayView;
         [SerializeField] private Transform shakeTarget;
+        [SerializeField] private float deadlockDefeatDelay = 1f;
 
         private enum TutorialPhase
         {
@@ -49,6 +50,8 @@ namespace YokaiBlast.GameFlow
         private BlockQueueController queueController;
         private CombatSession combatSession;
         private GameplayRunBinding runBinding;
+        private Coroutine deadlockRoutine;
+
 
         public GameState CurrentState => currentState;
         public ProgressionService Progression => progression;
@@ -297,6 +300,7 @@ namespace YokaiBlast.GameFlow
         {
             puzzleGrid.OnLinesCleared += HandleLinesClearedFeedback;
             queueController.OnRerolled += HandleRerolledFeedback;
+            queueController.OnDeadlocked += HandleDeadlocked;
             combatSession.Tanuki.OnDamaged += HandleTanukiDamagedFeedback;
             combatSession.OnEnemyAttacked += HandleEnemyAttackedFeedback;
             combatSession.OnBasicAttackExecuted += HandleBasicAttackFeedback;
@@ -304,16 +308,24 @@ namespace YokaiBlast.GameFlow
             combatSession.OnSoulReversalActivated += HandleSoulReversalFeedback;
             combatSession.OnShadowAttacked += HandleShadowAttackedFeedback;
             combatSession.OnCombatEnded += HandleCombatEndedView;
+            
         }
 
         private void CleanupActiveRun()
         {
+            if (deadlockRoutine != null)
+            {
+                StopCoroutine(deadlockRoutine);
+                deadlockRoutine = null;
+            }
+
             isPaused = false;
             tutorialPhase = TutorialPhase.None;
             tutorialOverlayView?.Hide();
             Time.timeScale = 1f;
             if (puzzleGrid != null) puzzleGrid.OnLinesCleared -= HandleLinesClearedFeedback;
             if (queueController != null) queueController.OnRerolled -= HandleRerolledFeedback;
+            if (queueController != null) queueController.OnDeadlocked -= HandleDeadlocked;
 
             if (combatSession != null)
             {
@@ -476,12 +488,22 @@ namespace YokaiBlast.GameFlow
                     0,
                     0,
                     hasNextStage: false,
-                    customTitle: "ENDLESS OVER",
-                    customSubtitle: $"Wave Reached: {waveReached}   |   Best: Wave {bestWave}");
+                    customTitle: combatSession != null && combatSession.DefeatedByNoMoves ? "NO MOVES LEFT!" : "ENDLESS OVER",
+                    customSubtitle: $"Wave Reached: {waveReached}\nBest: Wave {bestWave}");
                 return;
             }
 
             bool hasNextStage = activeStageId < StageId.Chapter6;
+
+            if (!isVictory && combatSession != null && combatSession.DefeatedByNoMoves)
+            {
+                combatHudView?.ShowResult(
+                    false, 0, 0, hasNextStage,
+                    customTitle: "NO MOVES LEFT!",
+                    customSubtitle: "Your board is full. Try again!");
+                return;
+            }
+
             combatHudView?.ShowResult(isVictory, clearGold, clearExp, hasNextStage);
         }
 
@@ -536,6 +558,36 @@ namespace YokaiBlast.GameFlow
             }
 
             return new PolyominoShape("Tutorial_1x1", new[] { Vector2Int.zero }, new Color(0.96f, 0.72f, 0.28f));
+        }
+
+        private void HandleDeadlocked()
+        {
+            if (tutorialPhase != TutorialPhase.None) return;
+            if (deadlockRoutine != null) return;   // sudah dijadwalkan
+
+            deadlockRoutine = StartCoroutine(DeadlockDefeatRoutine());
+        }
+
+        private System.Collections.IEnumerator DeadlockDefeatRoutine()
+        {
+            CombatSession session = combatSession;
+
+            queueController?.SetInputAllowed(false);
+            combatHudView?.ShowNoMovesBanner();
+
+            float elapsed = 0f;
+            while (elapsed < deadlockDefeatDelay)
+            {
+                if (session != combatSession) { deadlockRoutine = null; yield break; }
+                if (!isPaused) elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            deadlockRoutine = null;
+            if (session == combatSession && combatSession != null)
+            {
+                combatSession.ForceDefeat();
+            }
         }
 
         private void HandleExitRequested()

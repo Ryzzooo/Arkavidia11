@@ -18,13 +18,6 @@ namespace YokaiBlast.UI
 
     public sealed class MainMenuView : MonoBehaviour
     {
-        private static readonly Vector2Int[] ResolutionPresets =
-        {
-            new Vector2Int(1280, 720),
-            new Vector2Int(1600, 900),
-            new Vector2Int(1920, 1080)
-        };
-
         private static readonly string[] ChapterTitles =
         {
             "CHAP 1\nForest I\n(4 Waves)",
@@ -81,7 +74,6 @@ namespace YokaiBlast.UI
         [SerializeField] private TMP_Text upgradeUltiLabel;
 
         [Header("Settings Controls")]
-        [SerializeField] private TMP_Dropdown resolutionDropdown;
         [SerializeField] private Toggle fullscreenToggle;
         [SerializeField] private Slider bgmSlider;
         [SerializeField] private Slider sfxSlider;
@@ -89,7 +81,6 @@ namespace YokaiBlast.UI
         [SerializeField] private Button exitButton;
 
         private ProgressionService progression;
-        private int selectedResolutionIndex;
 
         public event Action<StageId> OnPlayStageRequested;
         public event Action<float> OnBgmVolumeChanged;
@@ -318,38 +309,27 @@ namespace YokaiBlast.UI
                 muteToggle.onValueChanged.AddListener(v => OnMuteChanged?.Invoke(v));
             }
 
-            if (resolutionDropdown != null)
-            {
-                resolutionDropdown.onValueChanged.RemoveAllListeners();
-                List<string> options = new List<string>(ResolutionPresets.Length);
-                for (int i = 0; i < ResolutionPresets.Length; i++)
-                {
-                    options.Add($"{ResolutionPresets[i].x} x {ResolutionPresets[i].y}");
-                }
-
-                resolutionDropdown.ClearOptions();
-                resolutionDropdown.AddOptions(options);
-                resolutionDropdown.SetValueWithoutNotify(selectedResolutionIndex);
-                resolutionDropdown.interactable = Application.platform != RuntimePlatform.WebGLPlayer;
-                resolutionDropdown.onValueChanged.AddListener(ApplyResolution);
-            }
-
             if (fullscreenToggle != null)
             {
                 fullscreenToggle.onValueChanged.RemoveAllListeners();
                 fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
-                fullscreenToggle.onValueChanged.AddListener(_ => ApplyResolution(selectedResolutionIndex));
+                fullscreenToggle.onValueChanged.AddListener(ApplyFullscreen);
             }
         }
 
-        private void ApplyResolution(int index)
+        private void ApplyFullscreen(bool fullscreen)
         {
-            selectedResolutionIndex = Mathf.Clamp(index, 0, ResolutionPresets.Length - 1);
             if (Application.platform == RuntimePlatform.WebGLPlayer) return;
 
-            Vector2Int res = ResolutionPresets[selectedResolutionIndex];
-            bool fullscreen = fullscreenToggle != null ? fullscreenToggle.isOn : Screen.fullScreen;
-            Screen.SetResolution(res.x, res.y, fullscreen);
+            if (fullscreen)
+            {
+                Resolution max = Screen.currentResolution;
+                Screen.SetResolution(max.width, max.height, FullScreenMode.FullScreenWindow);
+            }
+            else
+            {
+                Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+            }
         }
 
         private void UpdateStatButton(Button button, TMP_Text label, string title, StatUpgradeType statType)

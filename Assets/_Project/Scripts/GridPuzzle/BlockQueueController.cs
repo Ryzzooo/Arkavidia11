@@ -28,6 +28,7 @@ namespace YokaiBlast.GridPuzzle
         public event Action<int> OnRerolled;
         public event Action OnNoMovesAvailable;
         public event Action<bool> OnStuckStateChanged;
+        public event Action OnDeadlocked;
 
         public BlockQueueController(PuzzleGrid grid, SmartPolyominoGenerator generator, GridSettings settings)
         {
@@ -211,6 +212,11 @@ namespace YokaiBlast.GridPuzzle
             {
                 lastStuckState = shouldHint;
                 OnStuckStateChanged?.Invoke(shouldHint);
+            }
+
+            if (stuck && remainingRerolls <= 0 && !grid.HasPendingLines)
+            {
+                OnDeadlocked?.Invoke();
             }
         }
     }

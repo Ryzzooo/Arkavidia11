@@ -380,6 +380,18 @@ namespace YokaiBlast.UI
                     WireButton(menuButton, () => OnUpgradeRequested?.Invoke());
             }
         }
+        public void ShowNoMovesBanner()
+        {
+            if (arenaRect == null) return;
+            JuiceFeedback.SpawnFloatingText(
+                this,
+                GetVfxRoot(),
+                new Vector2(0f, 60f),
+                "NO MOVES LEFT!",
+                new Color(1f, 0.4f, 0.3f),
+                34f,
+                1.2f);
+        }
 
         private void LateUpdate()
         {
