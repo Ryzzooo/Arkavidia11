@@ -218,7 +218,6 @@ namespace YokaiBlast.Combat
             }
 
             EvaluateCombatOutcome();
-            Debug.Log($"Attack queued, delay={BasicAttackDelay}");
         }
 
         public void ExecuteSkill(SkillType skillType)
@@ -659,8 +658,6 @@ namespace YokaiBlast.Combat
 
         private void ResolveBasicAttack(float damage, int lines)
         {
-            Debug.Log($"Damage resolved at t={Time.time}");
-            // Target dicari ulang saat damage masuk, karena musuh depan bisa sudah mati/berganti.
             EnemyUnit target = FindFrontEnemy();
             if (target == null) return;
 

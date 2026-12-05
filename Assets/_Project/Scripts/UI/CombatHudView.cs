@@ -61,6 +61,9 @@ namespace YokaiBlast.UI
         [SerializeField] private UnityEngine.UI.Button retryButton;
         [SerializeField] private UnityEngine.UI.Button nextStageButton;
         [SerializeField] private UnityEngine.UI.Button menuButton;
+        [SerializeField] private GameObject rewardRowsRoot;
+        [SerializeField] private TMP_Text rewardGoldLabel;
+        [SerializeField] private TMP_Text rewardExpLabel;
 
         [Header("Pause Overlay")]
         [SerializeField] private UnityEngine.UI.Button pauseButton;
@@ -222,8 +225,6 @@ namespace YokaiBlast.UI
                     : 0f;
             }
 
-            Debug.Log($"[HUD] animator={(tanukiAnimator != null)} delay={session.BasicAttackDelay}");
-
             if (session == null) return;
 
             session.Tanuki.OnDamaged += HandleTanukiDamaged;
@@ -341,11 +342,25 @@ namespace YokaiBlast.UI
             if (pauseButton != null) pauseButton.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
             if (resultTitleLabel != null) resultTitleLabel.text = customTitle ?? (isVictory ? "STAGE CLEAR!" : "DEFEAT");
+
+            bool showRewardRows = isVictory && customSubtitle == null && rewardRowsRoot != null;
+
+            if (rewardRowsRoot != null) rewardRowsRoot.SetActive(showRewardRows);
+            if (showRewardRows)
+            {
+                if (rewardGoldLabel != null) rewardGoldLabel.text = $"+{stageGold}";
+                if (rewardExpLabel != null) rewardExpLabel.text = $"+{stageExp}";
+            }
+
             if (resultRewardLabel != null)
             {
-                resultRewardLabel.text = customSubtitle ?? (isVictory
-                    ? $"Clear Bonus: +{stageGold} Gold  |  +{stageExp} EXP"
-                    : "Upgrade your stats or skills and try again!");
+                resultRewardLabel.gameObject.SetActive(!showRewardRows);
+                if (!showRewardRows)
+                {
+                    resultRewardLabel.text = customSubtitle ?? (isVictory
+                        ? $"Clear Bonus: +{stageGold} Gold  |  +{stageExp} EXP"
+                        : "Upgrade your stats or skills and try again!");
+                }
             }
 
             if (nextStageButton != null) nextStageButton.gameObject.SetActive(isVictory && hasNextStage);

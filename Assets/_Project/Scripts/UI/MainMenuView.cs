@@ -233,9 +233,9 @@ namespace YokaiBlast.UI
         {
             if (progression == null) return 0f;
             if (progression.IsMaxPlayerLevel) return 1f;
-            if (progression.ExpToNextLevel <= 0f) return 0f;
+            if (progression.ExpToNextLevel <= 0) return 0f;
 
-            return Mathf.Clamp01(progression.Exp / progression.ExpToNextLevel);
+            return Mathf.Clamp01((float)progression.Exp / progression.ExpToNextLevel);
         }
 
         private void OnDestroy()

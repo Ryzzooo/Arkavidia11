@@ -68,6 +68,24 @@ namespace YokaiBlast.UI
             if (outlineMaterial != null) Destroy(outlineMaterial);
         }
 
+        private void Update()
+        {
+            if (!isReady) return;
+
+            Touchscreen touchScreen = Touchscreen.current;
+            if (touchScreen != null && touchScreen.primaryTouch.press.wasPressedThisFrame)
+            {
+                HandleStartTriggered();
+                return;
+            }
+
+            Pointer pointer = Pointer.current;
+            if (pointer != null && pointer.press.wasPressedThisFrame)
+            {
+                HandleStartTriggered();
+            }
+        }
+
         public void BeginLoading()
         {
             CaptureRestScales();
