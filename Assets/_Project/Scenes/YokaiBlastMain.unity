@@ -5907,6 +5907,8 @@ MonoBehaviour:
   - {fileID: -6043098482096381371, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   - {fileID: 141667066697425091, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   - {fileID: 5874655238880708050, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
+  tomatoProjectileSprite: {fileID: 21300000, guid: e68bec00c4542ec47822f046e60bbd6b, type: 3}
+  tomatoSplatSprite: {fileID: 21300000, guid: ecdd7407aabbe5f4db31e27ffa002ab5, type: 3}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}
@@ -5928,6 +5930,9 @@ MonoBehaviour:
   pauseCardRect: {fileID: 7300041}
   pauseContinueButton: {fileID: 7300064}
   pauseMenuButton: {fileID: 7300084}
+  lowHpVignetteSprite: {fileID: 0}
+  lowHpMaxAlpha: 0.55
+  lowHpPulseSpeed: 2.2
 --- !u!114 &291147149
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10287,6 +10292,7 @@ MonoBehaviour:
   boardSprite: {fileID: 7499154508442906066, guid: 551cdf55dd71f424a986140de152b2cd, type: 3}
   blockTileSheet: {fileID: 8982854199667186166, guid: ecfad95161b242245baa8a8143c41b4e, type: 3}
   blockTileVariants: 5
+  gooeyBoomShardSprite: {fileID: 21300000, guid: e68bec00c4542ec47822f046e60bbd6b, type: 3}
   emptyCellColor: {r: 0.2, g: 0.24, b: 0.34, a: 0.98}
   occupiedCellColor: {r: 0.8235, g: 0.6588, b: 0.549, a: 1}
   shardCellColor: {r: 0.68, g: 0.36, b: 0.96, a: 1}

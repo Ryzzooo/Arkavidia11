@@ -86,6 +86,22 @@ namespace YokaiBlast.UI
             host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration), pulseScale));
         }
 
+        public static void SpawnArcProjectile(
+            MonoBehaviour host,
+            RectTransform parent,
+            Vector2 startPos,
+            Vector2 endPos,
+            Sprite sprite,
+            Vector2 size,
+            float duration,
+            float arcHeight = 64f,
+            float spinDegrees = -540f,
+            System.Action onImpact = null)
+        {
+            if (host == null || !host.isActiveAndEnabled || parent == null || sprite == null) return;
+            host.StartCoroutine(ArcProjectileRoutine(parent, sprite, startPos, endPos, size, duration, arcHeight, spinDegrees, onImpact));
+        }
+
         public static void SpawnProjectileVolley(
             MonoBehaviour host,
             RectTransform parent,
@@ -293,6 +309,37 @@ namespace YokaiBlast.UI
             }
 
             if (rect != null) Object.Destroy(rect.gameObject);
+        }
+
+        private static IEnumerator ArcProjectileRoutine(
+            RectTransform parent,
+            Sprite sprite,
+            Vector2 startPos,
+            Vector2 endPos,
+            Vector2 size,
+            float duration,
+            float arcHeight,
+            float spinDegrees,
+            System.Action onImpact)
+        {
+            UnityEngine.UI.Image img = CreateVfxImage(parent, "TomatoProjectile", startPos, size, sprite);
+            RectTransform rect = img.rectTransform;
+            float flight = Mathf.Max(0.05f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < flight && rect != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / flight);
+                Vector2 pos = Vector2.Lerp(startPos, endPos, t);
+                pos.y += 4f * t * (1f - t) * arcHeight;
+                rect.anchoredPosition = pos;
+                rect.localRotation = Quaternion.Euler(0f, 0f, spinDegrees * t);
+                yield return null;
+            }
+
+            if (rect != null) Object.Destroy(rect.gameObject);
+            onImpact?.Invoke();
         }
 
         private static UnityEngine.UI.Image CreateVfxImage(

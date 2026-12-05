@@ -39,6 +39,8 @@ namespace YokaiBlast.UI
         [SerializeField] private Sprite[] windSlashVfxFrames;
         [SerializeField] private Sprite[] waterSplashVfxFrames;
         [SerializeField] private Sprite[] tentacleSlamVfxFrames;
+        [SerializeField] private Sprite tomatoProjectileSprite;
+        [SerializeField] private Sprite tomatoSplatSprite;
         [SerializeField] private RectTransform shadowRect;
         [SerializeField] private TMP_Text shadowLabel;
         [SerializeField] private GameObject bossBarRoot;
@@ -799,13 +801,25 @@ namespace YokaiBlast.UI
 
         private void HandleBasicAttack(EnemyUnit target, float damage, int clearedLines)
         {
-            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
+            if (session == null || session.BasicAttackDelay <= 0f)
+            {
+                tanukiAnimator?.PlayOneShot(SpriteAnimState.Attack);
+            }
         }
 
         private void HandleSkillTriggered(SkillTriggerInfo info)
         {
             if (arenaRect == null) return;
-            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
+            if (session == null || session.BasicAttackDelay <= 0f)
+            {
+                tanukiAnimator?.PlayOneShot(SpriteAnimState.Attack);
+            }
+
+            if (info.skillType == SkillType.GooeyBoom && tomatoSplatSprite != null
+                && (tomatoProjectileSprite == null || session == null || session.BasicAttackDelay <= 0f))
+            {
+                SpawnTomatoSplat(GetTargetImpactPos(info.primaryTarget));
+            }
 
             string banner = info.skillType switch
             {
@@ -1084,7 +1098,88 @@ namespace YokaiBlast.UI
 
         private void HandleSkillStarted(SkillType type)
         {
-            if (tanukiAnimator != null) tanukiAnimator.PlayOneShot(SpriteAnimState.Attack);
+            if (tanukiAnimator != null)
+            {
+                SpriteAnimState anim = type == SkillType.GooeyBoom && tanukiAnimator.GetClipDuration(SpriteAnimState.SkillAttack) > 0f
+                    ? SpriteAnimState.SkillAttack
+                    : SpriteAnimState.Attack;
+                tanukiAnimator.PlayOneShot(anim);
+            }
+
+            if (type == SkillType.GooeyBoom && arenaRect != null && tanukiRect != null && tomatoProjectileSprite != null)
+            {
+                StartCoroutine(LaunchTomatoThrowRoutine(session?.FindFrontEnemy()));
+            }
+        }
+
+        private System.Collections.IEnumerator LaunchTomatoThrowRoutine(EnemyUnit initialTarget)
+        {
+            CombatSession ownerSession = session;
+            float totalDelay = ownerSession != null && ownerSession.BasicAttackDelay > 0f
+                ? ownerSession.BasicAttackDelay
+                : 1.2f;
+
+            float clipDuration = tanukiAnimator != null ? tanukiAnimator.GetClipDuration(SpriteAnimState.SkillAttack) : 0f;
+            float releaseDelay = clipDuration > 0f ? Mathf.Min(clipDuration, totalDelay * 0.72f) : totalDelay * 0.62f;
+            float flightDuration = Mathf.Max(0.20f, totalDelay - releaseDelay);
+
+            Vector2 fallbackEnd = GetTargetImpactPos(initialTarget);
+            float elapsed = 0f;
+            while (elapsed < releaseDelay)
+            {
+                if (session != ownerSession || session == null || arenaRect == null || tanukiRect == null) yield break;
+                if (initialTarget != null && initialTarget.IsAlive) fallbackEnd = GetTargetImpactPos(initialTarget);
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            if (session != ownerSession || session == null || arenaRect == null || tanukiRect == null) yield break;
+
+            EnemyUnit target = (initialTarget != null && initialTarget.IsAlive) ? initialTarget : session.FindFrontEnemy();
+            Vector2 startPos = GetTanukiCenterInArena() + new Vector2(tanukiRect.rect.width * 0.36f, tanukiRect.rect.height * 0.08f);
+            Vector2 endPos = target != null ? GetTargetImpactPos(target) : fallbackEnd;
+
+            JuiceFeedback.SpawnArcProjectile(
+                this,
+                GetVfxRoot(),
+                startPos,
+                endPos,
+                tomatoProjectileSprite,
+                new Vector2(46f, 46f),
+                flightDuration,
+                arcHeight: 68f,
+                spinDegrees: -540f,
+                onImpact: () =>
+                {
+                    if (session != ownerSession || session == null || arenaRect == null) return;
+                    EnemyUnit impactTarget = (target != null && target.IsAlive) ? target : session.FindFrontEnemy();
+                    SpawnTomatoSplat(impactTarget != null ? GetTargetImpactPos(impactTarget) : endPos);
+                });
+        }
+
+        private Vector2 GetTargetImpactPos(EnemyUnit target)
+        {
+            if (target != null && enemyVisuals.TryGetValue(target.RuntimeId, out EnemyVisualHandle visual) && visual.root != null)
+            {
+                float h = visual.root.rect.height > 0f ? visual.root.rect.height : 120f;
+                return visual.root.anchoredPosition + new Vector2(0f, h * 0.45f);
+            }
+
+            if (target != null) return MapLaneXToArena(target.PositionX) + new Vector2(0f, 55f);
+            return GetTanukiCenterInArena() + new Vector2(220f, 0f);
+        }
+
+        private void SpawnTomatoSplat(Vector2 position)
+        {
+            if (tomatoSplatSprite == null || arenaRect == null) return;
+            JuiceFeedback.SpawnSpriteBurst(
+                this,
+                GetVfxRoot(),
+                position,
+                new[] { tomatoSplatSprite },
+                new Vector2(220f, 220f),
+                frameDuration: 0.38f,
+                pulseScale: true);
         }
 
         private void ApplyStageBackground()

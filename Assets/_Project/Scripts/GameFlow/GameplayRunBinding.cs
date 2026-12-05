@@ -57,7 +57,7 @@ namespace YokaiBlast.GameFlow
 
         private void HandleLinesCleared(PlacementResult result)
         {
-            combatSession.HandleLineClear(result.ClearedLineCount, result.clearedCellCount, result.triggeredShardCount);
+            combatSession.HandleLineClear(result.ClearedLineCount, result.clearedCellCount, result.triggeredShardCount, result.triggeredSkills);
         }
 
         private void HandleEnemyKilled(EnemyUnit enemy, int gold, int exp)

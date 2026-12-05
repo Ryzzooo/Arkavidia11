@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace YokaiBlast.Animation
 {
-    public enum SpriteAnimState { Idle, Walk, Attack, Hurt, Death }
+    public enum SpriteAnimState { Idle, Walk, Attack, Hurt, Death, SkillAttack }
 
     [Serializable]
     public sealed class SpriteClip

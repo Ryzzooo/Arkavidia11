@@ -47,3 +47,13 @@ MonoBehaviour:
     - {fileID: 7162839287225882424, guid: 0415439e7039d8046a4a35b2fbb00245, type: 3}
     fps: 6
     loop: 0
+  - state: 5
+    frames:
+    - {fileID: 8763856367958046473, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    - {fileID: -5302320977670295287, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    - {fileID: -4791967425597088114, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    - {fileID: 159451017466682753, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    - {fileID: -5866762101881253412, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    - {fileID: 1381074037789024381, guid: 11c276b1db9847143b99fa7274fbad49, type: 3}
+    fps: 8
+    loop: 0
