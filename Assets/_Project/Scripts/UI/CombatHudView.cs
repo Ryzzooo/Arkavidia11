@@ -86,6 +86,16 @@ namespace YokaiBlast.UI
             new Vector2(128f, 2f),
             new Vector2(32f, -6f)
         };
+        private const float LowHpThreshold = 0.15f;
+        private static readonly Color LowHpVignetteColor = new Color(0.85f, 0.05f, 0.05f, 1f);
+
+        [Header("Low HP Vignette")]
+        [SerializeField] private Sprite lowHpVignetteSprite;      // opsional
+        [SerializeField, Range(0f, 1f)] private float lowHpMaxAlpha = 0.55f;
+        [SerializeField] private float lowHpPulseSpeed = 2.2f;    // makin kecil makin lambat
+
+        private UnityEngine.UI.Image lowHpVignette;
+        private bool isLowHp;
 
         private CombatSession session;
         private JuiceConfigSO juiceConfig;
@@ -284,6 +294,8 @@ namespace YokaiBlast.UI
             isUltiReady = false;
             isUltiActive = false;
             if (ultiGlowRing != null) ultiGlowRing.enabled = false;
+            isLowHp = false;
+            if (lowHpVignette != null) lowHpVignette.enabled = false;
             if (soulReversalButton != null) soulReversalButton.transform.localScale = Vector3.one;
             SetPauseOverlayVisible(false);
             ResetTanukiPose();
@@ -304,6 +316,8 @@ namespace YokaiBlast.UI
 
         public void ShowResult(bool isVictory, int stageGold, int stageExp, bool hasNextStage)
         {
+            isLowHp = false;
+            if (lowHpVignette != null) lowHpVignette.enabled = false;
             SetPauseOverlayVisible(false);
             if (pauseButton != null) pauseButton.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
@@ -375,6 +389,7 @@ namespace YokaiBlast.UI
             UpdateTanukiExploreAnimation();
             UpdateTanukiBoatBob();
             UpdateUltiGlowPulse();
+            UpdateLowHpPulse();
             RefreshWaveLabel();
 
             if (session.ActiveBoss != null && bossHpFill != null)
@@ -419,7 +434,7 @@ namespace YokaiBlast.UI
                 string nextTarget = session.IsNextTransitionBoss
                     ? "BOSS"
                     : $"Wave {currentWave}/{session.TotalWaves}";
-                waveStatusLabel.text = $"{session.Stage.StageName} | Next: {nextTarget} ({transitionSecond}s)";
+                waveStatusLabel.text = $"{session.Stage.StageName}\n Next: {nextTarget} ({transitionSecond}s)";
                 return;
             }
 
@@ -522,6 +537,7 @@ namespace YokaiBlast.UI
 
             if (tanukiHpFill != null) tanukiHpFill.fillAmount = Mathf.Clamp01(hp / maxHp);
             if (tanukiHpLabel != null) tanukiHpLabel.text = $"HP {Mathf.CeilToInt(hp)}/{Mathf.CeilToInt(maxHp)}";
+            UpdateLowHpState();
         }
 
         private void HandleTanukiDamaged(float amount, float currentHp, float maxHp)
@@ -1093,6 +1109,92 @@ namespace YokaiBlast.UI
 
             if (tanukiBoatRect != null) tanukiBoatRect.gameObject.SetActive(isSeaStage);
             if (defaultArenaGround != null) defaultArenaGround.SetActive(activeParallax == null);
+        }
+
+        private void UpdateLowHpPulse()
+        {
+            if (!isLowHp)
+            {
+                return;
+            }
+
+            EnsureLowHpVignette();
+            if (lowHpVignette == null) return;
+
+            lowHpVignette.enabled = true;
+
+            // Denyut lambat, tetap pakai unscaledTime agar jalan walau hitstop.
+            float pulse = 0.5f + (0.5f * Mathf.Sin(Time.unscaledTime * lowHpPulseSpeed));
+
+            // Makin sekarat, makin pekat: HP 30% -> 0% menaikkan alpha dasar.
+            float ratio = session.Tanuki.CurrentHp / Mathf.Max(1f, session.Tanuki.MaxHp);
+            float danger = 1f - Mathf.Clamp01(ratio / LowHpThreshold);   // 0 di 30%, 1 di 0%
+            float maxAlpha = Mathf.Lerp(lowHpMaxAlpha * 0.7f, lowHpMaxAlpha, danger);
+
+            Color c = LowHpVignetteColor;
+            c.a = Mathf.Lerp(maxAlpha * 0.25f, maxAlpha, pulse);
+            lowHpVignette.color = c;
+        }
+
+        private void UpdateLowHpState()
+        {
+            if (session == null) return;
+
+            float ratio = session.Tanuki.CurrentHp / Mathf.Max(1f, session.Tanuki.MaxHp);
+            isLowHp = session.Tanuki.IsAlive && ratio < LowHpThreshold;
+
+            if (!isLowHp && lowHpVignette != null && lowHpVignette.enabled)
+            {
+                lowHpVignette.enabled = false;
+            }
+        }
+
+        private void EnsureLowHpVignette()
+        {
+            if (lowHpVignette != null || arenaRect == null) return;
+
+            // Parent di canvas root agar menutupi seluruh layar, bukan hanya arena.
+            Canvas canvas = GetComponentInParent<Canvas>();
+            Transform parent = canvas != null ? canvas.rootCanvas.transform : arenaRect;
+
+            GameObject go = new GameObject("LowHpVignette", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            lowHpVignette = go.GetComponent<UnityEngine.UI.Image>();
+            lowHpVignette.sprite = lowHpVignetteSprite != null ? lowHpVignetteSprite : CreateVignetteSprite();
+            lowHpVignette.raycastTarget = false;
+            lowHpVignette.color = new Color(LowHpVignetteColor.r, LowHpVignetteColor.g, LowHpVignetteColor.b, 0f);
+            lowHpVignette.enabled = false;
+        }
+
+        // Fallback: vignette prosedural (transparan di tengah, merah di tepi).
+        private static Sprite CreateVignetteSprite()
+        {
+            const int size = 128;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+            float maxDist = center.x;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x, y), center) / maxDist;
+                    float a = Mathf.Clamp01((d - 0.45f) / 0.55f);
+                    a *= a; // tepi lebih pekat, tengah tetap bersih
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
         private static void WireButton(UnityEngine.UI.Button button, Action callback)
