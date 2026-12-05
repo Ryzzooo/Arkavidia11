@@ -91,6 +91,7 @@ namespace YokaiBlast.Combat
 
         public event Action<EnemyUnit> OnEnemySpawned;
         public event Action<EnemyUnit> OnBossSpawned;
+        public event Action<EnemyUnit, float, string> OnEnemyAttacked;
         public event Action<EnemyUnit, int, int> OnEnemyKilled;
         public event Action<int> OnBasicAttackStarted;
         public event Action<EnemyUnit, float, int> OnBasicAttackExecuted;
@@ -453,9 +454,15 @@ namespace YokaiBlast.Combat
         private EnemyUnit SpawnEnemy(EnemyStats stats)
         {
             EnemyUnit enemy = new EnemyUnit(nextEnemyRuntimeId++, stats, enemySpawnX);
+            enemy.OnAttacked += HandleEnemyAttacked;
             activeEnemies.Add(enemy);
             OnEnemySpawned?.Invoke(enemy);
             return enemy;
+        }
+
+        private void HandleEnemyAttacked(EnemyUnit enemy, float damage, string attackTag)
+        {
+            OnEnemyAttacked?.Invoke(enemy, damage, attackTag);
         }
 
         private EnemyUnit FindEnemyToCopy()
@@ -488,6 +495,7 @@ namespace YokaiBlast.Combat
                 EnemyUnit enemy = activeEnemies[i];
                 if (enemy.IsAlive) continue;
 
+                enemy.OnAttacked -= HandleEnemyAttacked;
                 activeEnemies.RemoveAt(i);
                 anyRemoved = true;
                 OnEnemyKilled?.Invoke(enemy, enemy.Stats.goldReward, enemy.Stats.expReward);

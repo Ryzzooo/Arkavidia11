@@ -1,10 +1,26 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using YokaiBlast.Core;
 
 namespace YokaiBlast.Audio.Tests
 {
     public sealed class AudioSettingsTests
     {
+        [Test]
+        public void AudioLibrary_MapsSkillsAndEnemyAttackTagsToDistinctSfx()
+        {
+            Assert.AreEqual(SfxId.FireClaw, AudioLibrarySO.GetSkillSfx(SkillType.FireClaw));
+            Assert.AreEqual(SfxId.GooeyBoom, AudioLibrarySO.GetSkillSfx(SkillType.GooeyBoom));
+            Assert.AreEqual(SfxId.Heal, AudioLibrarySO.GetSkillSfx(SkillType.Heal));
+
+            Assert.AreEqual(SfxId.KodamaHeadbutt, AudioLibrarySO.GetEnemyAttackSfx("Headbutt"));
+            Assert.AreEqual(SfxId.TenguWindSlash, AudioLibrarySO.GetEnemyAttackSfx("WindSlash"));
+            Assert.AreEqual(SfxId.AmabieWaterSplash, AudioLibrarySO.GetEnemyAttackSfx("WaterSplash"));
+            Assert.AreEqual(SfxId.UmibozuTentacleSlam, AudioLibrarySO.GetEnemyAttackSfx("TentacleSlam"));
+            Assert.AreEqual(SfxId.HitImpact, AudioLibrarySO.GetEnemyAttackSfx("UnknownTag"));
+            Assert.AreEqual(SfxId.HitImpact, AudioLibrarySO.GetEnemyAttackSfx(null));
+        }
+
         [Test]
         public void AudioSettingsState_ClampsPersistsAndMutesCleanly()
         {
