@@ -624,7 +624,7 @@ namespace YokaiBlast.UI
                 }
                 else
                 {
-                    ultiGaugeLabel.text = $"ULTI {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
+                    ultiGaugeLabel.text = $"SOUL REVERSAL {Mathf.FloorToInt(current)}/{Mathf.FloorToInt(max)}";
                     if (hasUltiLabelBaseColor) ultiGaugeLabel.color = ultiLabelBaseColor;
                 }
             }
