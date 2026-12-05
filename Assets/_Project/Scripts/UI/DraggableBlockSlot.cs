@@ -180,13 +180,11 @@ namespace YokaiBlast.UI
                     GameObject shardGo = new GameObject("ShardMarker", typeof(RectTransform), typeof(UnityEngine.UI.Image));
                     RectTransform shardRect = shardGo.GetComponent<RectTransform>();
                     shardRect.SetParent(tileRect, false);
-
-                    Sprite icon = gridView != null ? gridView.GetSkillShardSprite(currentBlock.shardSkill) : null;
-                    float ratio = icon != null ? 0.78f : 0.45f;
-                    shardRect.sizeDelta = new Vector2(miniCellSize * ratio, miniCellSize * ratio);
+                    shardRect.sizeDelta = new Vector2(miniCellSize * 0.45f, miniCellSize * 0.45f);
+                    shardRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
                     UnityEngine.UI.Image shardImage = shardGo.GetComponent<UnityEngine.UI.Image>();
-                    PuzzleGridView.ApplyShardBadgeVisual(shardImage, icon, shardHighlightColor);
+                    shardImage.color = shardHighlightColor;
                     shardImage.raycastTarget = false;
                 }
             }

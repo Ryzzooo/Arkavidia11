@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
-using YokaiBlast.Core;
 
 namespace YokaiBlast.GridPuzzle
 {
@@ -8,13 +8,11 @@ namespace YokaiBlast.GridPuzzle
     {
         public readonly bool isOccupied;
         public readonly bool hasMysteryShard;
-        public readonly SkillType shardSkill;
 
-        public GridCell(bool isOccupied, bool hasMysteryShard, SkillType shardSkill = SkillType.GooeyBoom)
+        public GridCell(bool isOccupied, bool hasMysteryShard)
         {
             this.isOccupied = isOccupied;
             this.hasMysteryShard = hasMysteryShard;
-            this.shardSkill = shardSkill;
         }
     }
 
@@ -48,7 +46,6 @@ namespace YokaiBlast.GridPuzzle
         public readonly int[] clearedCols;
         public readonly int clearedCellCount;
         public readonly int triggeredShardCount;
-        public readonly SkillType[] triggeredSkills;
 
         public int ClearedLineCount => (clearedRows?.Length ?? 0) + (clearedCols?.Length ?? 0);
 
@@ -60,8 +57,7 @@ namespace YokaiBlast.GridPuzzle
             int[] clearedRows,
             int[] clearedCols,
             int clearedCellCount,
-            int triggeredShardCount,
-            SkillType[] triggeredSkills = null)
+            int triggeredShardCount)
         {
             this.succeeded = succeeded;
             this.origin = origin;
@@ -69,7 +65,6 @@ namespace YokaiBlast.GridPuzzle
             this.clearedCols = clearedCols ?? Array.Empty<int>();
             this.clearedCellCount = clearedCellCount;
             this.triggeredShardCount = triggeredShardCount;
-            this.triggeredSkills = triggeredSkills ?? Array.Empty<SkillType>();
         }
     }
 

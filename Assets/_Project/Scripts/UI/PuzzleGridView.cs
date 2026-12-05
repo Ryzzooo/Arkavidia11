@@ -16,9 +16,6 @@ namespace YokaiBlast.UI
         [SerializeField] private Sprite boardSprite;
         [SerializeField] private Sprite blockTileSheet;
         [SerializeField, Min(1)] private int blockTileVariants = 5;
-        [SerializeField] private Sprite gooeyBoomShardSprite;
-
-        private static readonly Color DefaultShardBadgeColor = new Color(1f, 0.94f, 0.45f, 1f);
 
         [Header("Cell Palette")]
         [SerializeField] private Color emptyCellColor = new Color(0.20f, 0.24f, 0.34f, 0.98f);
@@ -91,30 +88,6 @@ namespace YokaiBlast.UI
             return tiles[((variantIndex % tiles.Length) + tiles.Length) % tiles.Length];
         }
 
-        public Sprite GetSkillShardSprite(SkillType skill)
-        {
-            return skill == SkillType.GooeyBoom ? gooeyBoomShardSprite : null;
-        }
-
-        public static void ApplyShardBadgeVisual(UnityEngine.UI.Image image, Sprite icon, Color fallbackColor)
-        {
-            if (image == null) return;
-
-            if (icon != null)
-            {
-                image.sprite = icon;
-                image.color = Color.white;
-                image.preserveAspect = true;
-                image.rectTransform.localRotation = Quaternion.identity;
-            }
-            else
-            {
-                image.sprite = null;
-                image.color = fallbackColor;
-                image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
-            }
-        }
-
         /// <summary>
         /// Picks a random tile variant index from the configured block strip.
         /// </summary>
@@ -160,17 +133,7 @@ namespace YokaiBlast.UI
 
                     if (badge != null)
                     {
-                        bool showShard = cell.isOccupied && cell.hasMysteryShard;
-                        badge.enabled = showShard;
-                        if (showShard)
-                        {
-                            Sprite icon = GetSkillShardSprite(cell.shardSkill);
-                            ApplyShardBadgeVisual(badge, icon, DefaultShardBadgeColor);
-                            float min = icon != null ? 0.14f : 0.28f;
-                            float max = icon != null ? 0.86f : 0.72f;
-                            badge.rectTransform.anchorMin = new Vector2(min, min);
-                            badge.rectTransform.anchorMax = new Vector2(max, max);
-                        }
+                        badge.enabled = cell.isOccupied && cell.hasMysteryShard;
                     }
                 }
             }
@@ -378,7 +341,7 @@ namespace YokaiBlast.UI
                     badgeRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
 
                     UnityEngine.UI.Image badgeImage = badgeGo.GetComponent<UnityEngine.UI.Image>();
-                    badgeImage.color = DefaultShardBadgeColor;
+                    badgeImage.color = new Color(1f, 0.94f, 0.45f, 1f);
                     badgeImage.raycastTarget = false;
                     badgeImage.enabled = false;
                     shardBadges[x, y] = badgeImage;

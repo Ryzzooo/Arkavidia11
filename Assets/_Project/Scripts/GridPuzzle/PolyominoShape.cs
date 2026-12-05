@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using YokaiBlast.Core;
 
 namespace YokaiBlast.GridPuzzle
 {
@@ -110,16 +109,14 @@ namespace YokaiBlast.GridPuzzle
     {
         public readonly PolyominoShape shape;
         public readonly int mysteryShardCellIndex;
-        public readonly SkillType shardSkill;
 
         public bool IsEmpty => shape == null;
         public bool HasMysteryShard => shape != null && mysteryShardCellIndex >= 0 && mysteryShardCellIndex < shape.Cells.Count;
 
-        public QueuedBlock(PolyominoShape shape, int mysteryShardCellIndex = -1, SkillType shardSkill = SkillType.GooeyBoom)
+        public QueuedBlock(PolyominoShape shape, int mysteryShardCellIndex = -1)
         {
             this.shape = shape;
             this.mysteryShardCellIndex = mysteryShardCellIndex;
-            this.shardSkill = shardSkill;
         }
 
         public bool IsMysteryShardCell(int cellIndex)

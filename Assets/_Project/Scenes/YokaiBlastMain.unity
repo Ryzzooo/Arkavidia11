@@ -5835,6 +5835,7 @@ GameObject:
   - component: {fileID: 291147150}
   - component: {fileID: 291147149}
   - component: {fileID: 291147148}
+  - component: {fileID: 291147151}
   m_Layer: 0
   m_Name: GameplayScreen
   m_TagString: Untagged
@@ -5907,8 +5908,7 @@ MonoBehaviour:
   - {fileID: -6043098482096381371, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   - {fileID: 141667066697425091, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
   - {fileID: 5874655238880708050, guid: 3f49b39735588784dab8d9d87347eb1e, type: 3}
-  tomatoProjectileSprite: {fileID: 21300000, guid: e68bec00c4542ec47822f046e60bbd6b, type: 3}
-  tomatoSplatSprite: {fileID: 21300000, guid: ecdd7407aabbe5f4db31e27ffa002ab5, type: 3}
+  tanukiVfx: {fileID: 291147151}
   shadowRect: {fileID: 405178834}
   shadowLabel: {fileID: 182047913}
   bossBarRoot: {fileID: 1485465920}
@@ -5971,6 +5971,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 291147146}
   m_CullTransparentMesh: 1
+--- !u!114 &291147151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 291147146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55ec7f2aea6b27d47baf8a36167232f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: YokaiBlast.UI::YokaiBlast.UI.TanukiCombatVfx
+  slashEffectSprite: {fileID: 810430822701266637, guid: 3cf708b077040e2408aef496dd2e9175, type: 3}
+  slashSize: 180
+  fireClawSlashColor: {r: 1, g: 0.22, b: 0.14, a: 1}
+  tomatoProjectileSprite: {fileID: 21300000, guid: f99b533021f9959449b015e0bc847eb1, type: 3}
+  tomatoSplatSprite: {fileID: 21300000, guid: 1f5da8dfccf8781459906d92b0c11a58, type: 3}
+  tomatoProjectileSize: 52
+  tomatoSplatSize: 220
+  healPlusSprite: {fileID: 8776154387303644264, guid: 66f85408aa5fe9f45ab6cc1e09485e74, type: 3}
+  healPlusSize: 44
 --- !u!1 &315233316
 GameObject:
   m_ObjectHideFlags: 0
@@ -10292,7 +10313,6 @@ MonoBehaviour:
   boardSprite: {fileID: 7499154508442906066, guid: 551cdf55dd71f424a986140de152b2cd, type: 3}
   blockTileSheet: {fileID: 8982854199667186166, guid: ecfad95161b242245baa8a8143c41b4e, type: 3}
   blockTileVariants: 5
-  gooeyBoomShardSprite: {fileID: 21300000, guid: e68bec00c4542ec47822f046e60bbd6b, type: 3}
   emptyCellColor: {r: 0.2, g: 0.24, b: 0.34, a: 0.98}
   occupiedCellColor: {r: 0.8235, g: 0.6588, b: 0.549, a: 1}
   shardCellColor: {r: 0.68, g: 0.36, b: 0.96, a: 1}

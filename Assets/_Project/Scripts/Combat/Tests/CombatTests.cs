@@ -325,26 +325,5 @@ namespace YokaiBlast.Combat.Tests
             Assert.AreEqual(0.1f, flipped.minSpawnScale, 0.0001f);
             Assert.AreEqual(1.25f, flipped.maxSpawnScale, 0.0001f);
         }
-
-        [Test]
-        public void LineClear_WithExplicitTriggeredSkills_TriggersExactSkillInsteadOfRandom()
-        {
-            TanukiCombatant tanuki = new TanukiCombatant(100f, 10f, 24f);
-            CombatSession session = new CombatSession(
-                CreateSingleWaveForestStage(creepCount: 1, creepHp: 100f),
-                tanuki,
-                SkillSettings.Default,
-                SkillLevels.Default,
-                random: new System.Random(1));
-
-            session.Tick(0.1f);
-            List<SkillType> triggered = new List<SkillType>();
-            session.OnSkillTriggered += info => triggered.Add(info.skillType);
-
-            session.HandleLineClear(1, 8, 1, new[] { SkillType.GooeyBoom });
-            Assert.AreEqual(1, triggered.Count);
-            Assert.AreEqual(SkillType.GooeyBoom, triggered[0]);
-            Assert.IsTrue(session.FindFrontEnemy().StatusEffects.HasEffect(StatusEffectType.Slow));
-        }
     }
 }

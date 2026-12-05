@@ -77,13 +77,34 @@ namespace YokaiBlast.UI
             Vector2 size,
             float frameDuration = 0.15f,
             Vector2? pivot = null,
-            bool pulseScale = true)
+            bool pulseScale = true,
+            Color? tint = null,
+            bool flipX = false)
         {
             if (host == null || !host.isActiveAndEnabled || parent == null || frames == null || frames.Length == 0) return;
 
             UnityEngine.UI.Image img = CreateVfxImage(parent, "HitVfx", anchoredPosition, size);
             if (pivot.HasValue) img.rectTransform.pivot = pivot.Value;
-            host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration), pulseScale));
+            float signX = flipX ? -1f : 1f;
+            if (flipX) img.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+            Color baseColor = tint ?? Color.white;
+            img.color = baseColor;
+            host.StartCoroutine(SpriteBurstRoutine(img.rectTransform, img, frames, Mathf.Max(0.02f, frameDuration), pulseScale, baseColor, signX));
+        }
+
+        public static void SpawnRisingSprite(
+            MonoBehaviour host,
+            RectTransform parent,
+            Vector2 startPos,
+            Sprite sprite,
+            Vector2 size,
+            float risePixels = 58f,
+            float duration = 0.65f,
+            float delay = 0f,
+            Color? tint = null)
+        {
+            if (host == null || !host.isActiveAndEnabled || parent == null || sprite == null) return;
+            host.StartCoroutine(RisingSpriteRoutine(parent, sprite, startPos, size, risePixels, duration, delay, tint ?? Color.white));
         }
 
         public static void SpawnArcProjectile(
@@ -238,7 +259,14 @@ namespace YokaiBlast.UI
             if (rect != null) Object.Destroy(rect.gameObject);
         }
 
-        private static IEnumerator SpriteBurstRoutine(RectTransform rect, UnityEngine.UI.Image img, Sprite[] frames, float frameDuration, bool pulseScale)
+        private static IEnumerator SpriteBurstRoutine(
+            RectTransform rect,
+            UnityEngine.UI.Image img,
+            Sprite[] frames,
+            float frameDuration,
+            bool pulseScale,
+            Color baseColor,
+            float signX)
         {
             int count = frames.Length;
             for (int i = 0; i < count && rect != null && img != null; i++)
@@ -253,12 +281,50 @@ namespace YokaiBlast.UI
                     float t = Mathf.Clamp01(elapsed / frameDuration);
                     if (pulseScale)
                     {
-                        float overallT = (i + t) / count;
-                        rect.localScale = Vector3.one * Mathf.Lerp(0.85f, 1.15f, overallT);
+                        float s = Mathf.Lerp(0.85f, 1.15f, (i + t) / count);
+                        rect.localScale = new Vector3(signX * s, s, 1f);
                     }
-                    if (isLast) img.color = new Color(1f, 1f, 1f, 1f - t);
+                    if (isLast) img.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * (1f - t));
                     yield return null;
                 }
+            }
+
+            if (rect != null) Object.Destroy(rect.gameObject);
+        }
+
+        private static IEnumerator RisingSpriteRoutine(
+            RectTransform parent,
+            Sprite sprite,
+            Vector2 startPos,
+            Vector2 size,
+            float risePixels,
+            float duration,
+            float delay,
+            Color baseColor)
+        {
+            float wait = 0f;
+            while (wait < delay && parent != null)
+            {
+                wait += Time.deltaTime;
+                yield return null;
+            }
+
+            if (parent == null) yield break;
+
+            UnityEngine.UI.Image img = CreateVfxImage(parent, "HealVfx", startPos, size, sprite);
+            RectTransform rect = img.rectTransform;
+            Vector2 endPos = startPos + new Vector2(0f, risePixels);
+            float lifetime = Mathf.Max(0.05f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < lifetime && rect != null && img != null)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / lifetime);
+                rect.anchoredPosition = Vector2.Lerp(startPos, endPos, 1f - ((1f - t) * (1f - t)));
+                float alpha = t < 0.2f ? (t / 0.2f) : (t > 0.65f ? (1f - t) / 0.35f : 1f);
+                img.color = new Color(baseColor.r, baseColor.g, baseColor.b, baseColor.a * Mathf.Clamp01(alpha));
+                yield return null;
             }
 
             if (rect != null) Object.Destroy(rect.gameObject);

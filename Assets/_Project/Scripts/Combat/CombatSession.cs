@@ -168,7 +168,7 @@ namespace YokaiBlast.Combat
 
         private const float UltiChargePerClearedLine = 6f;
 
-        public void HandleLineClear(int clearedLineCount, int clearedCellCount, int triggeredShardCount, IReadOnlyList<SkillType> triggeredSkills = null)
+        public void HandleLineClear(int clearedLineCount, int clearedCellCount, int triggeredShardCount)
         {
             if (state != CombatState.Active) return;
 
@@ -197,13 +197,10 @@ namespace YokaiBlast.Combat
                 }
             }
 
-            int skillCount = triggeredSkills != null && triggeredSkills.Count > 0 ? triggeredSkills.Count : triggeredShardCount;
-            for (int i = 0; i < skillCount; i++)
+            for (int i = 0; i < triggeredShardCount; i++)
             {
                 if (state != CombatState.Active) break;
-                SkillType chosenSkill = triggeredSkills != null && i < triggeredSkills.Count
-                    ? triggeredSkills[i]
-                    : MysterySkillPool[random.Next(0, MysterySkillPool.Length)];
+                SkillType chosenSkill = MysterySkillPool[random.Next(0, MysterySkillPool.Length)];
 
                 OnSkillStarted?.Invoke(chosenSkill);
 

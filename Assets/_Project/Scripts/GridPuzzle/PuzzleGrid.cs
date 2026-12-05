@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using YokaiBlast.Core;
 
 namespace YokaiBlast.GridPuzzle
 {
@@ -57,21 +56,21 @@ namespace YokaiBlast.GridPuzzle
             return (Width * Height) - occupied;
         }
 
-        public bool TrySetCell(int x, int y, bool hasMysteryShard = false, SkillType shardSkill = SkillType.GooeyBoom)
+        public bool TrySetCell(int x, int y, bool hasMysteryShard = false)
         {
             if (!IsInBounds(x, y) || cells[x, y].isOccupied) return false;
 
-            cells[x, y] = new GridCell(true, hasMysteryShard, shardSkill);
+            cells[x, y] = new GridCell(true, hasMysteryShard);
             rowOccupiedCounts[y]++;
             colOccupiedCounts[x]++;
             return true;
         }
 
-        public bool TrySetMysteryShard(int x, int y, SkillType shardSkill = SkillType.GooeyBoom)
+        public bool TrySetMysteryShard(int x, int y)
         {
             if (!IsInBounds(x, y) || !cells[x, y].isOccupied || cells[x, y].hasMysteryShard) return false;
 
-            cells[x, y] = new GridCell(true, true, shardSkill);
+            cells[x, y] = new GridCell(true, true);
             return true;
         }
 
@@ -172,7 +171,7 @@ namespace YokaiBlast.GridPuzzle
             {
                 int targetX = origin.x + shapeCells[i].x;
                 int targetY = origin.y + shapeCells[i].y;
-                cells[targetX, targetY] = new GridCell(true, block.IsMysteryShardCell(i), block.shardSkill);
+                cells[targetX, targetY] = new GridCell(true, block.IsMysteryShardCell(i));
                 rowOccupiedCounts[targetY]++;
                 colOccupiedCounts[targetX]++;
             }
@@ -193,8 +192,7 @@ namespace YokaiBlast.GridPuzzle
             }
 
             HasPendingLines = false;
-            List<SkillType> triggeredSkills = new List<SkillType>();
-            ClearLines(fullRows, fullCols, out int clearedCellCount, triggeredSkills);
+            ClearLines(fullRows, fullCols, out int clearedCellCount, out int triggeredShardCount);
 
             PlacementResult result = new PlacementResult(
                 true,
@@ -202,8 +200,7 @@ namespace YokaiBlast.GridPuzzle
                 fullRows.ToArray(),
                 fullCols.ToArray(),
                 clearedCellCount,
-                triggeredSkills.Count,
-                triggeredSkills.ToArray());
+                triggeredShardCount);
 
             OnBlockPlaced?.Invoke(result);
             if (result.ClearedLineCount > 0)
@@ -224,8 +221,7 @@ namespace YokaiBlast.GridPuzzle
             CollectFullLines(fullRows, fullCols);
             if (fullRows.Count == 0 && fullCols.Count == 0) return false;
 
-            List<SkillType> triggeredSkills = new List<SkillType>();
-            ClearLines(fullRows, fullCols, out int clearedCellCount, triggeredSkills);
+            ClearLines(fullRows, fullCols, out int clearedCellCount, out int triggeredShardCount);
 
             PlacementResult result = new PlacementResult(
                 true,
@@ -233,8 +229,7 @@ namespace YokaiBlast.GridPuzzle
                 fullRows.ToArray(),
                 fullCols.ToArray(),
                 clearedCellCount,
-                triggeredSkills.Count,
-                triggeredSkills.ToArray());
+                triggeredShardCount);
 
             OnPendingLinesResolved?.Invoke(result);   // view refresh
             OnLinesCleared?.Invoke(result);           // sfx, hitstop, dan serangan Tanuki
@@ -250,27 +245,28 @@ namespace YokaiBlast.GridPuzzle
                 if (colOccupiedCounts[x] == Height) fullCols.Add(x);
         }
 
-        private void ClearLines(List<int> fullRows, List<int> fullCols, out int clearedCellCount, List<SkillType> triggeredSkills)
+        private void ClearLines(List<int> fullRows, List<int> fullCols, out int clearedCellCount, out int triggeredShardCount)
         {
             clearedCellCount = 0;
+            triggeredShardCount = 0;
 
             // Semua baris penuh dideteksi dulu sebelum dihapus, jadi irisan baris/kolom dihitung sekali.
             for (int i = 0; i < fullRows.Count; i++)
                 for (int x = 0; x < Width; x++)
-                    ClearSingleCell(x, fullRows[i], ref clearedCellCount, triggeredSkills);
+                    ClearSingleCell(x, fullRows[i], ref clearedCellCount, ref triggeredShardCount);
 
             for (int i = 0; i < fullCols.Count; i++)
                 for (int y = 0; y < Height; y++)
-                    ClearSingleCell(fullCols[i], y, ref clearedCellCount, triggeredSkills);
+                    ClearSingleCell(fullCols[i], y, ref clearedCellCount, ref triggeredShardCount);
         }
 
-        private void ClearSingleCell(int x, int y, ref int clearedCellCount, List<SkillType> triggeredSkills)
+        private void ClearSingleCell(int x, int y, ref int clearedCellCount, ref int triggeredShardCount)
         {
             if (!cells[x, y].isOccupied) return;
 
             if (cells[x, y].hasMysteryShard)
             {
-                triggeredSkills.Add(cells[x, y].shardSkill);
+                triggeredShardCount++;
             }
 
             cells[x, y] = default;

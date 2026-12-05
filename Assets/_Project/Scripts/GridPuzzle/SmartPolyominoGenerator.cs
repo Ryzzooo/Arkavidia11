@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using YokaiBlast.Core;
 
 namespace YokaiBlast.GridPuzzle
 {
@@ -77,7 +76,7 @@ namespace YokaiBlast.GridPuzzle
                 int pick = random.Next(i, placedCoords.Count);
                 UnityEngine.Vector2Int coord = placedCoords[pick];
                 placedCoords[pick] = placedCoords[i];
-                grid.TrySetMysteryShard(coord.x, coord.y, SkillType.GooeyBoom);
+                grid.TrySetMysteryShard(coord.x, coord.y);
             }
 
             return placedCoords.Count;
@@ -90,7 +89,7 @@ namespace YokaiBlast.GridPuzzle
                 ? random.Next(0, chosenShape.Cells.Count)
                 : -1;
 
-            return new QueuedBlock(chosenShape, mysteryShardCellIndex, SkillType.GooeyBoom);
+            return new QueuedBlock(chosenShape, mysteryShardCellIndex);
         }
 
         private PolyominoShape PickShape(PuzzleGrid grid, bool isGacha, ICollection<string> avoidShapeIds)

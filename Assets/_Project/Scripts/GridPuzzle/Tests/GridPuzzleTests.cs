@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
-using YokaiBlast.Core;
 
 namespace YokaiBlast.GridPuzzle.Tests
 {
@@ -267,22 +266,6 @@ namespace YokaiBlast.GridPuzzle.Tests
             // Re-adding an already-rotated duplicate must not inflate the pool.
             baseShapes[1].Rotate90("Dup_I2").AppendUniqueRotations(pool, seen);
             Assert.AreEqual(18, pool.Count);
-        }
-
-        [Test]
-        public void PuzzleGrid_TypedSkillShard_ReportsExactSkillTypeOnClear()
-        {
-            PuzzleGrid grid = new PuzzleGrid(4, 4);
-            grid.TrySetCell(0, 0, hasMysteryShard: true, shardSkill: SkillType.FireClaw);
-            grid.TrySetCell(1, 0);
-            grid.TrySetCell(2, 0);
-
-            QueuedBlock gooeyBlock = new QueuedBlock(CreateSingleCell(), mysteryShardCellIndex: 0, shardSkill: SkillType.GooeyBoom);
-            PlacementResult result = grid.TryPlace(gooeyBlock, new Vector2Int(3, 0));
-
-            Assert.IsTrue(result.succeeded);
-            Assert.AreEqual(2, result.triggeredShardCount);
-            Assert.AreEqual(new[] { SkillType.FireClaw, SkillType.GooeyBoom }, result.triggeredSkills);
         }
     }
 }
