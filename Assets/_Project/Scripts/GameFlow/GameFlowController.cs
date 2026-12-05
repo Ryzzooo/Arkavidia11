@@ -184,6 +184,8 @@ namespace YokaiBlast.GameFlow
 
             runBinding = new GameplayRunBinding(stageId, puzzleGrid, queueController, combatSession, progression);
 
+            puzzleGrid.CanClearLines = () => combatSession != null && combatSession.HasLivingEnemy;
+
             SubscribeRunFeedback();
             SetState(GameState.Playing);
 
@@ -191,6 +193,8 @@ namespace YokaiBlast.GameFlow
             if (puzzleGridView != null) puzzleGridView.Initialize(puzzleGrid, juice);
             if (blockQueueView != null) blockQueueView.Bind(queueController, puzzleGridView, juice);
             if (combatHudView != null) combatHudView.Bind(combatSession, juice, enemySpawnX);
+
+            combatSession.OnEnemySpawned += HandleEnemySpawnedResolveGrid;
 
             queueController.InitializeRound(seedInitialBoard: true);
             if (puzzleGridView != null) puzzleGridView.RefreshBoard();
@@ -273,6 +277,7 @@ namespace YokaiBlast.GameFlow
                 combatSession.OnSkillTriggered -= HandleSkillFeedback;
                 combatSession.OnSoulReversalActivated -= HandleSoulReversalFeedback;
                 combatSession.OnCombatEnded -= HandleCombatEndedView;
+                combatSession.OnEnemySpawned -= HandleEnemySpawnedResolveGrid;
             }
 
             runBinding?.Dispose();
@@ -387,6 +392,11 @@ namespace YokaiBlast.GameFlow
         {
             EnterMainMenu();
             mainMenuView?.SelectTab(MenuTab.Upgrade);
+        }
+
+        private void HandleEnemySpawnedResolveGrid(EnemyUnit enemy)
+        {
+            puzzleGrid?.ResolvePendingLines();
         }
 
         private void HandleExitRequested()

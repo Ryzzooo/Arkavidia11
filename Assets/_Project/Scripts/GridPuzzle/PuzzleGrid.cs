@@ -12,9 +12,14 @@ namespace YokaiBlast.GridPuzzle
 
         public int Width { get; }
         public int Height { get; }
+        public Func<bool> CanClearLines { get; set; }
+        public bool HasPendingLines { get; private set; }
 
         public event Action<PlacementResult> OnBlockPlaced;
         public event Action<PlacementResult> OnLinesCleared;
+        public event Action<PlacementResult> OnPendingLinesResolved;
+
+        private Vector2Int lastPlacedOrigin;
 
         public PuzzleGrid(int width = 8, int height = 8)
         {
@@ -74,6 +79,7 @@ namespace YokaiBlast.GridPuzzle
             Array.Clear(cells, 0, cells.Length);
             Array.Clear(rowOccupiedCounts, 0, rowOccupiedCounts.Length);
             Array.Clear(colOccupiedCounts, 0, colOccupiedCounts.Length);
+            HasPendingLines = false;
         }
 
         public bool CanPlace(PolyominoShape shape, Vector2Int origin)
@@ -172,38 +178,21 @@ namespace YokaiBlast.GridPuzzle
 
             List<int> fullRows = new List<int>();
             List<int> fullCols = new List<int>();
+            CollectFullLines(fullRows, fullCols);
 
-            for (int y = 0; y < Height; y++)
+            bool hasLines = fullRows.Count > 0 || fullCols.Count > 0;
+            if (hasLines && CanClearLines != null && !CanClearLines())
             {
-                if (rowOccupiedCounts[y] == Width) fullRows.Add(y);
+                // Tidak ada musuh: block tetap di grid, baris penuh ditahan.
+                HasPendingLines = true;
+                lastPlacedOrigin = origin;
+                PlacementResult deferred = new PlacementResult(true, origin, Array.Empty<int>(), Array.Empty<int>(), 0, 0);
+                OnBlockPlaced?.Invoke(deferred);
+                return deferred;
             }
 
-            for (int x = 0; x < Width; x++)
-            {
-                if (colOccupiedCounts[x] == Height) fullCols.Add(x);
-            }
-
-            int clearedCellCount = 0;
-            int triggeredShardCount = 0;
-
-            // Detect all full lines before clearing so row/column intersections clear together and count once.
-            for (int i = 0; i < fullRows.Count; i++)
-            {
-                int row = fullRows[i];
-                for (int x = 0; x < Width; x++)
-                {
-                    ClearSingleCell(x, row, ref clearedCellCount, ref triggeredShardCount);
-                }
-            }
-
-            for (int i = 0; i < fullCols.Count; i++)
-            {
-                int col = fullCols[i];
-                for (int y = 0; y < Height; y++)
-                {
-                    ClearSingleCell(col, y, ref clearedCellCount, ref triggeredShardCount);
-                }
-            }
+            HasPendingLines = false;
+            ClearLines(fullRows, fullCols, out int clearedCellCount, out int triggeredShardCount);
 
             PlacementResult result = new PlacementResult(
                 true,
@@ -220,6 +209,55 @@ namespace YokaiBlast.GridPuzzle
             }
 
             return result;
+        }
+
+        public bool ResolvePendingLines()
+        {
+            if (!HasPendingLines) return false;
+            HasPendingLines = false;
+
+            List<int> fullRows = new List<int>();
+            List<int> fullCols = new List<int>();
+            CollectFullLines(fullRows, fullCols);
+            if (fullRows.Count == 0 && fullCols.Count == 0) return false;
+
+            ClearLines(fullRows, fullCols, out int clearedCellCount, out int triggeredShardCount);
+
+            PlacementResult result = new PlacementResult(
+                true,
+                lastPlacedOrigin,
+                fullRows.ToArray(),
+                fullCols.ToArray(),
+                clearedCellCount,
+                triggeredShardCount);
+
+            OnPendingLinesResolved?.Invoke(result);   // view refresh
+            OnLinesCleared?.Invoke(result);           // sfx, hitstop, dan serangan Tanuki
+            return true;
+        }
+
+        private void CollectFullLines(List<int> fullRows, List<int> fullCols)
+        {
+            for (int y = 0; y < Height; y++)
+                if (rowOccupiedCounts[y] == Width) fullRows.Add(y);
+
+            for (int x = 0; x < Width; x++)
+                if (colOccupiedCounts[x] == Height) fullCols.Add(x);
+        }
+
+        private void ClearLines(List<int> fullRows, List<int> fullCols, out int clearedCellCount, out int triggeredShardCount)
+        {
+            clearedCellCount = 0;
+            triggeredShardCount = 0;
+
+            // Semua baris penuh dideteksi dulu sebelum dihapus, jadi irisan baris/kolom dihitung sekali.
+            for (int i = 0; i < fullRows.Count; i++)
+                for (int x = 0; x < Width; x++)
+                    ClearSingleCell(x, fullRows[i], ref clearedCellCount, ref triggeredShardCount);
+
+            for (int i = 0; i < fullCols.Count; i++)
+                for (int y = 0; y < Height; y++)
+                    ClearSingleCell(fullCols[i], y, ref clearedCellCount, ref triggeredShardCount);
         }
 
         private void ClearSingleCell(int x, int y, ref int clearedCellCount, ref int triggeredShardCount)

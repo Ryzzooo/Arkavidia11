@@ -53,12 +53,15 @@ namespace YokaiBlast.UI
 
         private void OnDestroy()
         {
+            if (grid != null) grid.OnPendingLinesResolved -= HandlePendingLinesResolved;
             ClearSlicedTiles();
         }
 
         public void Initialize(PuzzleGrid puzzleGrid, JuiceConfigSO config)
         {
+            if (grid != null) grid.OnPendingLinesResolved -= HandlePendingLinesResolved;
             grid = puzzleGrid;
+            if (grid != null) grid.OnPendingLinesResolved += HandlePendingLinesResolved;
             juiceConfig = config;
             ApplyBoardVisual();
             BuildCellVisuals();
@@ -134,6 +137,7 @@ namespace YokaiBlast.UI
                     }
                 }
             }
+            HighlightPendingLines();
         }
 
         public bool TryScreenToGridOrigin(Vector2 screenPosition, Camera uiCamera, PolyominoShape shape, out Vector2Int origin)
@@ -411,6 +415,28 @@ namespace YokaiBlast.UI
             slicedTiles = null;
             slicedSource = null;
             slicedCount = 0;
+        }
+
+        private void HandlePendingLinesResolved(PlacementResult result)
+        {
+            PlayPlacementJuice(result, null);
+        }
+
+        private void HighlightPendingLines()
+        {
+            if (grid == null || !grid.HasPendingLines) return;
+
+            for (int y = 0; y < grid.Height; y++)
+            {
+                if (grid.GetRowEmptyCount(y) != 0) continue;
+                for (int x = 0; x < grid.Width; x++) cellImages[x, y].color = lineClearPreviewColor;
+            }
+
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (grid.GetColEmptyCount(x) != 0) continue;
+                for (int y = 0; y < grid.Height; y++) cellImages[x, y].color = lineClearPreviewColor;
+            }
         }
     }
 }

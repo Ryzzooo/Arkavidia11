@@ -49,6 +49,7 @@ namespace YokaiBlast.Combat
         private readonly List<PendingSkill> pendingSkills = new List<PendingSkill>();
 
         public float BasicAttackDelay { get; set; }
+        public float SoulReversalAutoDelay { get; set; } = 10f;
 
         private CombatState state = CombatState.Active;
         private int nextEnemyRuntimeId = 1;
@@ -59,6 +60,7 @@ namespace YokaiBlast.Combat
         private bool inWaveTransition;
         private float waveTransitionTimer;
         private float waveTransitionDuration;
+        private float ultiReadyTimer;
         private bool isNextTransitionBoss;
         private bool bossSpawned;
         private EnemyUnit activeBoss;
@@ -72,6 +74,7 @@ namespace YokaiBlast.Combat
         public CombatState State => state;
         public int CurrentWaveIndex => currentWaveIndex;
         public int TotalWaves => stage.Waves.Count;
+        public bool HasLivingEnemy => FindFrontEnemy() != null;
         public int DisplayWaveNumber => stage.Waves.Count > 0 ? Mathf.Min(currentWaveIndex + 1, stage.Waves.Count) : 0;
         public bool IsInWaveTransition => inWaveTransition;
         public bool IsNextTransitionBoss => isNextTransitionBoss;
@@ -79,6 +82,10 @@ namespace YokaiBlast.Combat
         public float WaveTransitionRemaining => inWaveTransition ? Mathf.Max(0f, waveTransitionDuration - waveTransitionTimer) : 0f;
         public float WaveTransitionProgress => inWaveTransition && waveTransitionDuration > 0f
             ? Mathf.Clamp01(waveTransitionTimer / waveTransitionDuration)
+            : 0f;
+        public float SoulReversalAutoRemaining =>
+        SoulReversalAutoDelay > 0f && tanuki.IsUltiReady && activeShadow == null
+            ? Mathf.Max(0f, SoulReversalAutoDelay - ultiReadyTimer)
             : 0f;
         public bool IsBossSpawned => bossSpawned;
 
@@ -133,6 +140,7 @@ namespace YokaiBlast.Combat
 
             tanuki.Tick(deltaTime);
             TickPendingAttacks(deltaTime);
+            TickAutoSoulReversal(deltaTime);
             TickPendingSkills(deltaTime);
             TickWaveSpawner(deltaTime);
 
@@ -557,6 +565,22 @@ namespace YokaiBlast.Combat
             target.TakeDamage(damage);
             OnBasicAttackExecuted?.Invoke(target, damage, lines);
             CleanupDeadEnemies();
+        }
+
+        private void TickAutoSoulReversal(float deltaTime)
+        {
+            if (SoulReversalAutoDelay <= 0f || !tanuki.IsUltiReady || activeShadow != null)
+            {
+                ultiReadyTimer = 0f;
+                return;
+            }
+
+            ultiReadyTimer = Mathf.Min(ultiReadyTimer + deltaTime, SoulReversalAutoDelay);
+            if (ultiReadyTimer < SoulReversalAutoDelay) return;
+
+            // Gagal (misal belum ada musuh untuk disalin) tidak mereset timer,
+            // jadi ulti langsung aktif begitu musuh pertama muncul.
+            if (TryActivateSoulReversal()) ultiReadyTimer = 0f;
         }
     }
 }

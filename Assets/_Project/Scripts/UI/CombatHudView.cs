@@ -389,7 +389,7 @@ namespace YokaiBlast.UI
             UpdateTanukiExploreAnimation();
             UpdateTanukiBoatBob();
             UpdateUltiGlowPulse();
-            UpdateLowHpPulse();
+            UpdateLowHpPulse(); 
             RefreshWaveLabel();
 
             if (session.ActiveBoss != null && bossHpFill != null)
