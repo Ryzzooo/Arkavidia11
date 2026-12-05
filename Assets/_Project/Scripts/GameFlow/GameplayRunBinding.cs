@@ -68,6 +68,13 @@ namespace YokaiBlast.GameFlow
         private void HandleCombatEnded(bool isVictory, int clearGold, int clearExp)
         {
             queueController.SetInputAllowed(false);
+
+            if (stageId.IsEndless())
+            {
+                progression.TryRecordEndlessWave(stageId, combatSession.DisplayWaveNumber);
+                return;
+            }
+
             if (!isVictory) return;
 
             progression.AddRewards(clearGold, clearExp);

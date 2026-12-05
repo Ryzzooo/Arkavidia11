@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27946e07213e57d44b6013465e293e71, type: 3}
+  m_Name: Stage_EndlessForest
+  m_EditorClassIdentifier: YokaiBlast.Combat::YokaiBlast.Combat.StageConfigSO
+  stageId: 6
+  stageName: 'Endless: Forest'
+  waves:
+  - enemyConfig: {fileID: 11400000, guid: 3b69878e8f397974880a4a1eb0779c8d, type: 2}
+    count: 3
+    spawnInterval: 2
+    delayBeforeWave: 0.5
+  bossConfig: {fileID: 11400000, guid: cc499792c9d83e046b98a38b2ac41f9c, type: 2}
+  bossDelayBeforeSpawn: 3
+  clearGoldReward: 0
+  clearExpReward: 0
+  isEndless: 1
+  endlessBossEveryNWaves: 3
+  endlessBaseCreepCount: 3
+  endlessMaxCreepCount: 10
+  endlessBaseSpawnInterval: 2
+  endlessMinSpawnInterval: 0.75
+  endlessWaveDelay: 3

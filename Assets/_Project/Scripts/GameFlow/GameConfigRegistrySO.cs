@@ -35,7 +35,7 @@ namespace YokaiBlast.GameFlow
                 }
             }
 
-            return stages.Length > 0 ? stages[0] : null;
+            return null;
         }
     }
 }

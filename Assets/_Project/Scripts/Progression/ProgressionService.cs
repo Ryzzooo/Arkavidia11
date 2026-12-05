@@ -8,7 +8,7 @@ namespace YokaiBlast.Progression
     {
         private const string SavePrefKey = "YokaiBlast.PlayerProgress.v2";
 
-        private static readonly int MaxStageIndex = Enum.GetValues(typeof(StageId)).Length - 1;
+        private static readonly int MaxCampaignStageIndex = (int)StageId.Chapter6;
 
         private readonly ProgressionSettings settings;
         private readonly Func<string> loadJson;
@@ -163,6 +163,16 @@ namespace YokaiBlast.Progression
 
         public bool IsStageUnlocked(StageId stageId)
         {
+            if (stageId == StageId.EndlessForest)
+            {
+                return data.highestUnlockedStageIndex >= (int)StageId.Chapter4;
+            }
+
+            if (stageId == StageId.EndlessSea)
+            {
+                return data.endlessSeaUnlocked;
+            }
+
             return (int)stageId <= data.highestUnlockedStageIndex;
         }
 
@@ -171,10 +181,53 @@ namespace YokaiBlast.Progression
             return (StageId)data.highestUnlockedStageIndex;
         }
 
+        public int GetEndlessBestWave(StageId stageId)
+        {
+            if (stageId == StageId.EndlessForest) return data.endlessForestBestWave;
+            if (stageId == StageId.EndlessSea) return data.endlessSeaBestWave;
+            return 0;
+        }
+
+        public bool TryRecordEndlessWave(StageId stageId, int waveReached)
+        {
+            int wave = Mathf.Max(0, waveReached);
+            if (wave <= 0 || !stageId.IsEndless()) return false;
+
+            if (stageId == StageId.EndlessForest)
+            {
+                if (wave <= data.endlessForestBestWave) return false;
+                data.endlessForestBestWave = wave;
+            }
+            else if (stageId == StageId.EndlessSea)
+            {
+                if (wave <= data.endlessSeaBestWave) return false;
+                data.endlessSeaBestWave = wave;
+            }
+
+            Save();
+            OnProgressUpdated?.Invoke();
+            return true;
+        }
+
         public bool MarkStageCleared(StageId clearedStage)
         {
+            if (clearedStage.IsEndless()) return false;
+
+            if (clearedStage == StageId.Chapter6)
+            {
+                if (!data.endlessSeaUnlocked)
+                {
+                    data.endlessSeaUnlocked = true;
+                    Save();
+                    OnStageUnlocked?.Invoke(StageId.EndlessSea);
+                    OnProgressUpdated?.Invoke();
+                }
+
+                return false;
+            }
+
             int nextIndex = (int)clearedStage + 1;
-            if (nextIndex > MaxStageIndex || nextIndex <= data.highestUnlockedStageIndex)
+            if (nextIndex > MaxCampaignStageIndex || nextIndex <= data.highestUnlockedStageIndex)
             {
                 return false;
             }
@@ -184,6 +237,11 @@ namespace YokaiBlast.Progression
 
             StageId unlockedStage = (StageId)nextIndex;
             OnStageUnlocked?.Invoke(unlockedStage);
+            if (clearedStage == StageId.Chapter3)
+            {
+                OnStageUnlocked?.Invoke(StageId.EndlessForest);
+            }
+
             OnProgressUpdated?.Invoke();
             return true;
         }
@@ -207,7 +265,7 @@ namespace YokaiBlast.Progression
             {
                 PlayerProgressData loaded = JsonUtility.FromJson<PlayerProgressData>(rawJson);
                 data = loaded ?? PlayerProgressData.CreateDefault();
-                data.Sanitize(MaxStageIndex, settings.maxPlayerLevel);
+                data.Sanitize(MaxCampaignStageIndex, settings.maxPlayerLevel);
                 if (ApplyPendingLevelUps() > 0)
                 {
                     Save();

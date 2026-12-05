@@ -313,19 +313,25 @@ namespace YokaiBlast.UI
             }
         }
 
-        public void ShowResult(bool isVictory, int stageGold, int stageExp, bool hasNextStage)
+        public void ShowResult(
+            bool isVictory,
+            int stageGold,
+            int stageExp,
+            bool hasNextStage,
+            string customTitle = null,
+            string customSubtitle = null)
         {
             isLowHp = false;
             if (lowHpVignette != null) lowHpVignette.enabled = false;
             SetPauseOverlayVisible(false);
             if (pauseButton != null) pauseButton.gameObject.SetActive(false);
             if (resultOverlayRoot != null) resultOverlayRoot.SetActive(true);
-            if (resultTitleLabel != null) resultTitleLabel.text = isVictory ? "STAGE CLEAR!" : "DEFEAT";
+            if (resultTitleLabel != null) resultTitleLabel.text = customTitle ?? (isVictory ? "STAGE CLEAR!" : "DEFEAT");
             if (resultRewardLabel != null)
             {
-                resultRewardLabel.text = isVictory
+                resultRewardLabel.text = customSubtitle ?? (isVictory
                     ? $"Clear Bonus: +{stageGold} Gold  |  +{stageExp} EXP"
-                    : "Upgrade your stats or skills and try again!";
+                    : "Upgrade your stats or skills and try again!");
             }
 
             if (nextStageButton != null) nextStageButton.gameObject.SetActive(isVictory && hasNextStage);
@@ -431,14 +437,22 @@ namespace YokaiBlast.UI
             if (inTransition)
             {
                 string nextTarget = session.IsNextTransitionBoss
-                    ? "BOSS"
-                    : $"Wave {currentWave}/{session.TotalWaves}";
+                    ? (session.IsEndless ? $"BOSS (Wave {currentWave})" : "BOSS")
+                    : (session.IsEndless ? $"Wave {currentWave}" : $"Wave {currentWave}/{session.TotalWaves}");
                 waveStatusLabel.text = $"{session.Stage.StageName}\n Next: {nextTarget} ({transitionSecond}s)";
                 return;
             }
 
-            waveStatusLabel.text = isBossActive && session.ActiveBoss != null
-                ? $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}"
+            if (isBossActive && session.ActiveBoss != null)
+            {
+                waveStatusLabel.text = session.IsEndless
+                    ? $"{session.Stage.StageName}   |   Wave {currentWave} BOSS: {session.ActiveBoss.Stats.displayName}"
+                    : $"{session.Stage.StageName}   |   BOSS: {session.ActiveBoss.Stats.displayName}";
+                return;
+            }
+
+            waveStatusLabel.text = session.IsEndless
+                ? $"{session.Stage.StageName}   |   Wave {currentWave}"
                 : $"{session.Stage.StageName}   |   Wave {currentWave}/{session.TotalWaves}";
         }
 
@@ -1084,7 +1098,7 @@ namespace YokaiBlast.UI
 
         private void ApplyStageBackground()
         {
-            isSeaStage = session != null && session.Stage.StageId >= StageId.Chapter4;
+            isSeaStage = session != null && session.Stage.StageId.IsSeaStage();
             bool useForest = session != null && !isSeaStage;
             seaBobTime = 0f;
 

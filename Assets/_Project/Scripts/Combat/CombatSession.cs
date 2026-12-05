@@ -65,17 +65,23 @@ namespace YokaiBlast.Combat
         private bool bossSpawned;
         private EnemyUnit activeBoss;
         private AlliedShadow activeShadow;
+        private WaveDefinition activeEndlessWave;
+        private bool activeEndlessWaveReady;
+        private bool activeEndlessIsBoss;
 
         public StageData Stage => stage;
+        public bool IsEndless => stage.IsEndless;
         public TanukiCombatant Tanuki => tanuki;
         public IReadOnlyList<EnemyUnit> ActiveEnemies => activeEnemies;
         public EnemyUnit ActiveBoss => activeBoss;
         public AlliedShadow ActiveShadow => activeShadow;
         public CombatState State => state;
         public int CurrentWaveIndex => currentWaveIndex;
-        public int TotalWaves => stage.Waves.Count;
+        public int TotalWaves => stage.IsEndless ? 0 : stage.Waves.Count;
         public bool HasLivingEnemy => FindFrontEnemy() != null;
-        public int DisplayWaveNumber => stage.Waves.Count > 0 ? Mathf.Min(currentWaveIndex + 1, stage.Waves.Count) : 0;
+        public int DisplayWaveNumber => stage.IsEndless
+            ? currentWaveIndex + 1
+            : (stage.Waves.Count > 0 ? Mathf.Min(currentWaveIndex + 1, stage.Waves.Count) : 0);
         public bool IsInWaveTransition => inWaveTransition;
         public bool IsNextTransitionBoss => isNextTransitionBoss;
         public float WaveTransitionDuration => waveTransitionDuration;
@@ -355,6 +361,32 @@ namespace YokaiBlast.Combat
             AdvanceClearedWaveIfNeeded();
             if (inWaveTransition) return;
 
+            if (stage.IsEndless)
+            {
+                WaveDefinition endlessWave = GetCurrentEndlessWave();
+                if (spawnedInCurrentWave >= endlessWave.count) return;
+
+                waveTimer += deltaTime;
+
+                if (!waveDelayPassed)
+                {
+                    if (waveTimer < endlessWave.delayBeforeWave) return;
+                    waveTimer -= endlessWave.delayBeforeWave;
+                    waveDelayPassed = true;
+                    SpawnCurrentEndlessUnit(endlessWave);
+                    spawnedInCurrentWave++;
+                }
+
+                while (spawnedInCurrentWave < endlessWave.count && waveTimer >= endlessWave.spawnInterval)
+                {
+                    waveTimer -= endlessWave.spawnInterval;
+                    SpawnCurrentEndlessUnit(endlessWave);
+                    spawnedInCurrentWave++;
+                }
+
+                return;
+            }
+
             if (currentWaveIndex < stage.Waves.Count)
             {
                 WaveDefinition wave = stage.Waves[currentWaveIndex];
@@ -393,6 +425,33 @@ namespace YokaiBlast.Combat
         private void AdvanceClearedWaveIfNeeded()
         {
             if (state != CombatState.Active || !tanuki.IsAlive || inWaveTransition) return;
+
+            if (stage.IsEndless)
+            {
+                WaveDefinition endlessWave = GetCurrentEndlessWave();
+                if (spawnedInCurrentWave < endlessWave.count || activeEnemies.Count > 0) return;
+
+                if (activeEndlessIsBoss)
+                {
+                    bossSpawned = false;
+                    activeBoss = null;
+                }
+
+                currentWaveIndex++;
+                spawnedInCurrentWave = 0;
+                waveDelayPassed = false;
+                waveTimer = 0f;
+                activeEndlessWaveReady = false;
+
+                WaveDefinition nextWave = GetCurrentEndlessWave();
+                if (nextWave.delayBeforeWave > 0f)
+                {
+                    StartWaveTransition(nextWave.delayBeforeWave, isBossNext: activeEndlessIsBoss);
+                }
+
+                return;
+            }
+
             if (currentWaveIndex >= stage.Waves.Count) return;
 
             WaveDefinition wave = stage.Waves[currentWaveIndex];
@@ -435,6 +494,16 @@ namespace YokaiBlast.Combat
             isNextTransitionBoss = false;
             OnWaveTransitionEnded?.Invoke();
 
+            if (stage.IsEndless)
+            {
+                WaveDefinition nextEndless = GetCurrentEndlessWave();
+                waveDelayPassed = true;
+                waveTimer = 0f;
+                SpawnCurrentEndlessUnit(nextEndless);
+                spawnedInCurrentWave = 1;
+                return;
+            }
+
             if (!spawnBossNow && currentWaveIndex < stage.Waves.Count)
             {
                 WaveDefinition nextWave = stage.Waves[currentWaveIndex];
@@ -447,6 +516,28 @@ namespace YokaiBlast.Combat
             {
                 bossSpawned = true;
                 activeBoss = SpawnEnemy(stage.BossStats);
+                OnBossSpawned?.Invoke(activeBoss);
+            }
+        }
+
+        private WaveDefinition GetCurrentEndlessWave()
+        {
+            if (!activeEndlessWaveReady)
+            {
+                activeEndlessWave = EndlessWaveGenerator.BuildWave(stage.EndlessConfig, currentWaveIndex + 1, out activeEndlessIsBoss);
+                activeEndlessWaveReady = true;
+            }
+
+            return activeEndlessWave;
+        }
+
+        private void SpawnCurrentEndlessUnit(WaveDefinition wave)
+        {
+            EnemyUnit spawned = SpawnEnemy(wave.enemyStats);
+            if (activeEndlessIsBoss)
+            {
+                bossSpawned = true;
+                activeBoss = spawned;
                 OnBossSpawned?.Invoke(activeBoss);
             }
         }
@@ -517,6 +608,8 @@ namespace YokaiBlast.Combat
                 OnCombatEnded?.Invoke(false, 0, 0);
                 return;
             }
+
+            if (stage.IsEndless) return;
 
             bool allWavesDone = currentWaveIndex >= stage.Waves.Count;
             bool bossDone = !stage.HasBoss || (bossSpawned && (activeBoss == null || !activeBoss.IsAlive));

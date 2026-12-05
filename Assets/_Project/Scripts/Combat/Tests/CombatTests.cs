@@ -351,5 +351,64 @@ namespace YokaiBlast.Combat.Tests
             Assert.AreEqual("Headbutt", receivedTag);
             Assert.AreEqual(8f, receivedDamage, 0.01f);
         }
+
+        [Test]
+        public void EndlessMode_ScalesCreepsEachWaveSpawnsBossEveryThreeWavesAndNeverAutoWins()
+        {
+            EnemyStats kodama = CreateKodama(hp: 30f, atk: 6f, speed: 2f);
+            EnemyStats tengu = CreateTengu(hp: 100f, atk: 15f);
+            EndlessWaveConfig endless = new EndlessWaveConfig(
+                kodama,
+                tengu,
+                baseCreepCount: 2,
+                maxCreepCount: 8,
+                baseSpawnInterval: 0.4f,
+                minSpawnInterval: 0.2f,
+                initialWaveDelay: 0.1f,
+                waveTransitionDelay: 0.5f,
+                bossEveryNWaves: 3);
+
+            StageData stage = new StageData(StageId.EndlessForest, "Endless: Forest", System.Array.Empty<WaveDefinition>(), tengu, 0, 0, 0.5f, isEndless: true, endlessConfig: endless);
+            TanukiCombatant tanuki = new TanukiCombatant(5000f, 5000f, 100f);
+            CombatSession session = new CombatSession(stage, tanuki, SkillSettings.Default, SkillLevels.Default);
+
+            float wave1Hp = 0f, wave1Dmg = 0f;
+            float wave2Hp = 0f, wave2Dmg = 0f;
+            float wave4Hp = 0f, wave4Dmg = 0f;
+            float boss1Hp = 0f, boss1Dmg = 0f;
+            float boss2Hp = 0f, boss2Dmg = 0f;
+            int bossSpawnCount = 0;
+
+            session.OnBossSpawned += b =>
+            {
+                bossSpawnCount++;
+                if (bossSpawnCount == 1) { boss1Hp = b.MaxHp; boss1Dmg = b.Stats.attackDamage; }
+                else if (bossSpawnCount == 2) { boss2Hp = b.MaxHp; boss2Dmg = b.Stats.attackDamage; }
+            };
+
+            // Clear Waves 1 through 6 and record spawned stats.
+            for (int guard = 0; guard < 200 && session.DisplayWaveNumber <= 6; guard++)
+            {
+                session.Tick(0.25f);
+                if (session.ActiveEnemies.Count > 0)
+                {
+                    EnemyUnit front = session.FindFrontEnemy();
+                    if (session.DisplayWaveNumber == 1 && wave1Hp == 0f) { wave1Hp = front.MaxHp; wave1Dmg = front.Stats.attackDamage; }
+                    if (session.DisplayWaveNumber == 2 && wave2Hp == 0f) { wave2Hp = front.MaxHp; wave2Dmg = front.Stats.attackDamage; }
+                    if (session.DisplayWaveNumber == 4 && wave4Hp == 0f) { wave4Hp = front.MaxHp; wave4Dmg = front.Stats.attackDamage; }
+                    session.HandleLineClear(1, 8, 0);
+                }
+            }
+
+            Assert.AreEqual(CombatState.Active, session.State);
+            Assert.GreaterOrEqual(session.DisplayWaveNumber, 7);
+            Assert.Greater(wave2Hp, wave1Hp);
+            Assert.Greater(wave2Dmg, wave1Dmg);
+            Assert.Greater(wave4Hp, wave2Hp);
+            Assert.Greater(wave4Dmg, wave2Dmg);
+            Assert.AreEqual(2, bossSpawnCount);
+            Assert.Greater(boss2Hp, boss1Hp);
+            Assert.Greater(boss2Dmg, boss1Dmg);
+        }
     }
 }

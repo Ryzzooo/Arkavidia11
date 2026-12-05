@@ -32,6 +32,9 @@ namespace YokaiBlast.Progression
         public int healLevel = 1;
         public int soulReversalLevel = 1;
         public int highestUnlockedStageIndex;
+        public bool endlessSeaUnlocked;
+        public int endlessForestBestWave;
+        public int endlessSeaBestWave;
 
         public void Sanitize(int maxStageIndex, int maxPlayerLevel)
         {
@@ -46,6 +49,8 @@ namespace YokaiBlast.Progression
             healLevel = Mathf.Max(1, healLevel);
             soulReversalLevel = Mathf.Max(1, soulReversalLevel);
             highestUnlockedStageIndex = Mathf.Clamp(highestUnlockedStageIndex, 0, Mathf.Max(0, maxStageIndex));
+            endlessForestBestWave = Mathf.Max(0, endlessForestBestWave);
+            endlessSeaBestWave = Mathf.Max(0, endlessSeaBestWave);
         }
 
         public static PlayerProgressData CreateDefault()
