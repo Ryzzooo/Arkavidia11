@@ -216,7 +216,7 @@ namespace YokaiBlast.UI
             StageId currentFrontier = progression.GetQuickPlayStage();
             if (quickPlayLabel != null)
             {
-                quickPlayLabel.text = $"Quick Play \n" + $"(Chap {(int)currentFrontier + 1})";
+                quickPlayLabel.text = $"Quick Play";
             }
 
             RefreshChapterMap(currentFrontier);
