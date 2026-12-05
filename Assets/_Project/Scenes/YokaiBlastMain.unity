@@ -5998,6 +5998,7 @@ RectTransform:
   - {fileID: 1042252089}
   - {fileID: 1223358781}
   - {fileID: 484310179}
+  - {fileID: 1456244609}
   - {fileID: 7300001}
   - {fileID: 358525662}
   - {fileID: 7300031}
@@ -17314,6 +17315,74 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1444495003}
   m_CullTransparentMesh: 1
+--- !u!1 &1456244608
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1456244609}
+  - component: {fileID: 1456244610}
+  - component: {fileID: 1456244611}
+  m_Layer: 0
+  m_Name: TutorialOverlay
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &1456244609
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456244608}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 291147147}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &1456244610
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456244608}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!114 &1456244611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1456244608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfab37dd145134b4aa1bf84910b8f39d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: YokaiBlast.UI::YokaiBlast.UI.TutorialOverlayView
+  cursorTexture: {fileID: 2800000, guid: 8487fb4a421e9894590f1eaa0edc7f4c, type: 3}
+  hintFont: {fileID: 11400000, guid: b2c27b707f1f1ef4b80eb288928303c1, type: 2}
+  cursorSize: {x: 88, y: 88}
+  targetHighlightColor: {r: 1, g: 0.86, b: 0.24, a: 1}
+  sourceGlowColor: {r: 1, g: 0.92, b: 0.45, a: 0.72}
+  ghostTileColor: {r: 0.98, g: 0.78, b: 0.3, a: 0.72}
+  hintText: Tarik blok ke kotak yang disorot untuk menyerang!
 --- !u!1 &1473182466
 GameObject:
   m_ObjectHideFlags: 0
@@ -20638,6 +20707,7 @@ MonoBehaviour:
   combatHudView: {fileID: 291147148}
   puzzleGridView: {fileID: 644400564}
   blockQueueView: {fileID: 484310183}
+  tutorialOverlayView: {fileID: 1456244611}
   shakeTarget: {fileID: 1478897517}
 --- !u!114 &1901220720
 MonoBehaviour:

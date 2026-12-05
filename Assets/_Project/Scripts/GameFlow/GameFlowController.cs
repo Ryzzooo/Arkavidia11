@@ -24,12 +24,26 @@ namespace YokaiBlast.GameFlow
         [SerializeField] private CombatHudView combatHudView;
         [SerializeField] private PuzzleGridView puzzleGridView;
         [SerializeField] private BlockQueueView blockQueueView;
+        [SerializeField] private TutorialOverlayView tutorialOverlayView;
         [SerializeField] private Transform shakeTarget;
+
+        private enum TutorialPhase
+        {
+            None,
+            WaitingForEnemy,
+            WaitingForPlacement
+        }
+
+        private const int TutorialBlockSlotIndex = 1;
+        private const float TutorialEnemyVisibleOffset = 1.2f;
 
         private ProgressionService progression;
         private GameState currentState = GameState.Loading;
         private StageId activeStageId = StageId.Chapter1;
         private bool isPaused;
+        private TutorialPhase tutorialPhase = TutorialPhase.None;
+        private Vector2Int tutorialTargetCell;
+        private PolyominoShape tutorialBlockShape;
 
         private PuzzleGrid puzzleGrid;
         private BlockQueueController queueController;
@@ -91,9 +105,16 @@ namespace YokaiBlast.GameFlow
 
         private void Update()
         {
-            if (currentState == GameState.Playing && !isPaused && combatSession != null)
+            if (currentState != GameState.Playing || isPaused || combatSession == null) return;
+
+            // Freeze combat completely while the player has not placed the required tutorial block.
+            if (tutorialPhase == TutorialPhase.WaitingForPlacement) return;
+
+            combatSession.Tick(Time.deltaTime);
+
+            if (tutorialPhase == TutorialPhase.WaitingForEnemy && HasVisibleEnemyForTutorial())
             {
-                combatSession.Tick(Time.deltaTime);
+                BeginTutorialPlacementPrompt();
             }
         }
 
@@ -196,7 +217,25 @@ namespace YokaiBlast.GameFlow
 
             combatSession.OnEnemySpawned += HandleEnemySpawnedResolveGrid;
 
-            queueController.InitializeRound(seedInitialBoard: true);
+            if (tutorialOverlayView == null && gameplayRoot != null)
+            {
+                tutorialOverlayView = gameplayRoot.GetComponentInChildren<TutorialOverlayView>(true);
+            }
+            tutorialOverlayView?.Hide();
+
+            bool shouldRunTutorial = stageId == StageId.Chapter1 && progression != null && !progression.IsTutorialCompleted;
+            if (shouldRunTutorial)
+            {
+                tutorialBlockShape = ResolveTutorialSingleShape(shapePool);
+                queueController.InitializeTutorialRound(out tutorialTargetCell);
+                tutorialPhase = TutorialPhase.WaitingForEnemy;
+            }
+            else
+            {
+                tutorialPhase = TutorialPhase.None;
+                queueController.InitializeRound(seedInitialBoard: true);
+            }
+
             if (puzzleGridView != null) puzzleGridView.RefreshBoard();
             audioManager?.PlayStageBgm(stageId);
         }
@@ -231,6 +270,8 @@ namespace YokaiBlast.GameFlow
                 blockQueueView.OnBlockPicked += HandleBlockPicked;
                 blockQueueView.OnBlockPlaced -= HandleBlockPlacedView;
                 blockQueueView.OnBlockPlaced += HandleBlockPlacedView;
+                blockQueueView.OnBlockDragEnded -= HandleBlockDragEnded;
+                blockQueueView.OnBlockDragEnded += HandleBlockDragEnded;
             }
 
             if (combatHudView != null)
@@ -268,6 +309,8 @@ namespace YokaiBlast.GameFlow
         private void CleanupActiveRun()
         {
             isPaused = false;
+            tutorialPhase = TutorialPhase.None;
+            tutorialOverlayView?.Hide();
             Time.timeScale = 1f;
             if (puzzleGrid != null) puzzleGrid.OnLinesCleared -= HandleLinesClearedFeedback;
             if (queueController != null) queueController.OnRerolled -= HandleRerolledFeedback;
@@ -316,8 +359,33 @@ namespace YokaiBlast.GameFlow
         private void HandleSfxChanged(float volume) => audioManager?.SetSfxVolume(volume);
         private void HandleMuteChanged(bool muted) => audioManager?.SetMuted(muted);
         private void HandleMenuButtonClick() => audioManager?.PlaySfx(SfxId.ButtonClick);
-        private void HandleBlockPicked() => audioManager?.PlaySfx(SfxId.BlockPick);
-        private void HandleBlockPlacedView(PlacementResult result, PolyominoShape shape) => audioManager?.PlaySfx(SfxId.BlockPlace);
+        private void HandleBlockPicked()
+        {
+            audioManager?.PlaySfx(SfxId.BlockPick);
+            if (tutorialPhase == TutorialPhase.WaitingForPlacement)
+            {
+                tutorialOverlayView?.SetDragging(true);
+            }
+        }
+
+        private void HandleBlockDragEnded()
+        {
+            if (tutorialPhase == TutorialPhase.WaitingForPlacement)
+            {
+                tutorialOverlayView?.SetDragging(false);
+            }
+        }
+
+        private void HandleBlockPlacedView(PlacementResult result, PolyominoShape shape)
+        {
+            audioManager?.PlaySfx(SfxId.BlockPlace);
+            if (tutorialPhase == TutorialPhase.WaitingForPlacement && result.succeeded)
+            {
+                tutorialPhase = TutorialPhase.None;
+                tutorialOverlayView?.Hide();
+                progression?.MarkTutorialCompleted();
+            }
+        }
         private void HandleRerolledFeedback(int remaining) => audioManager?.PlaySfx(SfxId.RerollGacha);
         private void HandleSoulReversalInput() => combatSession?.TryActivateSoulReversal();
         private void HandleRetryRequested() => StartStage(activeStageId);
@@ -426,6 +494,45 @@ namespace YokaiBlast.GameFlow
         private void HandleEnemySpawnedResolveGrid(EnemyUnit enemy)
         {
             puzzleGrid?.ResolvePendingLines();
+        }
+
+        private bool HasVisibleEnemyForTutorial()
+        {
+            if (combatSession == null || combatSession.ActiveEnemies.Count == 0) return false;
+            EnemyUnit first = combatSession.ActiveEnemies[0];
+            float visibleThresholdX = Mathf.Max(0.5f, enemySpawnX - TutorialEnemyVisibleOffset);
+            return first.IsAlive && first.PositionX <= visibleThresholdX;
+        }
+
+        private void BeginTutorialPlacementPrompt()
+        {
+            if (puzzleGrid == null || queueController == null) return;
+
+            tutorialPhase = TutorialPhase.WaitingForPlacement;
+            puzzleGrid.RequiredPlacementOrigin = tutorialTargetCell;
+
+            PolyominoShape shape = tutorialBlockShape ?? new PolyominoShape("Tutorial_1x1", new[] { Vector2Int.zero }, new Color(0.96f, 0.72f, 0.28f));
+            queueController.RevealTutorialBlock(TutorialBlockSlotIndex, new QueuedBlock(shape, mysteryShardCellIndex: -1));
+
+            RectTransform sourceRect = blockQueueView != null ? blockQueueView.GetSlotRect(TutorialBlockSlotIndex) : null;
+            RectTransform targetRect = puzzleGridView != null ? puzzleGridView.GetCellRect(tutorialTargetCell.x, tutorialTargetCell.y) : null;
+            tutorialOverlayView?.Show(sourceRect, targetRect);
+        }
+
+        private static PolyominoShape ResolveTutorialSingleShape(List<PolyominoShape> shapePool)
+        {
+            if (shapePool != null)
+            {
+                for (int i = 0; i < shapePool.Count; i++)
+                {
+                    if (shapePool[i] != null && shapePool[i].Cells.Count == 1)
+                    {
+                        return shapePool[i];
+                    }
+                }
+            }
+
+            return new PolyominoShape("Tutorial_1x1", new[] { Vector2Int.zero }, new Color(0.96f, 0.72f, 0.28f));
         }
 
         private void HandleExitRequested()

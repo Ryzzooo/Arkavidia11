@@ -13,6 +13,7 @@ namespace YokaiBlast.GridPuzzle
         public int Width { get; }
         public int Height { get; }
         public Func<bool> CanClearLines { get; set; }
+        public Vector2Int? RequiredPlacementOrigin { get; set; }
         public bool HasPendingLines { get; private set; }
 
         public event Action<PlacementResult> OnBlockPlaced;
@@ -80,11 +81,13 @@ namespace YokaiBlast.GridPuzzle
             Array.Clear(rowOccupiedCounts, 0, rowOccupiedCounts.Length);
             Array.Clear(colOccupiedCounts, 0, colOccupiedCounts.Length);
             HasPendingLines = false;
+            RequiredPlacementOrigin = null;
         }
 
         public bool CanPlace(PolyominoShape shape, Vector2Int origin)
         {
             if (shape == null) return false;
+            if (RequiredPlacementOrigin.HasValue && origin != RequiredPlacementOrigin.Value) return false;
 
             IReadOnlyList<Vector2Int> shapeCells = shape.Cells;
             for (int i = 0; i < shapeCells.Count; i++)

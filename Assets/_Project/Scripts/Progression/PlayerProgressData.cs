@@ -35,6 +35,7 @@ namespace YokaiBlast.Progression
         public bool endlessSeaUnlocked;
         public int endlessForestBestWave;
         public int endlessSeaBestWave;
+        public bool tutorialCompleted;
 
         public void Sanitize(int maxStageIndex, int maxPlayerLevel)
         {

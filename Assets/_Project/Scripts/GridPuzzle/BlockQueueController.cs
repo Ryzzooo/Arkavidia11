@@ -13,13 +13,14 @@ namespace YokaiBlast.GridPuzzle
 
         private int remainingRerolls;
         private bool isInputAllowed = true;
+        private bool isRerollLocked;
         private bool lastStuckState;
 
         public IReadOnlyList<QueuedBlock> Slots => slots;
         public int RemainingRerolls => remainingRerolls;
         public int MaxRerolls => maxRerolls;
         public bool IsInputAllowed => isInputAllowed;
-        public bool CanReroll => isInputAllowed && remainingRerolls > 0 && HasAnyQueuedBlock();
+        public bool CanReroll => isInputAllowed && !isRerollLocked && remainingRerolls > 0 && HasAnyQueuedBlock();
 
         public event Action<IReadOnlyList<QueuedBlock>> OnQueueChanged;
         public event Action<int, int> OnRerollCountChanged;
@@ -40,6 +41,7 @@ namespace YokaiBlast.GridPuzzle
         public void InitializeRound(bool seedInitialBoard = false)
         {
             isInputAllowed = true;
+            isRerollLocked = false;
             remainingRerolls = maxRerolls;
             if (seedInitialBoard)
             {
@@ -52,6 +54,31 @@ namespace YokaiBlast.GridPuzzle
             OnRerollAvailabilityChanged?.Invoke(CanReroll);
             OnQueueChanged?.Invoke(slots);
             CheckPlayableMoves();
+        }
+
+        public void InitializeTutorialRound(out Vector2Int targetCell)
+        {
+            isInputAllowed = false;
+            isRerollLocked = true;
+            remainingRerolls = maxRerolls;
+            generator.SeedTutorialBoard(grid, out targetCell);
+            Array.Clear(slots, 0, slots.Length);
+
+            OnRerollCountChanged?.Invoke(remainingRerolls, maxRerolls);
+            OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            OnQueueChanged?.Invoke(slots);
+        }
+
+        public void RevealTutorialBlock(int slotIndex, QueuedBlock block)
+        {
+            Array.Clear(slots, 0, slots.Length);
+            int clampedSlot = Mathf.Clamp(slotIndex, 0, slots.Length - 1);
+            slots[clampedSlot] = block;
+            isInputAllowed = true;
+            isRerollLocked = true;
+
+            OnRerollAvailabilityChanged?.Invoke(CanReroll);
+            OnQueueChanged?.Invoke(slots);
         }
 
         public void ResetRerolls()
@@ -92,6 +119,13 @@ namespace YokaiBlast.GridPuzzle
 
             bool previousCanReroll = CanReroll;
             slots[slotIndex] = default;
+
+            // Lift tutorial placement & reroll locks before refilling so the next batch evaluates the full board.
+            if (grid.RequiredPlacementOrigin.HasValue || isRerollLocked)
+            {
+                grid.RequiredPlacementOrigin = null;
+                isRerollLocked = false;
+            }
 
             if (!HasAnyQueuedBlock())
             {

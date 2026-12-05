@@ -26,8 +26,11 @@ namespace YokaiBlast.UI
         private bool hasValidOrigin;
         private Vector2Int hoveredOrigin;
 
+        public bool IsEmpty => currentBlock.IsEmpty;
+
         public event Action<int> OnDragStarted;
         public event Action<int, Vector2Int> OnDropRequested;
+        public event Action<int> OnDragEnded;
 
         public void Configure(int index, PuzzleGridView targetGridView, JuiceConfigSO config)
         {
@@ -106,6 +109,8 @@ namespace YokaiBlast.UI
             {
                 OnDropRequested?.Invoke(slotIndex, hoveredOrigin);
             }
+
+            OnDragEnded?.Invoke(slotIndex);
         }
 
         private void UpdateDragVisual(PointerEventData eventData)

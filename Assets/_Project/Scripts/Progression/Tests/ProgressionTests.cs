@@ -203,6 +203,11 @@ namespace YokaiBlast.Progression.Tests
             Assert.IsTrue(reloaded.IsStageUnlocked(StageId.EndlessSea));
             Assert.AreEqual(7, reloaded.GetEndlessBestWave(StageId.EndlessForest));
             Assert.AreEqual(12, reloaded.GetEndlessBestWave(StageId.EndlessSea));
+
+            Assert.IsFalse(reloaded.IsTutorialCompleted);
+            reloaded.MarkTutorialCompleted();
+            ProgressionService afterTutorial = new ProgressionService(ProgressionSettings.Default, () => storage, json => storage = json);
+            Assert.IsTrue(afterTutorial.IsTutorialCompleted);
         }
     }
 }

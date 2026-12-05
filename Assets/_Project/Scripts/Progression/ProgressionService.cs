@@ -30,6 +30,7 @@ namespace YokaiBlast.Progression
         public float CurrentAttackPower => settings.GetAttackPower(data.atkLevel, data.playerLevel);
         public float MaxUltiEnergy => settings.maxUltiEnergy;
         public StageId HighestUnlockedStage => (StageId)data.highestUnlockedStageIndex;
+        public bool IsTutorialCompleted => data.tutorialCompleted;
 
         public event Action<int, int> OnCurrencyChanged;
         public event Action<int, int> OnLeveledUp;
@@ -244,6 +245,13 @@ namespace YokaiBlast.Progression
 
             OnProgressUpdated?.Invoke();
             return true;
+        }
+
+        public void MarkTutorialCompleted()
+        {
+            if (data.tutorialCompleted) return;
+            data.tutorialCompleted = true;
+            Save();
         }
 
         public void Save()

@@ -21,6 +21,13 @@ namespace YokaiBlast.UI
 
         public event Action OnBlockPicked;
         public event Action<PlacementResult, PolyominoShape> OnBlockPlaced;
+        public event Action OnBlockDragEnded;
+
+        public RectTransform GetSlotRect(int slotIndex)
+        {
+            if (slotViews == null || slotIndex < 0 || slotIndex >= slotViews.Length || slotViews[slotIndex] == null) return null;
+            return slotViews[slotIndex].transform as RectTransform;
+        }
 
         private static readonly Color RerollGlowColor = new Color(1f, 0.84f, 0.24f, 1f);
 
@@ -110,6 +117,7 @@ namespace YokaiBlast.UI
                     slotViews[i].Configure(i, gridView, juiceConfig);
                     slotViews[i].OnDragStarted += HandleDragStarted;
                     slotViews[i].OnDropRequested += HandleDropRequested;
+                    slotViews[i].OnDragEnded += HandleDragEnded;
                 }
             }
 
@@ -143,6 +151,7 @@ namespace YokaiBlast.UI
                     if (slotViews[i] == null) continue;
                     slotViews[i].OnDragStarted -= HandleDragStarted;
                     slotViews[i].OnDropRequested -= HandleDropRequested;
+                    slotViews[i].OnDragEnded -= HandleDragEnded;
                 }
             }
 
@@ -168,6 +177,11 @@ namespace YokaiBlast.UI
         private void HandleDragStarted(int slotIndex)
         {
             OnBlockPicked?.Invoke();
+        }
+
+        private void HandleDragEnded(int slotIndex)
+        {
+            OnBlockDragEnded?.Invoke();
         }
 
         private void HandleDropRequested(int slotIndex, Vector2Int origin)
@@ -199,7 +213,8 @@ namespace YokaiBlast.UI
             {
                 if (slotViews[i] == null) continue;
                 QueuedBlock block = i < slots.Count ? slots[i] : default;
-                slotViews[i].SetBlock(block, playPop: false);
+                bool becamePopulated = slotViews[i].IsEmpty && !block.IsEmpty;
+                slotViews[i].SetBlock(block, playPop: becamePopulated);
             }
         }
 

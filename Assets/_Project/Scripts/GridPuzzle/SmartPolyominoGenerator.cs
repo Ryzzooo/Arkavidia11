@@ -82,6 +82,75 @@ namespace YokaiBlast.GridPuzzle
             return placedCoords.Count;
         }
 
+        public int SeedTutorialBoard(PuzzleGrid grid, out UnityEngine.Vector2Int targetCell)
+        {
+            targetCell = UnityEngine.Vector2Int.zero;
+            if (grid == null) return 0;
+
+            grid.ClearAll();
+
+            int topRow = grid.Height - 1;
+            int minCol = grid.Width > 2 ? 1 : 0;
+            int maxColExclusive = grid.Width > 2 ? grid.Width - 1 : grid.Width;
+            int gapCol = random.Next(minCol, maxColExclusive);
+            targetCell = new UnityEngine.Vector2Int(gapCol, topRow);
+
+            List<UnityEngine.Vector2Int> lowerPlacedCoords = new List<UnityEngine.Vector2Int>();
+            int placedCount = 0;
+
+            // Fill the entire top row except the single target gap so dropping one 1x1 block guarantees a line clear.
+            for (int x = 0; x < grid.Width; x++)
+            {
+                if (x == gapCol) continue;
+                if (grid.TrySetCell(x, topRow, hasMysteryShard: false))
+                {
+                    placedCount++;
+                }
+            }
+
+            int targetCells = UnityEngine.Mathf.Max(
+                placedCount + 4,
+                UnityEngine.Mathf.RoundToInt(grid.Width * grid.Height * Math.Max(0.20f, settings.initialBoardFillRatio)));
+
+            const int maxAttempts = 96;
+            for (int attempt = 0; attempt < maxAttempts && placedCount < targetCells; attempt++)
+            {
+                PolyominoShape shape = shapePool[random.Next(0, shapePool.Count)];
+                if (shape.Width > grid.Width || shape.Height > topRow) continue;
+
+                int originX = random.Next(0, grid.Width - shape.Width + 1);
+                int originY = random.Next(0, topRow - shape.Height + 1);
+                UnityEngine.Vector2Int origin = new UnityEngine.Vector2Int(originX, originY);
+
+                LineClearPreview preview = grid.PreviewPlacement(new QueuedBlock(shape), origin);
+                if (!preview.isValid || preview.ClearedLineCount > 0) continue;
+
+                IReadOnlyList<UnityEngine.Vector2Int> cells = shape.Cells;
+                for (int i = 0; i < cells.Count; i++)
+                {
+                    int x = origin.x + cells[i].x;
+                    int y = origin.y + cells[i].y;
+                    if (grid.TrySetCell(x, y, hasMysteryShard: false))
+                    {
+                        placedCount++;
+                        lowerPlacedCoords.Add(new UnityEngine.Vector2Int(x, y));
+                    }
+                }
+            }
+
+            // Place initial mystery shards only on lower rows so the tutorial's first clear demonstrates a clean attack.
+            int shardsToPlace = Math.Min(settings.initialMysteryShardCount, lowerPlacedCoords.Count);
+            for (int i = 0; i < shardsToPlace; i++)
+            {
+                int pick = random.Next(i, lowerPlacedCoords.Count);
+                UnityEngine.Vector2Int coord = lowerPlacedCoords[pick];
+                lowerPlacedCoords[pick] = lowerPlacedCoords[i];
+                grid.TrySetMysteryShard(coord.x, coord.y);
+            }
+
+            return placedCount;
+        }
+
         public QueuedBlock GenerateBlock(PuzzleGrid grid, bool isGacha = false, ICollection<string> avoidShapeIds = null)
         {
             PolyominoShape chosenShape = PickShape(grid, isGacha, avoidShapeIds);

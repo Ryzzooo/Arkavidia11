@@ -38,6 +38,12 @@ namespace YokaiBlast.UI
 
         public RectTransform GridContainer => gridContainer != null ? gridContainer : (RectTransform)transform;
         private bool HasBoardSprite => boardSprite != null && boardImage != null;
+
+        public RectTransform GetCellRect(int x, int y)
+        {
+            if (grid == null || cellImages == null || !grid.IsInBounds(x, y)) return null;
+            return cellImages[x, y] != null ? cellImages[x, y].rectTransform : null;
+        }
         // Keep empty tiles transparent when a board sprite draws the grid underneath.
         private Color EmptyCellDisplayColor => HasBoardSprite ? Color.clear : emptyCellColor;
 

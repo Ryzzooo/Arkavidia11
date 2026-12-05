@@ -239,6 +239,70 @@ namespace YokaiBlast.GridPuzzle.Tests
         }
 
         [Test]
+        public void TutorialRound_SeedsTopRowGapEnforcesSingleTargetPlacementAndResumesNormalQueue()
+        {
+            PuzzleGrid grid = new PuzzleGrid(8, 8);
+            List<PolyominoShape> pool = new List<PolyominoShape>
+            {
+                CreateSingleCell(),
+                CreateHorizontalBar(2),
+                CreateHorizontalBar(3),
+                CreateSquare2x2()
+            };
+
+            GridSettings settings = new GridSettings(8, 8, 3, 3, 0.80f, 0.95f, true, initialBoardFillRatio: 0.25f, initialMysteryShardCount: 2);
+            SmartPolyominoGenerator generator = new SmartPolyominoGenerator(pool, settings, random: new System.Random(1234));
+            BlockQueueController controller = new BlockQueueController(grid, generator, settings);
+
+            controller.InitializeTutorialRound(out Vector2Int targetCell);
+
+            // Top row must have exactly 1 empty cell (targetCell), and no line may start already full.
+            Assert.AreEqual(grid.Height - 1, targetCell.y);
+            Assert.AreEqual(1, grid.GetRowEmptyCount(targetCell.y));
+            Assert.IsFalse(grid.IsOccupied(targetCell.x, targetCell.y));
+            for (int y = 0; y < grid.Height; y++) Assert.GreaterOrEqual(grid.GetRowEmptyCount(y), 1);
+            for (int x = 0; x < grid.Width; x++) Assert.GreaterOrEqual(grid.GetColEmptyCount(x), 1);
+
+            // Queue starts empty & locked while waiting for the first enemy to enter.
+            Assert.IsFalse(controller.IsInputAllowed);
+            Assert.IsFalse(controller.CanReroll);
+            Assert.IsTrue(controller.Slots[0].IsEmpty && controller.Slots[1].IsEmpty && controller.Slots[2].IsEmpty);
+
+            // Reveal single tutorial block and lock placement strictly to targetCell.
+            grid.RequiredPlacementOrigin = targetCell;
+            controller.RevealTutorialBlock(1, new QueuedBlock(CreateSingleCell(), mysteryShardCellIndex: -1));
+
+            Assert.IsTrue(controller.IsInputAllowed);
+            Assert.IsFalse(controller.CanReroll);
+            Assert.IsTrue(controller.Slots[0].IsEmpty);
+            Assert.IsFalse(controller.Slots[1].IsEmpty);
+            Assert.IsTrue(controller.Slots[2].IsEmpty);
+
+            // Any empty cell other than targetCell must be rejected.
+            Vector2Int wrongCell = new Vector2Int(0, 0);
+            for (int y = 0; y < grid.Height - 1; y++)
+            {
+                for (int x = 0; x < grid.Width; x++)
+                {
+                    if (!grid.IsOccupied(x, y)) { wrongCell = new Vector2Int(x, y); break; }
+                }
+            }
+            Assert.IsFalse(grid.PreviewPlacement(controller.Slots[1], wrongCell).isValid);
+            Assert.IsFalse(controller.TryPlaceFromSlot(1, wrongCell, out _));
+
+            // Dropping on targetCell clears the top row, unlocks placement & reroll, and refills 3 normal blocks.
+            Assert.IsTrue(grid.PreviewPlacement(controller.Slots[1], targetCell).isValid);
+            Assert.IsTrue(controller.TryPlaceFromSlot(1, targetCell, out PlacementResult placed));
+            Assert.IsTrue(placed.succeeded);
+            Assert.GreaterOrEqual(placed.ClearedLineCount, 1);
+            Assert.IsNull(grid.RequiredPlacementOrigin);
+            Assert.IsTrue(controller.CanReroll);
+            Assert.IsFalse(controller.Slots[0].IsEmpty);
+            Assert.IsFalse(controller.Slots[1].IsEmpty);
+            Assert.IsFalse(controller.Slots[2].IsEmpty);
+        }
+
+        [Test]
         public void PolyominoShape_AppendUniqueRotations_GeneratesDistinctOrientationsWithoutDuplicates()
         {
             PolyominoShape[] baseShapes =
