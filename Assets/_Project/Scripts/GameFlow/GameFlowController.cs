@@ -217,6 +217,8 @@ namespace YokaiBlast.GameFlow
                 mainMenuView.OnMuteChanged += HandleMuteChanged;
                 mainMenuView.OnButtonClicked -= HandleMenuButtonClick;
                 mainMenuView.OnButtonClicked += HandleMenuButtonClick;
+                mainMenuView.OnExitRequested -= HandleExitRequested;
+                mainMenuView.OnExitRequested += HandleExitRequested;
             }
 
             if (blockQueueView != null)
@@ -385,6 +387,15 @@ namespace YokaiBlast.GameFlow
         {
             EnterMainMenu();
             mainMenuView?.SelectTab(MenuTab.Upgrade);
+        }
+
+        private void HandleExitRequested()
+        {
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
         }
 
         private void TriggerMicroShake(float scale)

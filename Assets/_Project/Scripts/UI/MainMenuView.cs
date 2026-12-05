@@ -80,6 +80,7 @@ namespace YokaiBlast.UI
         [SerializeField] private Slider bgmSlider;
         [SerializeField] private Slider sfxSlider;
         [SerializeField] private Toggle muteToggle;
+        [SerializeField] private Button exitButton;
 
         private ProgressionService progression;
         private int selectedResolutionIndex;
@@ -89,6 +90,7 @@ namespace YokaiBlast.UI
         public event Action<float> OnSfxVolumeChanged;
         public event Action<bool> OnMuteChanged;
         public event Action OnButtonClicked;
+        public event Action OnExitRequested;
 
         private static readonly Color SelectedTabColor = new Color(0.08f, 0.09f, 0.12f, 0.9f);
         private static readonly Color UnselectedTabColor = new Color(0f, 0f, 0f, 0f);
@@ -132,6 +134,10 @@ namespace YokaiBlast.UI
             WireButton(upgradeUltiButton, () => progression?.TryUpgradeSkill(SkillUpgradeType.SoulReversal));
 
             SetupSettingsControls(currentBgmVolume, currentSfxVolume, isMuted);
+            WireButton(exitButton, () => OnExitRequested?.Invoke());
+
+            if (exitButton != null)
+                exitButton.gameObject.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
 
             if (progression != null)
             {
