@@ -18,8 +18,8 @@ MonoBehaviour:
   maxRerolls: 3
   initialBoardFillRatio: 0.25
   initialMysteryShardCount: 2
-  normalLineClearChance: 0.8
-  gachaLineClearChance: 0.95
+  normalLineClearChance: 0.9
+  gachaLineClearChance: 1
   guaranteeMysteryShardPerBlock: 1
   autoGenerateRotations: 1
   shapePool:

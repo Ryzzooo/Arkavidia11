@@ -5769,8 +5769,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 540320342}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.8, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 24, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -7184,7 +7184,7 @@ RectTransform:
   m_Father: {fileID: 1757151452}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -10460,7 +10460,6 @@ MonoBehaviour:
   upgradeHealLabel: {fileID: 344472617}
   upgradeUltiButton: {fileID: 121089070}
   upgradeUltiLabel: {fileID: 588264365}
-  resolutionDropdown: {fileID: 0}
   fullscreenToggle: {fileID: 1584780630}
   bgmSlider: {fileID: 109281698}
   sfxSlider: {fileID: 743646163}
@@ -14872,8 +14871,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 630432664}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.8, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 24, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -15567,7 +15566,7 @@ RectTransform:
   m_Father: {fileID: 1835385730}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0.8, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -18395,7 +18394,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1631420178
 RectTransform:
   m_ObjectHideFlags: 0
@@ -20346,6 +20345,9 @@ MonoBehaviour:
   blockQueueView: {fileID: 484310183}
   tutorialOverlayView: {fileID: 1456244611}
   shakeTarget: {fileID: 1478897517}
+  deadlockDefeatDelay: 1
+  comboWindow: 5
+  maxCombo: 5
 --- !u!114 &1901220720
 MonoBehaviour:
   m_ObjectHideFlags: 0

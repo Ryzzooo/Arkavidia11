@@ -28,6 +28,10 @@ namespace YokaiBlast.GameFlow
         [SerializeField] private Transform shakeTarget;
         [SerializeField] private float deadlockDefeatDelay = 1f;
 
+        [Header("Line Clear Combo Audio")]
+        [SerializeField] private float comboWindow = 5.0f;
+        [SerializeField] private int maxCombo = 5;
+
         private enum TutorialPhase
         {
             None,
@@ -37,6 +41,9 @@ namespace YokaiBlast.GameFlow
 
         private const int TutorialBlockSlotIndex = 1;
         private const float TutorialEnemyVisibleOffset = 1.2f;
+        private readonly float[] pentatonicSemitones = { 0f, 2f, 4f, 7f, 9f };
+        private int currentAudioCombo = 0;
+        private float lastLineClearTime = -999f;
 
         private ProgressionService progression;
         private GameState currentState = GameState.Loading;
@@ -426,7 +433,24 @@ namespace YokaiBlast.GameFlow
 
         private void HandleLinesClearedFeedback(PlacementResult result)
         {
-            audioManager?.PlaySfx(SfxId.LineClear);
+            // Cek jendela waktu 5 detik
+            if (Time.time - lastLineClearTime <= comboWindow)
+            {
+                currentAudioCombo = Mathf.Min(currentAudioCombo + 1, maxCombo);
+            }
+            else
+            {
+                currentAudioCombo = 1;
+            }
+            lastLineClearTime = Time.time;
+
+            // Hitung pitch tangga nada Pentatonik (Do - Re - Mi - Sol - La)
+            int noteIndex = Mathf.Clamp(currentAudioCombo - 1, 0, pentatonicSemitones.Length - 1);
+            float pitch = Mathf.Pow(2f, pentatonicSemitones[noteIndex] / 12f);
+
+            // Putar dengan pitch nada combo (tanpa jitter agar nada tetap presisi)
+            audioManager?.PlaySfxWithPitch(SfxId.LineClear, pitch);
+
             float hitstop = configRegistry != null && configRegistry.JuiceConfig != null
                 ? configRegistry.JuiceConfig.HitstopDuration
                 : 0.03f;

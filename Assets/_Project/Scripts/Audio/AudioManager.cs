@@ -70,6 +70,21 @@ namespace YokaiBlast.Audio
             sfxSource.PlayOneShot(clip, settings.EffectiveSfxVolume);
         }
 
+        public void PlaySfxWithPitch(SfxId sfxId, float pitch, float pitchJitter = 0f)
+        {
+            EnsureInitialized();
+            if (library == null) return;
+
+            AudioClip clip = library.GetSfx(sfxId);
+            if (clip == null) return;
+
+            float jitter = Mathf.Clamp(pitchJitter, 0f, 0.25f);
+            float finalPitch = jitter > 0f ? pitch + Random.Range(-jitter, jitter) : pitch;
+        
+            sfxSource.pitch = Mathf.Clamp(finalPitch, 0.5f, 3f);
+            sfxSource.PlayOneShot(clip, settings.EffectiveSfxVolume);
+        }
+
         public void SetBgmVolume(float volume)
         {
             EnsureInitialized();
