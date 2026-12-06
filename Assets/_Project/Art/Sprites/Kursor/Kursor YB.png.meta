@@ -116,10 +116,10 @@ TextureImporter:
       name: Kursor YB_0
       rect:
         serializedVersion: 2
-        x: 4
-        y: 4
-        width: 55
-        height: 56
+        x: 2
+        y: 2
+        width: 43
+        height: 44
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

@@ -69,7 +69,7 @@ namespace YokaiBlast.Audio
 
         public void Load()
         {
-            bgmVolume = Mathf.Clamp01(loadFloat(BgmVolumeKey, 0.8f));
+            bgmVolume = Mathf.Clamp01(loadFloat(BgmVolumeKey, 0.2f));
             sfxVolume = Mathf.Clamp01(loadFloat(SfxVolumeKey, 0.8f));
             isMuted = loadFloat(MutedKey, 0f) >= 0.5f;
         }

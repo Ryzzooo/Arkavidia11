@@ -17288,13 +17288,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfab37dd145134b4aa1bf84910b8f39d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: YokaiBlast.UI::YokaiBlast.UI.TutorialOverlayView
-  cursorTexture: {fileID: 2800000, guid: 8487fb4a421e9894590f1eaa0edc7f4c, type: 3}
+  cursorTexture: {fileID: 2800000, guid: 3413942327b143544886ac68183a104e, type: 3}
   hintFont: {fileID: 11400000, guid: b2c27b707f1f1ef4b80eb288928303c1, type: 2}
   cursorSize: {x: 88, y: 88}
   targetHighlightColor: {r: 1, g: 0.86, b: 0.24, a: 1}
   sourceGlowColor: {r: 1, g: 0.92, b: 0.45, a: 0.72}
   ghostTileColor: {r: 0.98, g: 0.78, b: 0.3, a: 0.72}
-  hintText: Tarik blok ke kotak yang disorot untuk menyerang!
+  hintText: Drag to the glow to attack!
 --- !u!1 &1473182466
 GameObject:
   m_ObjectHideFlags: 0

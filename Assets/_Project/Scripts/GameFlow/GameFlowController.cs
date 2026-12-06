@@ -96,6 +96,10 @@ namespace YokaiBlast.GameFlow
 
             progression = new ProgressionService(progSettings);
 
+            PlayerPrefs.DeleteKey("YokaiBlast.Audio.BgmVolume");
+            PlayerPrefs.DeleteKey("YokaiBlast.Audio.SfxVolume");
+            PlayerPrefs.DeleteKey("YokaiBlast.Audio.Muted");
+
             if (audioManager != null && configRegistry != null && configRegistry.AudioLibrary != null)
             {
                 audioManager.SetLibrary(configRegistry.AudioLibrary);
